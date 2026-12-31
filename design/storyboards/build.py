@@ -186,7 +186,7 @@ F['SafetyContact']=('Safety Contact',top('Safety Contact','Agreement')+num('Alex
  bottom(btn('Send to Alex','ContactAgree'),btn('Choose Someone Else',None,'line')))
 F['ContactAgree']=('Contact Agreement',row(num('caChing',30,G),mut('Safety link'))+col(num('Contact Request',40),mut('From Dana, for Red-Eye Run'),g=0)+
  card(when('Fri, Jan 8, 9:00 PM','Max 48 h'),mut('Set up by Tess R. The finish is secret, even to Dana.'),g=6)+
- card(h2('Your Part'),line(CHECK,'Watch Dana’s location when you can'),line(CHECK,'Start the countdown if you’re worried'),line(CHECK,'Stop it only after you’ve talked'),line(WARN,'If it runs out, act','You get the finish location. Call 911 if you can’t reach Dana.',C),g=12)+
+ card(h2('Your Part'),line(CHECK,'Watch Dana’s location when you can'),line(CHECK,'Start the countdown if you’re worried'),line(CHECK,'Stop it only after you’ve talked'),line(WARN,'If it runs out, act','You see Dana and the finish. Call 911 if you can’t reach Dana.',C),g=12)+
  h2('Countdown Length')+mut('Dana suggests 30 minutes.')+row(pill('15 min'),pill('30 min',1),pill('1 hour'),pill('Other'),g=6,x='justify-content: flex-start')+
  bottom(btn('Agree to 30 Minutes','Countdown'),btn('I Can’t Do This',None,'line'),mut('Pick another length and Dana has to agree to it.',15)))
 F['StrangerInvite']=('Stranger Warning',top('Race Invite','Home')+num('Unknown Organizer',44,C)+
@@ -213,9 +213,15 @@ F['ContactView']=('Contact’s View',row(num('caChing',30,G),mut('Safety link'))
  bottom(btn('Open Finish Now',None,'line'),mut('Skips the countdown and ends Dana’s race.',15),dan('Call 911')))
 F['ContactCountdown']=('Contact Countdown',col(num('Contact Alex Now',44,C),num('29:32',120,T,'line-height: 112px'),p('Your race ends when this reaches zero.'),g=6,x='align-items: center; text-align: center; padding: 44px 0 6px')+
  btn('Call Alex',None,'gold','min-height: 72px; border-radius: 36px; font-size: 22px')+btn('Text Alex',None,'dark')+
- card(line(LOCK,'Only Alex can stop this','You can’t clear it yourself, in case someone else has your phone'),line(WARN,'At zero','Your race ends and Alex sees the finish',C),g=14)+
+ card(line(LOCK,'Only Alex can stop this','You can’t clear it yourself, in case someone else has your phone'),line(WARN,'At zero','Your race ends. Alex sees you and the finish.',C),g=14)+
  mut('Sounds and vibrates until it stops, even on silent.')+
  bottom(dan('Call 911')))
+F['ContactEnded']=('Countdown Ended',row(num('caChing',30,G),mut('Safety link'))+col(num('Countdown Ended',40,C),mut('Dana’s race is over. You can see both places now.'),g=0)+
+ mp(210,f'<path d="M330 60 C290 50 270 130 220 128" fill="none" stroke="{G}" stroke-width="5" stroke-linecap="round"/><circle cx="220" cy="128" r="26" fill="{G}" opacity=".2"/><circle cx="220" cy="128" r="10" fill="{GF}" stroke="{INK}" stroke-width="4"/><path d="M80 92 V48" stroke="{T}" stroke-width="4" stroke-linecap="round"/><path d="M80 48 L108 58 L80 70 Z" fill="{C}"/><g font-family="Barlow, sans-serif" font-weight="600" font-size="16" fill="{T}" text-anchor="middle" stroke="{S}" stroke-width="5" paint-order="stroke"><text x="220" y="178">Dana</text><text x="80" y="116">Finish</text></g>')+
+ card(row(h2('Dana'),mut('4 min ago')),p('35.1790, -101.9302'),mut('Moving west at 3 mph. Battery 64%.',15),g=3)+
+ card(row(h2('Finish'),mut('3.2 mi from Dana')),p('35.1872, -101.9871'),mut('Set by Tess R. on Dec 19.',15),g=3)+
+ mut('Dana’s phone keeps sending its location until you confirm you’ve talked.',15)+
+ bottom(dan('Call 911'),grid(2,btn('Call Dana',None,'dark'),btn('Share Both',None,'dark')),btn('Dana Is Safe',None,'line')))
 F['Feedback']=('Feedback',top('Feedback','Main')+mut('From: 2.1 Live Race')+
  h2('Type')+row(pill('Problem',1),pill('Idea'),pill('Praise'),g=6,x='justify-content: flex-start')+
  f'<div style="display: flex; flex-direction: column; gap: 6px"><label for="fb" style="color: {M}">Details</label><textarea id="fb" style="box-sizing: border-box; width: 100%; height: 130px; border: 2px solid {L}; border-radius: 14px; background: {D}; color: {T}; font: 500 17px Barlow, sans-serif; padding: 12px 14px; resize: none">Needle jumped when we went under the bridge.</textarea></div>'+
@@ -227,7 +233,7 @@ F['Main']=('Live Race',top('Red-Eye Run','Home')+f'<div style="display: flex; al
  grid(2,stat('Elapsed','9:42:18'),stat('Time left of 48 h','38:17:42'))+grid(3,lb('Clue'),lb('Team'),btn('Safety','SafetyMenu','dark','min-height: 48px; font-size: 16px; padding: 0 8px; border: 2px solid '+C),g=8)+
  bottom(f'<div style="text-align: center">{mut("Trail recording. Last check-in 6 min ago.",15)}</div>'))
 def fb(k):
-    if k in('TextInvite','Feedback','ContactAgree','ContactView','ContactCountdown'): return ''
+    if k in('TextInvite','Feedback','ContactAgree','ContactView','ContactCountdown','ContactEnded'): return ''
     lab='Mark for feedback after the drive' if k=='DrivingMode' else 'Send feedback'
     return f'<a href="Feedback.dc.html" aria-label="{lab}" style="position: absolute; top: 20px; right: 20px; width: 44px; height: 44px; box-sizing: border-box; border-radius: 22px; border: 2px solid {L}; background: {D}; color: {G}; display: flex; align-items: center; justify-content: center">{ic(CHAT,20)}</a>'
 def page(t,b): return f'''<!doctype html>
@@ -264,7 +270,7 @@ def theme(h,suf):
     return h
 for suf in TH:
     for k,(t,b) in F.items(): open(R+k+suf+'.dc.html','w').write(theme(page(t+(' (light)' if suf else ''),b+fb(k)),suf))
-rows=[('1. Join a Race',['TextInvite','RaceDetails','TeamChoice','Agreement','Countdown','MeetingPoint']),('2. Run the Race',['Main','DriverCheck','DrivingMode','Arrival','Standings']),('3. Organize a Race',['Home','CreateFinish','CreateRules','CreateReward','Entries','ReviewResult','Payouts','SetMeeting','RecordSpot']),('4. Public Races',['Discover','Organizer','Profile']),('5. Change Phones Mid-Race',['ContinueRace','LocationCheck','PhoneReview']),('6. Beta Feedback',['Feedback']),('7. Personal Safety',['SafetyContact','ContactAgree','StrangerInvite','SafetyMenu','RevealFinish','FinishRevealed','ContactView','ContactCountdown'])]
+rows=[('1. Join a Race',['TextInvite','RaceDetails','TeamChoice','Agreement','Countdown','MeetingPoint']),('2. Run the Race',['Main','DriverCheck','DrivingMode','Arrival','Standings']),('3. Organize a Race',['Home','CreateFinish','CreateRules','CreateReward','Entries','ReviewResult','Payouts','SetMeeting','RecordSpot']),('4. Public Races',['Discover','Organizer','Profile']),('5. Change Phones Mid-Race',['ContinueRace','LocationCheck','PhoneReview']),('6. Beta Feedback',['Feedback']),('7. Personal Safety',['SafetyContact','ContactAgree','StrangerInvite','SafetyMenu','RevealFinish','FinishRevealed','ContactView','ContactCountdown','ContactEnded'])]
 S2=['No app yet? The same link goes to the Play Store. After install, caChing opens on this race.','The finish is only ever bearing and distance: no map, no place name. In Driving Mode, the feedback button drops a marker to fill in after the drive.','The finish must be a spot the organizer recorded in person, so nobody chases a place a person can’t reach. Spots stay private on the organizer’s phone, are ready right away and expire after 6 months. The meeting point is shown to racers in full, with a map, address and directions.','Every race listing shows start date, start time and max duration in the viewer’s time zone. Near me uses the meeting point, plus the straight-line distance from there to the finish, so people can judge the effort. The direction stays secret until the start.','No sign-in to share: the race is tied to one phone. Within 25 miles, or 5% of the starting distance on shorter races, a swap is automatic. Beyond that, the organizer decides case by case.','The feedback button is on every app screen during beta and is removed for release.','Built so a bad organizer can’t use the secret against anyone. Racers can reveal the finish any time. The organizer never sees live locations. The safety contact’s page opens in any phone’s browser.']
 idx=json.load(open(R+'canvas.json')); idx['boards']={}; idx['order']=[]; idx['notes']={}
 idx['pages']=[{'id':'dark','name':'Dark Theme'},{'id':'light','name':'Light Theme'}]
