@@ -30,3 +30,38 @@ jobs:
           arch: x86_64
           target: google_apis
           script: gradle :lab:connectedDebugAndroidTest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "device-report-${{ matrix.api }}", path: lab/build/reports/androidTests }
+  relays:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[live]')
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { machine: [one, two] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.3 }
+      - run: gradle :core:test --tests '*LiveRelayTest*'
+        env: { RELAY_ROOM: "ci-${{ github.run_id }}-${{ github.run_attempt }}" }
+  sleep:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[live]')
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { api: [31, 34, 36] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.3 }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          gradle :lab:assembleDebug
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          script: ./.github/night.sh 20

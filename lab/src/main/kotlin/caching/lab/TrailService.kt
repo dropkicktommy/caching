@@ -50,6 +50,7 @@ class TrailService : Service() {
             log("REFUSED", 0); stopSelf(); return START_NOT_STICKY
         }
         if (intent == null) log("RESTART", battery())
+        val f = Night.file(this); if (!f.exists() || f.length() == 0L) log("START", battery())
         lock = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "caching:trail").apply { acquire() }
         running = true; handler.post(beat)
         return START_STICKY
