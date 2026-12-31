@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Opening Screen, Light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.needle,.coin{transform-origin:256px 256px}
+@keyframes ring{0%{stroke-dashoffset:1;animation-timing-function:cubic-bezier(.4,0,.2,1)}16.2%,100%{stroke-dashoffset:0}}
+@keyframes needle{0%{transform:rotate(-290deg);animation-timing-function:cubic-bezier(.3,0,.3,1)}18.8%{transform:rotate(16deg)}23.8%{transform:rotate(-7deg)}28.1%,100%{transform:rotate(0)}}
+.ring{animation:ring 3.2s infinite}.needle{animation:needle 3.2s infinite}
+@keyframes k0{0%,14.7%{opacity:0}16.1%,100%{opacity:1}}.k0{animation:k0 3.2s infinite}
+@keyframes k1{0%,16.1%{opacity:0}17.5%,100%{opacity:1}}.k1{animation:k1 3.2s infinite}
+@keyframes k2{0%,17.5%{opacity:0}18.9%,100%{opacity:1}}.k2{animation:k2 3.2s infinite}
+@keyframes k3{0%,18.9%{opacity:0}20.3%,100%{opacity:1}}.k3{animation:k3 3.2s infinite}
+@keyframes k4{0%,20.3%{opacity:0}21.7%,100%{opacity:1}}.k4{animation:k4 3.2s infinite}
+@keyframes k5{0%,21.7%{opacity:0}23.1%,100%{opacity:1}}.k5{animation:k5 3.2s infinite}
+@keyframes k6{0%,23.1%{opacity:0}24.5%,100%{opacity:1}}.k6{animation:k6 3.2s infinite}
+@media (prefers-reduced-motion:reduce){.ring,.needle,.k{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; align-items: center; justify-content: center; background: #F1EEF9"><svg width="192" height="192" viewBox="0 0 512 512" role="img" aria-label="caChing logo" style="display: block; overflow: visible"><circle class="coin" cx="256" cy="256" r="256" fill="#FFC93C"/><path class="ring" pathLength="1" d="M426.72 276.96 A172 172 0 1 1 235.04 85.28" fill="none" stroke="#18122B" stroke-width="68" stroke-dasharray="1 1"/><g class="k k0"><path d="M268.00 84.42 A172 172 0 0 1 303.45 90.67" fill="none" stroke="#F7F3FF" stroke-width="68"/><path d="M266.42 107.03 A149.33333333333334 149.33333333333334 0 0 1 296.45 112.25" fill="none" stroke="#18122B" stroke-width="22.67"/><path d="M269.58 61.81 A194.66666666666669 194.66666666666669 0 0 1 308.72 68.61" fill="none" stroke="#18122B" stroke-width="22.67"/></g><g class="k k1"><path d="M302.58 90.43 A172 172 0 0 1 336.03 103.75" fill="none" stroke="#F7F3FF" stroke-width="68"/><path d="M302.58 90.43 A172.0 172.0 0 0 1 335.23 103.34" fill="none" stroke="#18122B" stroke-width="22.67"/></g><g class="k k2"><path d="M335.23 103.34 A172 172 0 0 1 365.27 123.17" fill="none" stroke="#F7F3FF" stroke-width="68"/><path d="M324.79 123.45 A149.33333333333334 149.33333333333334 0 0 1 350.27 140.18" fill="none" stroke="#18122B" stroke-width="22.67"/><path d="M345.67 83.22 A194.66666666666669 194.66666666666669 0 0 1 378.88 105.02" fill="none" stroke="#18122B" stroke-width="22.67"/></g><g class="k k3"><path d="M364.58 122.60 A172 172 0 0 1 389.97 148.12" fill="none" stroke="#F7F3FF" stroke-width="68"/><path d="M364.58 122.60 A172.0 172.0 0 0 1 389.40 147.42" fill="none" stroke="#18122B" stroke-width="22.67"/></g><g class="k k4"><path d="M389.40 147.42 A172 172 0 0 1 409.08 177.57" fill="none" stroke="#F7F3FF" stroke-width="68"/><path d="M371.82 161.73 A149.33333333333334 149.33333333333334 0 0 1 388.55 187.21" fill="none" stroke="#18122B" stroke-width="22.67"/><path d="M406.98 133.12 A194.66666666666669 194.66666666666669 0 0 1 428.78 166.33" fill="none" stroke="#18122B" stroke-width="22.67"/></g><g class="k k5"><path d="M408.66 176.77 A172 172 0 0 1 421.81 210.28" fill="none" stroke="#F7F3FF" stroke-width="68"/><path d="M408.66 176.77 A172.0 172.0 0 0 1 421.57 209.42" fill="none" stroke="#18122B" stroke-width="22.67"/></g><g class="k k6"><path d="M421.57 209.42 A172 172 0 0 1 427.58 244.00" fill="none" stroke="#F7F3FF" stroke-width="68"/><path d="M399.75 215.55 A149.33333333333334 149.33333333333334 0 0 1 404.97 245.58" fill="none" stroke="#18122B" stroke-width="22.67"/><path d="M443.39 203.28 A194.66666666666669 194.66666666666669 0 0 1 450.19 242.42" fill="none" stroke="#18122B" stroke-width="22.67"/></g><path class="needle" d="M332.028,179.972 L220.362,372.418 L204.919,307.081 L139.582,291.638 Z" fill="#C62F1B"/></svg></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
