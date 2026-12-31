@@ -29,6 +29,8 @@ class RelayPool(
     }
     fun stop() { running = false; timer.shutdownNow(); relays.forEach { it.socket?.cancel() } }
     fun publish(m: SignedMessage) { if (running) timer.execute { relays.forEach { it.queue(m) } } }
+    /** Drops connections tied to the old network so they reopen on the new one straight away. */
+    fun networkChanged() { if (running) timer.execute { relays.forEach { it.socket?.cancel() } } }
     fun status() = relays.map { RelayStatus(it.url, it.connected, it.accepted, it.refused, it.lastReason) }
 
     private class Pending(val m: SignedMessage) { var tries = 0; var nextAt = 0L }
@@ -124,6 +126,7 @@ class RelayTester(
 
     fun start() = pool.start()
     fun stop() = pool.stop()
+    fun networkChanged() = pool.networkChanged()
     fun status() = pool.status()
     fun ping(n: Int) { sentAt[n] = System.nanoTime(); post("ping", n, "") }
 

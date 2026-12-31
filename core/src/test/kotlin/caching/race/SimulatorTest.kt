@@ -71,9 +71,9 @@ class SimulatorTest {
     /** The answer key. Counts places by comparing every pair of teams, unlike the engine's queue. */
     private fun answerKey(race: RaceConfig, teams: List<Team>, valid: Map<String, Long>): Map<String, Answer> {
         val time = teams.associate { t -> t.id to t.members.mapNotNull { valid[it.key] }.sorted().getOrNull((race.mustFinish ?: t.members.size) - 1) }.filterValues { it != null }.mapValues { it.value!! }
-        val leaders = mutableListOf<Long>(); for (x in time.values.toSortedSet()) if (leaders.isEmpty() || x > leaders.last() + 5_000) leaders += x
+        val leaders = mutableListOf<Long>(); for (x in time.values.toSortedSet()) if (leaders.isEmpty() || x > leaders.last() + 10_000) leaders += x
         return time.mapValues { (_, x) ->
-            val lead = leaders.last { it <= x }; val before = time.values.count { it < lead }; val same = time.values.count { it in lead..lead + 5_000 }
+            val lead = leaders.last { it <= x }; val before = time.values.count { it < lead }; val same = time.values.count { it in lead..lead + 10_000 }
             Answer(before + 1, race.prizes.drop(before).take(same).sum(), same, x - race.startAt)
         }
     }
@@ -91,7 +91,7 @@ class SimulatorTest {
             val teams = book0.lock(); val times = mutableListOf<Long>()
             val actors = teams.flatMap { it.members }.map { m ->
                 val s = if (rnd.nextInt(10) < 6) Story.HONEST else Story.entries.random(rnd)
-                val last = race.deadline; var f = if (times.isNotEmpty() && rnd.nextInt(3) == 0) times.random(rnd) + listOf(0L, 1, 4_999, 5_000, 5_001, -4_999, -5_000, -5_001).random(rnd) else rnd.nextLong(race.startAt + 40 * 60_000, last + 1)
+                val last = race.deadline; var f = if (times.isNotEmpty() && rnd.nextInt(3) == 0) times.random(rnd) + listOf(0L, 1, 9_999, 10_000, 10_001, -9_999, -10_000, -10_001).random(rnd) else rnd.nextLong(race.startAt + 40 * 60_000, last + 1)
                 f = f.coerceIn(race.startAt + 40 * 60_000, last); if (s == Story.ARRIVED_TOO_LATE) f = last + rnd.nextLong(1, H)
                 if (s.counts) times += f; seen.merge(s, 1, Int::plus); racers++; Actor(m, s, f)
             }

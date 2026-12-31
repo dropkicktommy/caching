@@ -57,7 +57,7 @@ class RulesTest {
     }
     @Test fun tiesShareCombinedPrizesAndDoNotChain() {
         val b = book(listOf("a"), listOf("b"), listOf("c")); val t = T0 + 10 * H
-        b.add(report("a", t), t); b.add(report("b", t + 5000), t); b.add(report("c", t + 9000), t); b.approveAll(t + H)
+        b.add(report("a", t), t); b.add(report("b", t + 10_000), t); b.add(report("c", t + 19_000), t); b.approveAll(t + H)
         val s = b.standings(t + H); assertEquals(RaceState.FINAL, s.state)
         assertEquals(listOf(1, 1, 3), s.rows.map { it.place }); assertEquals(listOf(7500L, 7500L, 2500L), s.rows.map { it.prize })
     }

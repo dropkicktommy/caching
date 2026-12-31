@@ -5,7 +5,7 @@ apply(plugin = "org.jetbrains.kotlin.android")
 configure<BaseAppModuleExtension> {
     namespace = "caching.lab"
     compileSdk = 36
-    defaultConfig { applicationId = "io.github.dropkicktommy.caching.lab"; minSdk = 31; targetSdk = 36; versionCode = 1; versionName = "phase0-1"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
+    defaultConfig { applicationId = "io.github.dropkicktommy.caching.lab"; minSdk = 31; targetSdk = 36; versionCode = 2; versionName = "phase0-2"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }
     testOptions { unitTests.isIncludeAndroidResources = true }
 }

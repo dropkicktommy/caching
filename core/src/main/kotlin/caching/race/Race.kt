@@ -14,7 +14,7 @@ object Rules {
     const val ARRIVAL_METERS = 50.0
     const val MAX_ACCURACY_METERS = 30f
     const val PAIR_WINDOW_MS = 120_000L
-    const val TIE_MS = 5_000L
+    const val TIE_MS = 10_000L
     const val REPORT_WINDOW_MS = 2 * 3_600_000L
     const val TRAIL_POINTS = 100
     const val GAP_FLAG_MS = 5 * 60_000L
