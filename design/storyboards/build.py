@@ -62,7 +62,7 @@ F['RaceDetails']=('Race Details',top('Race Invite','TextInvite')+col(num('Red-Ey
  mut('Free entry. Teams of up to 4, all must finish.')+
  bottom(btn('Humbly Accept','TeamChoice'),btn('Vehemently Reject',None,'line')))
 def tm(n,c,o,full=False): return card(row(col(num(n,24),mut(c),g=0),mut('Full') if full else small('Join','Agreement','line')),mut(o,15) if o else '',g=6)
-F['TeamChoice']=('Team',top('Team','RaceDetails')+when('Fri, Jan 8, 9:00 PM','Max 48 h')+mut('Up to 4 people per team.')+
+F['TeamChoice']=('Team',top('Team','RaceDetails')+when('Fri, Jan 8, 9:00 PM','Max 48 h')+mut('Up to 4 people per team. If anyone’s finish is revealed, the whole team is out.')+
  card(num('New Team',26,G),field('Team name','Midnight Oil','tn'),btn('Create Team','Agreement'),g=12)+
  h2('Open Teams')+tm('Gas Station Sushi','Captain Marcus','2 open spots')+tm('No Sleep Club','Captain Priya','',True)+
  bottom(btn('Race Solo','Agreement','dark')))
@@ -181,7 +181,7 @@ RED='background: #C62F1B; color: #FFFFFF'
 def dan(t): return btn(t,None,'gold',RED)
 PHONE='<path d="M6 3 L8.5 7.5 L6.5 9.5 C7.5 12 9 13 11 13.8 L13 11.8 L17 14.2 C17 16 16 17.3 14 17.3 C8 17 3 11 3 6 C3 4 4.2 3 6 3 Z"/>'
 F['SafetyContact']=('Safety Contact',top('Safety Contact','Agreement')+num('Alex P.',44,G)+p('Someone you trust who isn’t in this race. They don’t need caChing.')+
- card(line(CHECK,'Sees where you are','Live, for the whole race'),line(CHECK,'Can check on you','You both get a countdown'),line(LOCK,'Can open the finish','It stays sealed until then, and opening it ends your race'),line(CHECK,'Knows who set the finish','Organizer’s name and race record'),g=14)+
+ card(line(CHECK,'Sees where you are','Live, for the whole race'),line(CHECK,'Can check on you','You both get a countdown'),line(LOCK,'Can open the finish','It stays sealed until then, and opening it ends your team’s race'),line(CHECK,'Knows who set the finish','Organizer’s name and race record'),g=14)+
  h2('Countdown Length')+row(pill('15 min'),pill('30 min',1),pill('1 hour'),pill('Other'),g=6,x='justify-content: flex-start')+mut('Alex must agree before the race starts. Pick longer if you’ll lose signal.')+
  bottom(btn('Send to Alex','ContactAgree'),btn('Choose Someone Else',None,'line')))
 F['ContactAgree']=('Contact Agreement',row(num('caChing',30,G),mut('Safety link'))+col(num('Contact Request',40),mut('From Dana, for Red-Eye Run'),g=0)+
@@ -197,10 +197,10 @@ F['StrangerInvite']=('Stranger Warning',top('Race Invite','Home')+num('Unknown O
 F['SafetyMenu']=('Safety',top('Safety','Main')+dan('Call 911')+
  card(h2('Safety Contact: Alex'),mut('Following your race. Last saw you 2 min ago.'),grid(2,btn('Call',None,'line'),btn('Text',None,'line')),g=10)+
  card(h2('Your Location'),p('35.0503, -94.7012'),mut('Accurate to 13 ft. Works without signal.',15),btn('Share My Location',None,'line'),g=8)+
- card(h2('Reveal Finish'),mut('See the finish on a map right now. It ends your race.'),btn('Reveal Finish','RevealFinish','line'),g=8)+
+ card(h2('Reveal Finish'),mut('See the finish on a map right now. It ends the race for you and your team.'),btn('Reveal Finish','RevealFinish','line'),g=8)+
  bottom(btn('Back to Race','Main','dark')))
 F['RevealFinish']=('Reveal Finish',top('Reveal Finish','SafetyMenu')+col(coin(136,LK),num('Race Exit',44),g=10,x='align-items: center; text-align: center; padding: 12px 0')+
- card(line(CHECK,'You see the exact finish on a map','With directions, now and later'),line(CHECK,'You can’t win or place','There is no other penalty'),line(CHECK,'Tess only sees that you left the race','Not where you are, or why'),g=14)+
+ card(line(CHECK,'You see the exact finish on a map','With directions, now and later'),line(CHECK,'Your team’s race ends too','No other penalty for anyone'),line(CHECK,'Your team sees only that the race ended','Not who, where or why'),line(CHECK,'Tess only sees that you left the race','Not where you are, or why'),g=14)+
  p('No race is worth a bad feeling. You never have to explain.')+
  bottom(btn('Reveal Finish and End Race','FinishRevealed'),btn('Keep Racing','Main','line')))
 F['FinishRevealed']=('Finish Revealed',top('Finish Revealed','Home')+bigmap(270,'Finish')+col(num('412 mi from you',34,G),p('35.1872, -101.9871'),g=2)+
@@ -209,11 +209,11 @@ F['FinishRevealed']=('Finish Revealed',top('Finish Revealed','Home')+bigmap(270,
 F['ContactView']=('Contact’s View',row(num('caChing',30,G),mut('Safety link'))+col(num('Dana’s Race',40),mut('Red-Eye Run, set up by Tess R.'),g=0)+
  mp(220,f'<path d="M20 60 C70 50 110 120 175 110" fill="none" stroke="{G}" stroke-width="5" stroke-linecap="round"/><circle cx="175" cy="110" r="26" fill="{G}" opacity=".2"/><circle cx="175" cy="110" r="10" fill="{GF}" stroke="{INK}" stroke-width="4"/>')+
  card(row(mut('Last seen'),p('2 min ago')),row(mut('Time left in race'),p('38 hours')),row(mut('Phone battery'),p('71%')),g=6)+
- card(h2('Check on Dana'),mut('Starts the 30-minute countdown you both agreed on. Dana’s race ends unless you confirm you’ve talked.'),btn('Start Countdown','ContactCountdown'),g=10)+
- bottom(btn('Open Finish Now',None,'line'),mut('Skips the countdown and ends Dana’s race.',15),dan('Call 911')))
-F['ContactCountdown']=('Contact Countdown',col(num('Contact Alex Now',44,C),num('29:32',120,T,'line-height: 112px'),p('Your race ends when this reaches zero.'),g=6,x='align-items: center; text-align: center; padding: 44px 0 6px')+
+ card(h2('Check on Dana'),mut('Starts the 30-minute countdown you both agreed on. Dana’s team is out unless you confirm you’ve talked.'),btn('Start Countdown','ContactCountdown'),g=10)+
+ bottom(btn('Open Finish Now',None,'line'),mut('Skips the countdown and ends the race for Dana’s team.',15),dan('Call 911')))
+F['ContactCountdown']=('Contact Countdown',col(num('Contact Alex Now',44,C),num('29:32',120,T,'line-height: 112px'),p('Your team’s race ends when this reaches zero.'),g=6,x='align-items: center; text-align: center; padding: 44px 0 6px')+
  btn('Call Alex',None,'gold','min-height: 72px; border-radius: 36px; font-size: 22px')+btn('Text Alex',None,'dark')+
- card(line(LOCK,'Only Alex can stop this','You can’t clear it yourself, in case someone else has your phone'),line(WARN,'At zero','Your race ends. Alex sees you and the finish.',C),g=14)+
+ card(line(CHECK,'Your team sees this too','So they can help reach you'),line(LOCK,'Only Alex can stop this','You can’t clear it yourself, in case someone else has your phone'),line(WARN,'At zero','Your team’s race ends. Alex sees you and the finish.',C),g=14)+
  mut('Sounds and vibrates until it stops, even on silent.')+
  bottom(dan('Call 911')))
 F['ContactEnded']=('Countdown Ended',row(num('caChing',30,G),mut('Safety link'))+col(num('Countdown Ended',40,C),mut('Dana’s race is over. You can see both places now.'),g=0)+
@@ -222,6 +222,10 @@ F['ContactEnded']=('Countdown Ended',row(num('caChing',30,G),mut('Safety link'))
  card(row(h2('Finish'),mut('3.2 mi from Dana')),p('35.1872, -101.9871'),mut('Set by Tess R. on Dec 19.',15),g=3)+
  mut('Dana’s phone keeps sending its location until you confirm you’ve talked.',15)+
  bottom(dan('Call 911'),grid(2,btn('Call Dana',None,'dark'),btn('Share Both',None,'dark')),btn('Dana Is Safe',None,'line')))
+F['TeamCountdown']=('Team Countdown',col(num('Reach Dana Now',44,C),num('29:32',120,T,'line-height: 112px'),p('Your team’s race ends when this reaches zero.'),g=6,x='align-items: center; text-align: center; padding: 44px 0 6px')+
+ btn('Call Dana',None,'gold','min-height: 72px; border-radius: 36px; font-size: 22px')+btn('Text Dana',None,'dark')+
+ card(line(WARN,'Dana’s safety contact is worried','Ask Dana to call Alex',C),line(LOCK,'Only Alex can stop this','After talking with Dana'),line(LOCK,'Locations stay private','Your team doesn’t see Dana or the finish'),g=14)+
+ bottom(btn('Back to Race','Main','line'),dan('Call 911')))
 F['Feedback']=('Feedback',top('Feedback','Main')+mut('From: 2.1 Live Race')+
  h2('Type')+row(pill('Problem',1),pill('Idea'),pill('Praise'),g=6,x='justify-content: flex-start')+
  f'<div style="display: flex; flex-direction: column; gap: 6px"><label for="fb" style="color: {M}">Details</label><textarea id="fb" style="box-sizing: border-box; width: 100%; height: 130px; border: 2px solid {L}; border-radius: 14px; background: {D}; color: {T}; font: 500 17px Barlow, sans-serif; padding: 12px 14px; resize: none">Needle jumped when we went under the bridge.</textarea></div>'+
@@ -233,7 +237,7 @@ F['Main']=('Live Race',top('Red-Eye Run','Home')+f'<div style="display: flex; al
  grid(2,stat('Elapsed','9:42:18'),stat('Time left of 48 h','38:17:42'))+grid(3,lb('Clue'),lb('Team'),btn('Safety','SafetyMenu','dark','min-height: 48px; font-size: 16px; padding: 0 8px; border: 2px solid '+C),g=8)+
  bottom(f'<div style="text-align: center">{mut("Trail recording. Last check-in 6 min ago.",15)}</div>'))
 def fb(k):
-    if k in('TextInvite','Feedback','ContactAgree','ContactView','ContactCountdown','ContactEnded'): return ''
+    if k in('TextInvite','Feedback','ContactAgree','ContactView','ContactCountdown','ContactEnded','TeamCountdown'): return ''
     lab='Mark for feedback after the drive' if k=='DrivingMode' else 'Send feedback'
     return f'<a href="Feedback.dc.html" aria-label="{lab}" style="position: absolute; top: 20px; right: 20px; width: 44px; height: 44px; box-sizing: border-box; border-radius: 22px; border: 2px solid {L}; background: {D}; color: {G}; display: flex; align-items: center; justify-content: center">{ic(CHAT,20)}</a>'
 def page(t,b): return f'''<!doctype html>
@@ -270,7 +274,7 @@ def theme(h,suf):
     return h
 for suf in TH:
     for k,(t,b) in F.items(): open(R+k+suf+'.dc.html','w').write(theme(page(t+(' (light)' if suf else ''),b+fb(k)),suf))
-rows=[('1. Join a Race',['TextInvite','RaceDetails','TeamChoice','Agreement','Countdown','MeetingPoint']),('2. Run the Race',['Main','DriverCheck','DrivingMode','Arrival','Standings']),('3. Organize a Race',['Home','CreateFinish','CreateRules','CreateReward','Entries','ReviewResult','Payouts','SetMeeting','RecordSpot']),('4. Public Races',['Discover','Organizer','Profile']),('5. Change Phones Mid-Race',['ContinueRace','LocationCheck','PhoneReview']),('6. Beta Feedback',['Feedback']),('7. Personal Safety',['SafetyContact','ContactAgree','StrangerInvite','SafetyMenu','RevealFinish','FinishRevealed','ContactView','ContactCountdown','ContactEnded'])]
+rows=[('1. Join a Race',['TextInvite','RaceDetails','TeamChoice','Agreement','Countdown','MeetingPoint']),('2. Run the Race',['Main','DriverCheck','DrivingMode','Arrival','Standings']),('3. Organize a Race',['Home','CreateFinish','CreateRules','CreateReward','Entries','ReviewResult','Payouts','SetMeeting','RecordSpot']),('4. Public Races',['Discover','Organizer','Profile']),('5. Change Phones Mid-Race',['ContinueRace','LocationCheck','PhoneReview']),('6. Beta Feedback',['Feedback']),('7. Personal Safety',['SafetyContact','ContactAgree','StrangerInvite','SafetyMenu','RevealFinish','FinishRevealed','ContactView','ContactCountdown','ContactEnded','TeamCountdown'])]
 S2=['No app yet? The same link goes to the Play Store. After install, caChing opens on this race.','The finish is only ever bearing and distance: no map, no place name. In Driving Mode, the feedback button drops a marker to fill in after the drive.','The finish must be a spot the organizer recorded in person, so nobody chases a place a person can’t reach. Spots stay private on the organizer’s phone, are ready right away and expire after 6 months. The meeting point is shown to racers in full, with a map, address and directions.','Every race listing shows start date, start time and max duration in the viewer’s time zone. Near me uses the meeting point, plus the straight-line distance from there to the finish, so people can judge the effort. The direction stays secret until the start.','No sign-in to share: the race is tied to one phone. Within 25 miles, or 5% of the starting distance on shorter races, a swap is automatic. Beyond that, the organizer decides case by case.','The feedback button is on every app screen during beta and is removed for release.','Built so a bad organizer can’t use the secret against anyone. Racers can reveal the finish any time. The organizer never sees live locations. The safety contact’s page opens in any phone’s browser.']
 idx=json.load(open(R+'canvas.json')); idx['boards']={}; idx['order']=[]; idx['notes']={}
 idx['pages']=[{'id':'dark','name':'Dark Theme'},{'id':'light','name':'Light Theme'}]
