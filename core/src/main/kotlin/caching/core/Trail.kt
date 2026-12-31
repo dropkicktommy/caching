@@ -4,7 +4,8 @@ import java.io.ByteArrayOutputStream
 import java.util.Base64
 import kotlin.math.*
 
-data class Fix(val time: Long, val lat: Double, val lon: Double, val accuracy: Float)
+@kotlinx.serialization.Serializable
+data class Fix(val time: Long, val lat: Double, val lon: Double, val accuracy: Float, val mock: Boolean = false)
 
 object Geo {
     private const val R = 6_371_008.8
