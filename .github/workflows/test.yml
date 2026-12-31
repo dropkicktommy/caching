@@ -9,6 +9,8 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.14.3 }
+      - uses: actions/cache@v4
+        with: { path: ~/.m2/repository/org/robolectric, key: robolectric-4.16 }
       - run: gradle :core:test :lab:testDebugUnitTest :lab:assembleDebug
       - uses: actions/upload-artifact@v4
         with: { name: caching-lab, path: lab/build/outputs/apk/debug/*.apk }
