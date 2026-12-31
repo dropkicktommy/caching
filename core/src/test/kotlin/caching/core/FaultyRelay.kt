@@ -7,13 +7,14 @@ import java.util.concurrent.*
 import kotlin.random.Random
 
 /** A local relay that misbehaves on purpose. */
-class FaultyRelay(seed: Int, val drop: Double = 0.0, val duplicate: Double = 0.0, val maxDelayMs: Long = 0, val forge: Boolean = false) {
+class FaultyRelay(seed: Int, val drop: Double = 0.0, val duplicate: Double = 0.0, val maxDelayMs: Long = 0, val forge: Boolean = false, val perSecond: Int = 0) {
     private val rnd = Random(seed)
     private val timer = Executors.newScheduledThreadPool(2) { r -> Thread(r).apply { isDaemon = true } }
     private val stored = CopyOnWriteArrayList<JsonObject>()
     private val subs = ConcurrentHashMap<WebSocket, JsonObject>()
     @Volatile var online = true
-    var received = 0; var dropped = 0
+    @Volatile var received = 0; var dropped = 0; @Volatile var limited = 0
+    private val recent = ArrayDeque<Long>()
     private val server = MockWebServer().apply {
         dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
             override fun dispatch(request: RecordedRequest) =
@@ -47,6 +48,11 @@ class FaultyRelay(seed: Int, val drop: Double = 0.0, val duplicate: Double = 0.0
                     received++
                     if (chance(drop)) { dropped++; return }
                     val e = a[1].jsonObject
+                    if (perSecond > 0) synchronized(recent) {
+                        val t = System.currentTimeMillis(); while (recent.isNotEmpty() && t - recent.first() > 1000) recent.removeFirst()
+                        if (recent.size >= perSecond) { limited++; webSocket.send(buildJsonArray { add("OK"); add(e["id"]!!); add(false); add("rate-limited: slow down") }.toString()); return }
+                        recent.addLast(t)
+                    }
                     if (stored.none { it["id"] == e["id"] }) { stored += e; subs.forEach { (w, f) -> if (matches(f, e)) push(w, e) } }
                     later { webSocket.send(buildJsonArray { add("OK"); add(e["id"]!!); add(true); add("") }.toString()) }
                 }

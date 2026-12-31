@@ -5,7 +5,6 @@ import okhttp3.*
 import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
-import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 import kotlin.math.min
 
@@ -15,7 +14,7 @@ import kotlin.math.min
  */
 class RelayPool(
     urls: List<String>, private val client: OkHttpClient, private val topic: String, private val since: Long,
-    private val retryMs: Long = 5_000, private val onMessage: (SignedMessage) -> Unit,
+    private val retryMs: Long = 5_000, private val paceMs: Long = 250, private val onMessage: (SignedMessage) -> Unit,
 ) {
     private val timer = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "relay-pool").apply { isDaemon = true } }
     private val seen = ConcurrentHashMap.newKeySet<String>()
@@ -25,13 +24,15 @@ class RelayPool(
     fun start() {
         running = true
         relays.forEach { r -> timer.execute { r.connect() } }
-        timer.scheduleWithFixedDelay({ relays.forEach { it.ask() } }, retryMs * 4, retryMs * 4, TimeUnit.MILLISECONDS)
+        timer.scheduleWithFixedDelay({ relays.forEach { it.ask() } }, retryMs * 6, retryMs * 6, TimeUnit.MILLISECONDS)
+        timer.scheduleWithFixedDelay({ relays.forEach { it.pump() } }, paceMs, paceMs, TimeUnit.MILLISECONDS)
     }
     fun stop() { running = false; timer.shutdownNow(); relays.forEach { it.socket?.cancel() } }
     fun publish(m: SignedMessage) { if (running) timer.execute { relays.forEach { it.queue(m) } } }
     fun status() = relays.map { RelayStatus(it.url, it.connected, it.accepted, it.refused, it.lastReason) }
 
-    private inner class Pending(val m: SignedMessage) { var tries = 0; var retry: ScheduledFuture<*>? = null }
+    private class Pending(val m: SignedMessage) { var tries = 0; var nextAt = 0L }
+    private fun clock() = System.nanoTime() / 1_000_000
 
     /** All state changes run on the timer thread. */
     private inner class Relay(val url: String) : WebSocketListener() {
@@ -52,18 +53,27 @@ class RelayPool(
                 add("REQ"); add("race"); add(buildJsonObject { putJsonArray("#t") { add(topic) }; put("since", since) })
             }.toString())
         }
-        fun queue(m: SignedMessage) { val p = Pending(m); outbox[m.id] = p; if (connected) send(p) }
-        private fun send(p: Pending) {
+        private var pausedUntil = Long.MIN_VALUE
+        private var warnings = 0
+        fun queue(m: SignedMessage) { outbox[m.id] = Pending(m) }
+
+        /** Sends at most one message per beat, and nothing while a relay has asked us to slow down. */
+        fun pump() {
+            val now = clock()
+            if (!connected || now < pausedUntil) return
+            val p = outbox.values.firstOrNull { it.nextAt <= now } ?: return
+            p.nextAt = now + min(60_000L, retryMs shl min(p.tries++, 5))
             socket?.send(buildJsonArray { add("EVENT"); add(p.m.toJson()) }.toString())
-            p.retry?.cancel(false)
-            val wait = min(60_000L, retryMs shl min(p.tries++, 5))
-            p.retry = timer.schedule({ if (connected && outbox.containsKey(p.m.id)) send(p) }, wait, TimeUnit.MILLISECONDS)
+        }
+        private fun slowDown(banned: Boolean) {
+            pausedUntil = clock() + if (banned) retryMs * 360 else min(retryMs * 120, retryMs * 4 shl min(warnings++, 5))
+            outbox.values.forEach { it.tries = 0; it.nextAt = 0 }
         }
 
         override fun onOpen(webSocket: WebSocket, response: Response) = onTimer(webSocket) {
             connected = true; failures = 0
             ask()
-            outbox.values.toList().forEach { it.tries = 0; send(it) }
+            outbox.values.forEach { it.tries = 0; it.nextAt = 0 }
         }
         override fun onMessage(webSocket: WebSocket, text: String) = onTimer(webSocket) {
             try {
@@ -76,9 +86,11 @@ class RelayPool(
                     "OK" -> {
                         val id = a[1].jsonPrimitive.content
                         val reason = a.getOrNull(3)?.jsonPrimitive?.content.orEmpty()
-                        // A slow-down request is worth another try; any other answer is final for this relay.
-                        if (a[2].jsonPrimitive.boolean) accepted++ else { refused++; lastReason = reason.take(80) }
-                        if (a[2].jsonPrimitive.boolean || !reason.startsWith("rate-limited")) outbox.remove(id)?.retry?.cancel(false)
+                        val ok = a[2].jsonPrimitive.boolean
+                        val banned = reason.startsWith("banned")
+                        if (ok) { accepted++; warnings = 0 } else { refused++; lastReason = reason.take(80) }
+                        // Slow down when asked and keep the message. Any other refusal is final for this relay.
+                        if (!ok && (banned || reason.startsWith("rate-limited"))) slowDown(banned) else outbox.remove(id)
                     }
                 }
             } catch (_: Exception) { /* a broken relay must not break the race */ }
@@ -108,7 +120,7 @@ class RelayTester(
     private val sentAt = ConcurrentHashMap<Int, Long>()
     private val trips = ConcurrentHashMap<Int, Long>()
     val others: MutableSet<String> = ConcurrentHashMap.newKeySet()
-    private val pool = RelayPool(urls, client, topic, now() / 1000 - 60, retryMs, ::receive)
+    private val pool = RelayPool(urls, client, topic, now() / 1000 - 60, retryMs, min(250L, retryMs / 20), ::receive)
 
     fun start() = pool.start()
     fun stop() = pool.stop()

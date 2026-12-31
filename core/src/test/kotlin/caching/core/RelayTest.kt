@@ -14,8 +14,8 @@ class RelayTest {
     private fun run(name: String, relays: List<FaultyRelay>, count: Int, during: (Int) -> Unit = {}): List<String> {
         val got = ConcurrentLinkedQueue<String>()
         val since = System.currentTimeMillis() / 1000 - 60
-        val a = RelayPool(relays.map { it.url }, client, topic, since, 200) {}
-        val b = RelayPool(relays.map { it.url }, client, topic, since, 200) { got += it.content }
+        val a = RelayPool(relays.map { it.url }, client, topic, since, 200, 2) {}
+        val b = RelayPool(relays.map { it.url }, client, topic, since, 200, 2) { got += it.content }
         a.start(); b.start(); val me = Identity.create()
         repeat(count) { during(it); a.publish(msg(me, it)); Thread.sleep(4) }
         waitFor(20_000) { got.toSet().size == count }
@@ -37,10 +37,10 @@ class RelayTest {
     }
     @Test fun receiverHearsMessagesSentWhileOffline() {
         val relays = List(3) { FaultyRelay(it) }; val me = Identity.create(); val since = System.currentTimeMillis() / 1000 - 60
-        val a = RelayPool(relays.map { it.url }, client, topic, since, 200) {}; a.start()
+        val a = RelayPool(relays.map { it.url }, client, topic, since, 200, 2) {}; a.start()
         repeat(50) { a.publish(msg(me, it)) }; Thread.sleep(800); a.stop()
         val got = ConcurrentLinkedQueue<String>()
-        val b = RelayPool(relays.map { it.url }, client, topic, since, 200) { got += it.content }; b.start()
+        val b = RelayPool(relays.map { it.url }, client, topic, since, 200, 2) { got += it.content }; b.start()
         assertTrue(waitFor(5000) { got.size == 50 }); b.stop(); relays.forEach { it.close() }
     }
     @Test fun forgedMessagesAreIgnored() {
@@ -51,6 +51,14 @@ class RelayTest {
     @Test fun heavyLoss() {
         val got = run("20% loss each way", List(3) { FaultyRelay(it, .2, .2, 300) }, 1000)
         got.exactlyOnce(1000)
+    }
+    /** A strict relay must be left alone when it objects, and still get every message in the end. */
+    @Test fun respectsRateLimits() {
+        val strict = FaultyRelay(1, perSecond = 10); val got = ConcurrentLinkedQueue<String>(); val since = System.currentTimeMillis() / 1000 - 60
+        val a = RelayPool(listOf(strict.url), client, topic, since, 200, 2) {}; val b = RelayPool(listOf(strict.url), client, topic, since, 200, 2) { got += it.content }
+        a.start(); b.start(); val me = Identity.create(); repeat(60) { a.publish(msg(me, it)) }
+        waitFor(60_000) { got.size == 60 }; a.stop(); b.stop(); strict.close()
+        println("RELAY strict relay: delivered=${got.size} refusals=${strict.limited}"); assertEquals(60, got.size); assertTrue(strict.limited < 60)
     }
     @Test fun testerRoundTrip() {
         val relays = List(3) { FaultyRelay(it, .02, .1, 200) }; val urls = relays.map { it.url }
