@@ -13,17 +13,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.sin
@@ -51,8 +53,8 @@ fun skinFor(look: String, dark: Boolean): Skin? = when (look) {
 val LocalSkin = staticCompositionLocalOf<Skin?> { null }
 
 /** One layer of art, [x] to [w] in units where the dials are 350 wide. It may spill past its box, which is how the glow reaches the panel. */
-@Composable fun BoxScope.Layer(id: Int, unit: Dp, x: Float, y: Float, w: Float, h: Float, alpha: () -> Float = { 1f }) =
-    Image(painterResource(id), null, Modifier.align(Alignment.TopStart).offset(unit * x, unit * y).requiredSize(unit * w, unit * h).graphicsLayer { this.alpha = alpha() }, contentScale = ContentScale.FillBounds)
+@Composable fun Layer(id: Int, unit: Dp, x: Float, y: Float, w: Float, h: Float, alpha: () -> Float = { 1f }) =
+    Image(painterResource(id), null, Modifier.layout { m, _ -> val p = m.measure(Constraints.fixed((unit * w).roundToPx(), (unit * h).roundToPx())); layout(0, 0) { p.place((unit * x).roundToPx(), (unit * y).roundToPx()) } }.graphicsLayer { this.alpha = alpha() }, contentScale = ContentScale.FillBounds)
 
 /** A plate the text sits on, with the edge wear that Retro gets. */
 @Composable fun Plate(skin: Skin, modifier: Modifier, round: Dp = 18.dp, wear: Int? = null, color: Color = skin.plate, edge: Color = skin.edge, edgeWidth: Dp = skin.edgeWidth, content: @Composable BoxScope.() -> Unit) = Box(modifier.clip(skin.corner(round)).background(color).border(edgeWidth, edge, skin.corner(round))) {
@@ -82,5 +84,5 @@ val LocalSkin = staticCompositionLocalOf<Skin?> { null }
         if (skin.retro) while (true) { lit = 0f; delay(Random.nextLong(1800, 6500)); repeat(Random.nextInt(2, 6)) { lit = Random.nextFloat() * .8f + .2f; delay(Random.nextLong(30, 140)); lit = Random.nextFloat() * .25f; delay(Random.nextLong(30, 110)) }; if (Random.nextInt(3) == 0) { lit = 1f; delay(Random.nextLong(400, 1600)) } }
         else { var t = 0f; while (true) { lit = (.5f - .5f * sin(t * 2 * PI.toFloat() / 4.5f + PI.toFloat() / 2)); delay(50); t += .05f } }
     }
-    Box(Modifier.size(width, u * 80)) { Layer(skin.window, u, -20f, -28f, 390f, 136f); Layer(skin.windowLit, u, 0f, 0f, 350f, 80f) { lit } }
+    Box(Modifier.zIndex(-1f).size(width, u * 80)) { // its glow falls behind the buttons Layer(skin.window, u, -20f, -28f, 390f, 136f); Layer(skin.windowLit, u, 0f, 0f, 350f, 80f) { lit } }
 }
