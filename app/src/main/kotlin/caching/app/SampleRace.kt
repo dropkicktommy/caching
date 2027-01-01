@@ -5,7 +5,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.background
+import androidx.compose.foundation.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -45,23 +45,36 @@ private fun clock(s: Long) = "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60
 }
 
 @Composable private fun Live(back: () -> Unit, finish: () -> Unit) {
-    var t by rememberSaveable { mutableFloatStateOf(0f) }; var show by rememberSaveable { mutableStateOf("") }
-    val miles = { 400 * (1 - t).pow(3) }; val feet by remember { derivedStateOf { miles() < 1 } }; val top = gaugeTop(400.0)
-    val card = remember { Needle(60f, 9f, 5f) }; val needle = remember { Needle(-90f) }; val gauge = remember { Needle(-47f, 20f, 5f) }
+    var t by rememberSaveable { mutableFloatStateOf(0f) }; var show by rememberSaveable { mutableStateOf("") }; val skin = LocalSkin.current
+    val miles = { 400 * (1 - t).pow(3) }; val near by remember { derivedStateOf { miles() < 1 } }
+    val card = remember { Needle(60f, 9f, 5f) }; val needle = remember { Needle(-90f) }; val drum = remember { Needle(along(700f * 5280), 20f, 5f) }
     LaunchedEffect(Unit) { while (t < 1f) { delay(33); t = minOf(1f, t + 33f / 30_000)
-        val turn = 88 * sin(t * 19) * (1 - t * .5f); val rest = if (feet) 0f else 3 * sin(t * 43) * cos(t * 17)
-        card.step(60 + turn, .033f); needle.step(-28 + turn + rest, .033f); gauge.step(gaugeAngle(if (feet) miles() * 5280 else miles(), top, feet), .033f) }; finish() }
+        val turn = 88 * sin(t * 19) * (1 - t * .5f); val rest = if (near) 0f else 3 * sin(t * 43) * cos(t * 17)
+        card.step(60 + turn, .033f); needle.step(-28 + turn + rest, .033f); drum.step(along(miles() * 5280), .033f) }; finish() }
     val sec = 34_938L + (t * 26_653).toLong()
-    Page("Red-Eye Run", back, { Btn("Skip to the Finish", finish, kind = Kind.LINE, small = true); Soft(if (feet) "Final mile. The needle is steady and true." else "Sample quest with made-up numbers", size = 15) }) {
-        Box(Modifier.fillMaxWidth(), Alignment.Center) { RadioCompass({ needle.at }, { card.at }, "Radio compass. The finish is roughly west.", Modifier.fillMaxWidth(.78f)) }
-        DistanceGauge({ gauge.at }, top, feet, if (feet) "Under a mile to the finish" else "About ${roughly(miles())} miles to the finish", Modifier.fillMaxWidth())
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { Stat("Elapsed", clock(sec), Modifier.weight(1f)); Stat("Time left of 48 h", clock(172_800 - sec), Modifier.weight(1f)) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (b in listOf("Clue", "Team", "Safety")) Btn(b, { show = if (show == b) "" else b }, Modifier.weight(1f), if (b == "Safety") Kind.LINE else Kind.DARK, small = true, edge = c.alert) }
-        when (show) {
-            "Clue" -> Card { Body("Ten old friends stand nose-down in a field, repainted daily.") }
-            "Team" -> Card { Body("Midnight Oil: Dana, Chris, Sam and Jo"); Soft("All four must reach the finish.") }
-            "Safety" -> Card(gap = 12.dp) { Line(Glyph.CHECK, "Safety contact", "Someone you trust can follow you and check on you"); Line(Glyph.LOCK, "Reveal Finish", "See the finish on a map at any time. It ends your team’s race."); Line(Glyph.WARN, "Call 911", "With your location on screen", c.alert) }
+    Box { Page("Red-Eye Run", back, { Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { DialNote(if (near) "Final mile. True from here." else "Sample, made-up numbers", Modifier.weight(1f)); DialButton("Skip", finish, Modifier.width(84.dp)) } }, dials = true) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) { val w = maxWidth; val text = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            // The dials shrink to fit first, then the window goes, and only then does the page scroll.
+            val fixed = w * 130 / 350 + 78.dp * text + 48.dp + 36.dp; val window = w * 80 / 350 + 12.dp; val full = w * 302 / 350
+            val roomy = skin != null && maxHeight - fixed - window >= full * .76f; val dial = minOf(full, maxHeight - fixed - if (roomy) window else 0.dp).coerceAtLeast(190.dp); val scroll = fixed + dial > maxHeight
+            Column(if (scroll) Modifier.fillMaxSize().verticalScroll(rememberScrollState()) else Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
+                RadioCompass({ needle.at }, { card.at }, "Radio compass. The finish is roughly west.", dial)
+                DrumGauge({ drum.at }, if (near) "Under a mile to the finish" else "About ${roughly(miles())} miles to the finish", w)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { DialStat("Elapsed", clock(sec), Modifier.weight(1f)); DialStat("Time left of 48 h", clock(172_800 - sec), Modifier.weight(1f), true) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Clue" to R.drawable.retro_wear_btn1, "Team" to R.drawable.retro_wear_btn2, "Safety" to R.drawable.retro_wear_btn3).forEach { (b, wear) -> DialButton(b, { show = b }, Modifier.weight(1f), b == "Safety", wear) } }
+                if (roomy) Window(skin!!, w)
+            }
         }
+    }
+        if (show.isNotEmpty()) { BackHandler { show = "" }
+            Box(Modifier.matchParentSize().background(Color(0x99000000)).clickable(androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { show = "" })
+            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(c.ground).clickable(androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}.windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(rememberScrollState()).padding(20.dp), Arrangement.spacedBy(14.dp)) { Head(show, 28)
+                when (show) {
+                    "Clue" -> Body("Ten old friends stand nose-down in a field, repainted daily.")
+                    "Team" -> { Body("Midnight Oil: Dana, Chris, Sam and Jo"); Soft("All four must reach the finish.") }
+                    else -> { Line(Glyph.CHECK, "Safety contact", "Someone you trust can follow you and check on you"); Line(Glyph.LOCK, "Reveal Finish", "See the finish on a map at any time. It ends your team’s race."); Line(Glyph.WARN, "Call 911", "With your location on screen", c.alert) }
+                }
+                Btn("Close", { show = "" }, kind = Kind.LINE) } }
     }
 }
 

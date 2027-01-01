@@ -16,7 +16,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-@Serializable data class Me(val welcomed: Boolean = false, val nickname: String = "", val pubkey: String = "", val sealedKey: String = "", val since: Long = 0, val theme: String = "Match phone") {
+@Serializable data class Me(val welcomed: Boolean = false, val nickname: String = "", val pubkey: String = "", val sealedKey: String = "", val since: Long = 0, val theme: String = "Match phone", val look: String = "Standard") {
     val hasProfile get() = pubkey.isNotEmpty()
 }
 

@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -49,7 +50,7 @@ class MainActivity : ComponentActivity() {
     val spots by store.spots.collectAsState()
     fun go(s: String, id: String? = null) { again = id; screen = s }
     val back = when (screen) { "Record a Spot" -> "Create Quest"; "Welcome", "Quests" -> null; else -> "Quests" }
-    AppTheme(my.theme) {
+    AppTheme(my.theme, my.look) {
         BackHandler(back != null) { go(back!!) }
         key(screen) {
             when (screen) {
@@ -66,16 +67,17 @@ class MainActivity : ComponentActivity() {
 }
 
 /** [big] is the large heading on the three main tabs; [tabs] is set only there. */
-@Composable fun Page(title: String, back: (() -> Unit)? = null, bottom: @Composable ColumnScope.() -> Unit = {}, big: String? = null, brand: Boolean = false, action: @Composable () -> Unit = {}, tabs: ((String) -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val ctx = LocalContext.current
-    Column(Modifier.fillMaxSize().background(c.ground)) { Column(Modifier.weight(1f).windowInsetsPadding(if (tabs == null) WindowInsets.safeDrawing else WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = 20.dp)) {
+@Composable fun Page(title: String, back: (() -> Unit)? = null, bottom: @Composable ColumnScope.() -> Unit = {}, big: String? = null, brand: Boolean = false, action: @Composable () -> Unit = {}, tabs: ((String) -> Unit)? = null, dials: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    val ctx = LocalContext.current; val skin = if (dials) LocalSkin.current else null
+    Box(Modifier.fillMaxSize().background(c.ground)) { if (skin != null) Image(painterResource(skin.panel), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+    Column(Modifier.fillMaxSize()) { Column(Modifier.weight(1f).windowInsetsPadding(if (tabs == null) WindowInsets.safeDrawing else WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = 20.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-            if (back != null) Round(Glyph.BACK, "Back", onClick = back)
-            if (brand) Brand(38, Modifier.weight(1f)) else Head(big ?: title, if (big == null) 28 else if (title == "Profile" && big != title) 44 else 38, c.text, Modifier.weight(1f))
+            if (back != null) Round(Glyph.BACK, "Back", skin = skin, onClick = back)
+            if (brand) Brand(38, Modifier.weight(1f)) else if (skin != null) Box(Modifier.weight(1f)) { Plate(skin, Modifier, 24.dp, R.drawable.retro_wear_title, skin.ground) { Head(title, 25, c.text, Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) } } else Head(big ?: title, if (big == null) 28 else if (title == "Profile" && big != title) 44 else 38, c.text, Modifier.weight(1f))
             action()
-            Round(Glyph.NOTE, "Feedback", outlined = true) { sendFeedback(ctx, title) }
+            Round(Glyph.NOTE, "Feedback", outlined = true, skin = skin) { sendFeedback(ctx, title) }
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 16.dp), Arrangement.spacedBy(14.dp), content = content)
+        Column(Modifier.weight(1f).then(if (dials) Modifier else Modifier.verticalScroll(rememberScrollState())).padding(bottom = if (dials) 0.dp else 16.dp), Arrangement.spacedBy(14.dp), content = content)
         Column(Modifier.padding(top = 10.dp, bottom = 16.dp), Arrangement.spacedBy(10.dp), content = bottom)
     }
         if (tabs != null) Row(Modifier.fillMaxWidth().background(c.card).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)).padding(horizontal = 20.dp, vertical = 8.dp)) {
@@ -84,6 +86,7 @@ class MainActivity : ComponentActivity() {
                     Icon(g, tint, 22.dp); androidx.compose.material3.Text(name, color = tint, fontSize = 15.sp, lineHeight = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 } }
         }
+    }
     }
 }
 

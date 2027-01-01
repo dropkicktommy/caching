@@ -26,11 +26,20 @@ class Needle(start: Float, private val stiffness: Float = 14f, private val dampi
 /** "About 400", never closer than the dial itself reads. */
 fun roughly(miles: Float): Int { val step = if (miles >= 100) 50 else if (miles >= 10) 5 else 1; return maxOf(1, (miles / step).roundToInt() * step) }
 
-/** A round gauge maximum a comfortable distance past the start, chosen for each quest. */
-fun gaugeTop(startMiles: Double): Int {
-    val want = startMiles * 1.2; var unit = 1
-    while (true) { for (k in listOf(5, 10, 15, 20, 30, 40)) if (k * unit >= want) return k * unit; unit *= 10 }
+/** Where a distance sits along the drum's tape. Equal steps are equal ratios, so marks get finer as the Spot gets closer, with a true zero at the end. */
+fun along(feet: Float) = ln(feet + 30)
+private class Mark(val at: Float, val size: Int, val text: String?)
+private const val MILE = 5280f
+private val Tape: List<Mark> = buildList {
+    add(Mark(along(0f), 2, "0")); for (f in 10..90 step 10) add(Mark(along(f.toFloat()), if (f == 50) 2 else 0, if (f == 50) "50" else null))
+    fun decade(from: Float, unit: Float, end: Float) { var v = 100
+        while (v < 1000) { val x = v * from / 100; val named = v in setOf(100, 150, 200, 300, 400, 500, 700)
+            val text = if (named && !(from == 1000f && unit == MILE && v == 400)) (if (x % 1 == 0f) "%.0f" else "%.1f").format(java.util.Locale.ROOT, x) else null
+            if (x <= end) add(Mark(along(x * unit), if (named) 2 else if (v % (if (v < 700) 50 else 100) == 0) 1 else 0, text))
+            v += if (v < 200) 5 else if (v < 400) 10 else if (v < 700) 20 else 50 } }
+    decade(100f, 1f, 999f); decade(1000f, 1f, 4999f); for (d in listOf(1f, 10f, 100f, 1000f, 10_000f)) decade(d, MILE, 25_000f)
 }
+private val Units = listOf(0f to "SPOT", 80f to "FEET", 250f to "FEET", 800f to "FEET", 2500f to "FEET") + listOf(1.5f, 5f, 16f, 50f, 160f, 500f, 1600f, 5000f, 16_000f).map { it * MILE to "MILES" }
 
 private fun DrawScope.word(m: TextMeasurer, s: String, x: Float, y: Float, size: Float, color: Color, turn: Float, spacing: Float = 0f) {
     val t = m.measure(s, TextStyle(color = color, fontFamily = Condensed, fontWeight = FontWeight.Bold, fontSize = size.toSp(), letterSpacing = spacing.toSp()))
@@ -39,31 +48,43 @@ private fun DrawScope.word(m: TextMeasurer, s: String, x: Float, y: Float, size:
 private fun DrawScope.shape(u: Float, color: Color, vararg p: Float) = drawPath(Path().apply { moveTo(p[0] * u, p[1] * u); for (i in 2 until p.size step 2) lineTo(p[i] * u, p[i + 1] * u); close() }, color)
 
 /** The radio compass. [needle] points at the finish and [north] turns the card, both in degrees clockwise from the top of the phone. */
-@Composable fun RadioCompass(needle: () -> Float, north: () -> Float, label: String, modifier: Modifier) { val m = rememberTextMeasurer(32)
-    Canvas(modifier.aspectRatio(1f).semantics { contentDescription = label }) { val u = size.width / 318; val o = 159 * u
-        drawCircle(Tail); drawCircle(Ink, 151 * u); drawCircle(Dial, 147 * u)
-        rotate(north()) {
-            for (d in 0 until 360 step 5) rotate(d.toFloat()) { drawLine(Lume, Offset(o, 16 * u), Offset(o, (if (d % 30 == 0) 34 else if (d % 10 == 0) 29 else 24) * u), (if (d % 30 == 0) 3f else 1.8f) * u) }
-            listOf("N", "3", "6", "E", "12", "15", "S", "21", "24", "W", "30", "33").forEachIndexed { i, s -> val n = s[0].isDigit(); rotate(i * 30f) { word(m, s, o, 51 * u, (if (n) 20 else 28) * u, if (n) Lume else Gold, 0f) } }
+@Composable fun RadioCompass(needle: () -> Float, north: () -> Float, label: String, size: Dp) { val m = rememberTextMeasurer(32); val skin = LocalSkin.current; val v = size / 302
+    Box(Modifier.size(size).semantics { contentDescription = label }) {
+        if (skin != null) Layer(skin.compass, v, -44f, -44f, 390f, 390f)
+        Canvas(Modifier.fillMaxSize()) { val u = this.size.width / 302; val o = 151 * u; val face = if (skin == null) 139.6f else 151 - skin.rim; val print = skin?.print ?: Lume
+            if (skin == null) { drawCircle(Tail); drawCircle(Ink, 143.4f * u); drawCircle(Dial, face * u) }
+            rotate(north()) {
+                val out = 151 - face + 4
+                for (d in 0 until 360 step 5) rotate(d.toFloat()) { drawLine(print.copy(alpha = if (skin?.retro == true) .72f + .28f * ((d * 37 % 101) / 101f) else 1f), Offset(o, out * u), Offset(o, (out + if (d % 30 == 0) 17 else if (d % 10 == 0) 12 else 7) * u), (if (d % 30 == 0) 3f else 1.8f) * u) }
+                listOf("N", "3", "6", "E", "12", "15", "S", "21", "24", "W", "30", "33").forEachIndexed { i, s -> val n = s[0].isDigit(); rotate(i * 30f) { word(m, s, o, (out + if (n) 32 else 33) * u, (if (n) 20 else 27) * u, if (n) print else Gold, 0f) } }
+            }
+            val arrow = floatArrayOf(151f, 59f, 161f, 85f, 154.6f, 85f, 154.6f, 213f, 161f, 221f, 161f, 239f, 151f, 231f, 141f, 239f, 141f, 221f, 147.4f, 213f, 147.4f, 85f, 141f, 85f)
+            val blade = floatArrayOf(151f, 55f, 158f, 143f, 144f, 143f); val tail = floatArrayOf(146f, 159f, 156f, 159f, 154f, 213f, 148f, 213f); val slim = skin != null && !skin.retro
+            translate(1.5f * u, 2.5f * u) { rotate(needle()) { shape(u, Ink.copy(alpha = .4f), *(if (slim) blade else arrow)) } }
+            rotate(needle()) { if (slim) { shape(u, Gold, *blade); shape(u, print.copy(alpha = .5f), *tail) } else shape(u, Gold, *arrow) }
+            if (skin == null) { drawCircle(Ink, 14 * u); drawCircle(Tail, 8.5f * u); shape(u, Coral, 151f, 17f, 143.4f, 2f, 158.6f, 2f) }
         }
-        rotate(needle()) { shape(u, Gold, 159f, 66f, 170f, 92f, 163f, 92f, 163f, 224f, 170f, 232f, 170f, 252f, 159f, 244f, 148f, 252f, 148f, 232f, 155f, 224f, 155f, 92f, 148f, 92f) }
-        drawCircle(Ink, 15 * u); drawCircle(Tail, 9 * u); shape(u, Coral, 159f, 2f, 167f, 18f, 151f, 18f)
+        if (skin != null) Layer(skin.glass, v, -3f, -3f, 308f, 308f)
     }
 }
 
-/** Where a distance sits on the gauge, from -47 to 47 degrees. Miles are even; feet are squeezed so the last steps stay readable. */
-fun gaugeAngle(value: Float, top: Int, feet: Boolean) = if (feet) -47 + 94 * log10(value.coerceIn(10f, 10_000f) / 10) / 3 else -47 + 94 * value.coerceIn(0f, top.toFloat()) / top
-
-@Composable fun DistanceGauge(angle: () -> Float, top: Int, feet: Boolean, label: String, modifier: Modifier) { val m = rememberTextMeasurer(32)
-    Canvas(modifier.aspectRatio(350f / 150).semantics { contentDescription = label }) { val u = size.width / 350; val cx = 175 * u; val cy = 262 * u; val r = 222 * u
-        fun at(a: Float, q: Float) = Offset(cx + q * sin(Math.toRadians(a.toDouble())).toFloat(), cy - q * cos(Math.toRadians(a.toDouble())).toFloat())
-        fun mark(a: Float, big: Boolean, text: String?) { drawLine(Lume, at(a, r), at(a, r - (if (big) 17 else 9) * u), (if (big) 2.6f else 1.5f) * u); if (text != null) { val p = at(a, r - 33 * u); word(m, text, p.x, p.y, 16 * u, Lume, a) } }
-        drawRoundRect(Tail, cornerRadius = CornerRadius(20 * u)); drawRoundRect(Dial, Offset(5 * u, 5 * u), Size(340 * u, 140 * u), CornerRadius(16 * u))
-        drawArc(Lume, -137f, 94f, false, Offset(cx - r, cy - r), Size(2 * r, 2 * r), style = Stroke(2 * u))
-        if (feet) { for (d in listOf(10, 100, 1000)) for (k in 1..9) { val big = k == 1 || k == 2 || k == 4; val v = d * k; mark(gaugeAngle(v.toFloat(), top, true), big, if (!big) null else if (v >= 1000) "${v / 1000}K" else "$v") }; mark(47f, true, "10K") }
-        else { val big = when (top.toString().trimEnd('0')) { "15", "3" -> 3; "2", "4" -> 4; else -> 5 }
-            for (i in 0..big * 5) { val major = i % 5 == 0; val v = top * i / (big * 5.0); mark(-47 + 94f * i / (big * 5), major, if (!major) null else if (v % 1 == 0.0) "%.0f".format(v) else "%.1f".format(v)) } }
-        word(m, if (feet) "FEET" else "MILES", cx, 112 * u, 16 * u, Mist, 0f, 2 * u)
-        clipRect(5 * u, 5 * u, 345 * u, 145 * u) { rotate(angle(), Offset(cx, cy)) { shape(u, Gold, 172f, 202f, 173.6f, 46f, 176.4f, 46f, 178f, 202f) } }
+/** A tape on a drum that slides behind a fixed line. [at] is a place on the tape from [along]. Nobody sees how far it runs. */
+@Composable fun DrumGauge(at: () -> Float, label: String, width: Dp) { val m = rememberTextMeasurer(64); val skin = LocalSkin.current; val v = width / 350
+    Box(Modifier.size(width, v * 130).semantics { contentDescription = label }) {
+        if (skin != null) Layer(skin.drum, v, -20f, -30f, 390f, 190f)
+        Canvas(Modifier.fillMaxSize()) { val u = size.width / 350; val rim = (skin?.rim ?: 10.4f) * u; val w = size.width - 2 * rim; val h = size.height - 2 * rim; val print = skin?.print ?: Lume; val units = if (skin == null) Mist else print
+            if (skin == null) { drawRoundRect(Tail, cornerRadius = CornerRadius(22 * u)); drawRoundRect(Ink, Offset(6.6f * u, 6.6f * u), Size(336.8f * u, 116.8f * u), CornerRadius(16 * u)); drawRoundRect(Dial, Offset(rim, rim), Size(w, h), CornerRadius(10 * u)) }
+            clipRect(rim, rim, size.width - rim, size.height - rim) { val r = w * .56f; val here = at()
+                fun turn(p: Float, draw: (Float, Float) -> Unit) { val a = (p - here) * 170 * u / r; if (abs(a) < 1.07f) draw(size.width / 2 + r * sin(a), cos(a)) }
+                fun squeezed(s: String, x: Float, y: Float, px: Float, color: Color, k: Float, space: Float = 0f) = scale(maxOf(k, .3f), 1f, Offset(x, y)) { word(m, s, x, y, px, color, 0f, space) }
+                for (k in Tape) turn(k.at) { x, z -> val ink = print.copy(alpha = minOf(1f, .35f + z)); val top = rim + h * .1f
+                    drawLine(ink, Offset(x, top), Offset(x, top + h * (if (k.size == 2) .34f else if (k.size == 1) .27f else .19f)), (if (k.size == 2) 3f else if (k.size == 1) 1.9f else 1.3f) * maxOf(z, .45f) * u)
+                    if (k.text != null) squeezed(k.text, x, rim + h * .575f, 21 * u, ink, z) }
+                for ((f, s) in Units) turn(along(f)) { x, z -> squeezed(s, x, rim + h * .83f, 13 * u, units.copy(alpha = minOf(1f, .2f + z)), z, 2 * u) }
+            }
+            if (skin == null) { drawRoundRect(Brush.horizontalGradient(0f to Ink.copy(alpha = .85f), .25f to Color.Transparent, .75f to Color.Transparent, 1f to Ink.copy(alpha = .85f), startX = rim, endX = size.width - rim), Offset(rim, rim), Size(w, h), CornerRadius(10 * u))
+                val b = 130 - 10.4f; shape(u, Gold, 173.5f, 10.4f, 176.5f, 10.4f, 176.5f, b, 173.5f, b); shape(u, Gold, 166f, 10.4f, 184f, 10.4f, 175f, 22.4f); shape(u, Gold, 166f, b, 184f, b, 175f, b - 12) }
+        }
+        if (skin != null) Layer(skin.drumGlass, v, 0f, 0f, 350f, 130f)
     }
 }

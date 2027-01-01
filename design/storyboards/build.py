@@ -200,7 +200,7 @@ F['Organizer']=('Organizer',top('Organizer','Discover')+row(col(num('Night Owls'
 def se(a,b): return f'<button style="border: 0; background: {S}; color: {T}; border-radius: 18px; padding: 14px 16px; min-height: 60px; display: flex; align-items: center; justify-content: space-between; text-align: left; font: 500 17px Barlow, sans-serif"><span>{a}<br><span style="color: {M}; font-size: 15px">{b}</span></span>{ic(chr(60)+"path d=\"M8 4 L14 10 L8 16\"/"+chr(62))}</button>'
 F['Profile']=('Profile',col(num('Dana Whitlock',44),mut('Racing since January 2027'),g=0)+grid(3,stat('Points','9'),stat('Wins','2',G),stat('Miles','6,140'),g=8)+
  mut('1 point for every quest you finish',15)+h2('Quest History')+col(en('Red-Eye Run','1st, Midnight Oil','17:31'),g=0)+
- col(se('Quest Phone','This phone, in use for Red-Eye Run'),se('Identity Backup','Saved December 30'),se('Payment Handle','Venmo'),se('Following','6 organizers'),g=8)+h2('Theme')+row(pill('Match phone',1),pill('Light'),pill('Dark'),g=6,x='justify-content: flex-start')+nav('Profile'))
+ col(se('Quest Phone','This phone, in use for Red-Eye Run'),se('Backup and Payment','Saved December 30, Venmo'),se('Following','6 organizers'),g=8)+h2('Dials')+row(pill('Standard',1),pill('Retro'),pill('Modern'),g=6,x='justify-content: flex-start')+h2('Theme')+row(pill('Match phone',1),pill('Light'),pill('Dark'),g=6,x='justify-content: flex-start')+nav('Profile'))
 # 5 phone
 F['ContinueRace']=('Continue Race',top('Continue Race')+col(num('Race in Progress',40,G),mut('Your identity was restored from backup.'),g=2)+
  card(num('Red-Eye Run',28),row(mut('Last check-in'),p('6:31 AM')),row(mut('Clock'),p('Still running')))+

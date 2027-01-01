@@ -32,9 +32,9 @@ val c: Colors @Composable get() = LocalColors.current
 private val Barlow = FontFamily(Font(R.font.barlow_400, FontWeight.Normal), Font(R.font.barlow_500, FontWeight.Medium), Font(R.font.barlow_600, FontWeight.SemiBold))
 internal val Condensed = FontFamily(Font(R.font.barlow_condensed_600, FontWeight.SemiBold), Font(R.font.barlow_condensed_700, FontWeight.Bold))
 
-@Composable fun AppTheme(choice: String = "Match phone", content: @Composable () -> Unit) {
+@Composable fun AppTheme(choice: String = "Match phone", look: String = "Standard", content: @Composable () -> Unit) {
     val colors = if (choice == "Dark" || choice != "Light" && isSystemInDarkTheme()) Dark else Light
-    CompositionLocalProvider(LocalColors provides colors, LocalTextStyle provides TextStyle(fontFamily = Barlow, fontSize = 17.sp, lineHeight = 24.sp, color = colors.text), content = content)
+    CompositionLocalProvider(LocalColors provides colors, LocalSkin provides remember(look, colors) { skinFor(look, colors === Dark) }, LocalTextStyle provides TextStyle(fontFamily = Barlow, fontSize = 17.sp, lineHeight = 24.sp, color = colors.text), content = content)
 }
 
 @Composable fun Head(t: String, size: Int = 22, color: Color = c.text, modifier: Modifier = Modifier) =
@@ -99,5 +99,5 @@ enum class Glyph { BACK, NOTE, CHECK, LOCK, WARN, CHEVRON, FLAG, SEARCH, PERSON,
     Box(Modifier.padding(top = 2.dp)) { Icon(g, color) }
     Column { Body(t); if (sub.isNotEmpty()) Soft(sub) }
 }
-@Composable fun Round(g: Glyph, label: String, outlined: Boolean = false, onClick: () -> Unit) =
-    Box(Modifier.size(48.dp).clip(CircleShape).then(if (outlined) Modifier.border(2.dp, c.line, CircleShape) else Modifier.background(c.card)).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }, Alignment.Center) { Icon(g, if (outlined) c.accent else c.text) }
+@Composable fun Round(g: Glyph, label: String, outlined: Boolean = false, skin: Skin? = null, onClick: () -> Unit) =
+    Box(Modifier.size(48.dp).clip(CircleShape).then(if (skin != null) Modifier.background(skin.plate).border(skin.edgeWidth, skin.edge, CircleShape) else if (outlined) Modifier.border(2.dp, c.line, CircleShape) else Modifier.background(c.card)).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }, Alignment.Center) { Icon(g, if (outlined) c.accent else c.text) }

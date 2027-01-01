@@ -77,6 +77,7 @@ import java.util.*
         if (me.hasProfile && !editing) Open("Nickname", me.nickname) { editing = true }
         Info("Quest Phone", "This phone"); Info("Identity Backup", "Coming in a later build"); Info("Payment Handle", "Coming in a later build"); Info("Following", "Nobody yet")
         Open("About spotQuest", "How a quest works") { go("Welcome") }
+        Choices("Dials", Looks, me.look) { t -> store.update { it.copy(look = t) } }
         Choices("Theme", listOf("Match phone", "Light", "Dark"), me.theme) { t -> store.update { it.copy(theme = t) } }
     }
 }

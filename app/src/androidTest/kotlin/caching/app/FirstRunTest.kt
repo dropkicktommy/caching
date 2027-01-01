@@ -30,10 +30,17 @@ class FirstRunTest {
         again.save("Owl"); assertEquals("a new name isn't a new person", key.pubkey, again.me.value.pubkey)
         assertFalse("the key is sealed on disk", mine.readText().contains(key.secretForStorage().joinToString("") { "%02x".format(it) }))
     }
+    @Test fun everyLookIsRememberedAndRuns() {
+        val m = open(); ui.onNodeWithText("Look Around").performClick()
+        for (look in Looks.reversed()) { tab("Profile"); ui.onNodeWithText(look).performScrollTo().performClick(); assertEquals(look, MeStore(mine).me.value.look)
+            tab("Quests"); ui.onNodeWithText("View").performClick(); ui.onNodeWithText("Humbly Accept").performClick(); ui.onNodeWithText("Elapsed").assertExists(); ui.onNodeWithContentDescription("Radio compass. The finish is roughly west.").assertExists()
+            ui.onNodeWithContentDescription("Back").performClick(); ui.onNodeWithContentDescription("Back").performClick() }
+        assertEquals("Standard", m.me.value.look)
+    }
     @Test fun sampleRaceRunsToTheEnd() {
         open(); ui.onNodeWithText("Try a Sample Quest").performClick(); ui.onNodeWithText("Humbly Accept").performClick()
-        ui.onNodeWithText("Safety").performScrollTo().performClick(); ui.onNodeWithText("Reveal Finish").assertExists()
-        if (ui.onAllNodesWithText("Skip to the Finish").fetchSemanticsNodes().isNotEmpty()) ui.onNodeWithText("Skip to the Finish").performClick()
+        ui.onNodeWithText("Safety").performClick(); ui.onNodeWithText("Reveal Finish").assertExists(); ui.onNodeWithText("Close").performClick(); ui.onNodeWithText("Reveal Finish").assertDoesNotExist()
+        if (ui.onAllNodesWithText("Skip").fetchSemanticsNodes().isNotEmpty()) ui.onNodeWithText("Skip").performClick()
         ui.onNodeWithText("View Standings").performClick(); ui.onNodeWithText("Back to Quests").performClick(); ui.onNodeWithText("No invites yet").assertExists()
     }
 }
