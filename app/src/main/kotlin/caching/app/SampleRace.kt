@@ -52,8 +52,8 @@ private fun clock(s: Long) = "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60
         val turn = 88 * sin(t * 19) * (1 - t * .5f); val rest = if (feet) 0f else 3 * sin(t * 43) * cos(t * 17)
         card.step(60 + turn, .033f); needle.step(-28 + turn + rest, .033f); gauge.step(gaugeAngle(if (feet) miles() * 5280 else miles(), top, feet), .033f) }; finish() }
     val sec = 34_938L + (t * 26_653).toLong()
-    Page("Red-Eye Run", back, { Btn("Skip to the Finish", finish, kind = Kind.LINE, small = true); Soft(if (feet) "Final mile. The needle is steady and true from here." else "Sample quest. In a real one, the needle follows your phone.", size = 15) }) {
-        Box(Modifier.fillMaxWidth(), Alignment.Center) { RadioCompass({ needle.at }, { card.at }, "Radio compass. The finish is roughly west.", Modifier.fillMaxWidth(.86f)) }
+    Page("Red-Eye Run", back, { Btn("Skip to the Finish", finish, kind = Kind.LINE, small = true); Soft(if (feet) "Final mile. The needle is steady and true." else "Sample quest with made-up numbers", size = 15) }) {
+        Box(Modifier.fillMaxWidth(), Alignment.Center) { RadioCompass({ needle.at }, { card.at }, "Radio compass. The finish is roughly west.", Modifier.fillMaxWidth(.78f)) }
         DistanceGauge({ gauge.at }, top, feet, if (feet) "Under a mile to the finish" else "About ${roughly(miles())} miles to the finish", Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { Stat("Elapsed", clock(sec), Modifier.weight(1f)); Stat("Time left of 48 h", clock(172_800 - sec), Modifier.weight(1f)) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (b in listOf("Clue", "Team", "Safety")) Btn(b, { show = if (show == b) "" else b }, Modifier.weight(1f), if (b == "Safety") Kind.LINE else Kind.DARK, small = true, edge = c.alert) }
