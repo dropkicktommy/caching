@@ -1,4 +1,6 @@
-import math,json
+import math,json,sys,os
+sys.path[:0]=['/home/claude/gen',os.path.join(os.path.dirname(os.path.abspath(__file__)),'../storyboards')]
+from tape import tape,MI
 R='/home/claude/palettes/project/'
 W,H=420,770
 # texture filters: wrinkle paint, hammered enamel, brushed metal, paper, walnut
@@ -8,15 +10,15 @@ def flt(i,kind,a):
 def carbon(i,a,b,c): return f'<pattern id="{i}" width="12" height="12" patternTransform="scale(1.5)" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="{a}"/><g><rect width="6" height="6" fill="url(#{i}h)"/><rect x="6" y="6" width="6" height="6" fill="url(#{i}h)"/><rect x="6" width="6" height="6" fill="url(#{i}v)"/><rect y="6" width="6" height="6" fill="url(#{i}v)"/></g></pattern><linearGradient id="{i}h"><stop offset="0" stop-color="{a}"/><stop offset=".5" stop-color="{b}"/><stop offset="1" stop-color="{a}"/></linearGradient><linearGradient id="{i}v" x2="0" y2="1"><stop offset="0" stop-color="{a}"/><stop offset=".5" stop-color="{c}"/><stop offset="1" stop-color="{a}"/></linearGradient>'
 # id, name, panel(kind,color), bezel stops, face(center,edge), marks, letters, needle, lubber, glow, text, materials
 P=[
-('RetroAmberTube','R1. Amber Tube','retro',('wrinkle','#3A2D24'),('#6B4A2E','#2B190F','#8A6238'),('#FFC66B','#C9701A'),'#2A1206','#2A1206','#7A1408','#7A1408','#FF9A2E','#F6DDB4',[('Black-brown crackle paint','#2A211B'),('Bakelite','#4A2A18'),('Lit amber glass','#F2A53C'),('Oxblood','#7A1408')]),
-('RetroNightFlight','R2. Night Flight','retro',('wrinkle','#2B2F2D'),('#4A4C48','#121312','#8C7A4E'),('#1B1E1B','#0B0D0B'),'#CBDDA0','#CBDDA0','#E2EFB8','#E8A33A','#9CC46A','#D9E3C0',[('Black crackle paint','#1E2120'),('Worn brass edge','#8C7A4E'),('Aged glow paint','#CBDDA0'),('Warning amber','#E8A33A')]),
-('RetroWalnutRadio','R3. Walnut Radio','retro',('wood','#6E4022'),('#E3C27A','#8A6423','#F4DFA4'),('#FFF0C9','#E3BE7C'),'#40230F','#8C2A12','#1F120A','#8C2A12','#FFB95A','#FFEBC8',[('Walnut','#6E4022'),('Polished brass','#C79A48'),('Ivory paper, lit from behind','#F6DDA6'),('Brick red','#8C2A12')]),
-('RetroFieldSet','R4. Field Set','retro',('hammer','#5E6653'),('#8B917E','#353A2E','#A9AE99'),('#2B2118','#120C08'),'#FFD9A0','#FF9B45','#FF7A2A','#FFD9A0','#FF7A1E','#FFF1DC',[('Hammered olive enamel','#5E6653'),('Steel','#8B917E'),('Tube-lit brown glass','#3A2412'),('Hot orange','#FF7A2A')]),
-('ModernRedline','M1. Redline','modern',('carbon',('#101113','#4A4F55','#2B2F34')),('#5A5E64','#1A1C1F','#8A8F96'),('#17181B','#0B0C0E'),'#E9ECEF','#FFFFFF','#FF3B30','#FF3B30',None,'#F2F4F6',[('Gloss carbon fiber','#1D1F22'),('Dark satin metal','#5A5E64'),('Cool white','#E9ECEF'),('Signal red','#FF3B30')]),
-('ModernTitanium','M2. Titanium','modern',('brush','#8F969D'),('#DDE2E6','#6C737A','#F4F6F8'),('#23282E','#14181C'),'#DCE6EE','#FFFFFF','#58D0FF','#58D0FF',None,'#0E1318',[('Brushed titanium','#A7AEB5'),('Satin silver','#DDE2E6'),('Graphite','#23282E'),('Ice blue','#58D0FF')]),
-('ModernMidnightGold','M3. Midnight Gold','modern',('carbon',('#130E22','#4A3B7C','#2F2557')),('#FFD975','#8E6A14','#FFE9A8'),('#1C1533','#0F0B1E'),'#EFE8FF','#FFC93C','#FFC93C','#FF8A6B',None,'#F7F3FF',[('Violet carbon fiber','#1F1838'),('Satin gold','#D9A92E'),('Midnight','#1C1533'),('App gold','#FFC93C')]),
-('ModernPorcelain','M4. Porcelain','modern',('satin','#E4E6E8'),('#FFFFFF','#B4B9BE','#FFFFFF'),('#FBFCFC','#E9ECEE'),'#2A2F35','#111418','#E8500A','#E8500A',None,'#15191D',[('Satin white','#E4E6E8'),('Soft silver','#C6CBCF'),('Graphite print','#2A2F35'),('Burnt orange','#E8500A')])]
-def board(p):
+('R1a','R1a. Amber Tube','retro',('wrinkle','#3A2D24'),('#6B4A2E','#2B190F','#8A6238'),('#FFC66B','#C9701A'),'#2A1206','#2A1206','#7A1408','#7A1408','#FF9A2E','#F6DDB4',[('Black-brown crackle paint','#3A2D24'),('Bakelite','#4A2A18'),('Lit amber glass','#F2A53C'),('Oxblood','#7A1408')]),
+('R1b','R1b. Amber on Black','retro',('wrinkle','#3A2D24'),('#C79A48','#5A3D14','#F0D490'),('#2C1808','#0D0603'),'#FFB347','#FFD08A','#FF7A2A','#FFD08A','#FF8A1E','#F6DDB4',[('Black-brown crackle paint','#3A2D24'),('Brass','#C79A48'),('Dark glass','#1A0D05'),('Lit amber print','#FFB347')]),
+('R2a','R2a. Night Flight','retro',('wrinkle','#2B2F2D'),('#4A4C48','#121312','#8C7A4E'),('#1B1E1B','#0B0D0B'),'#CBDDA0','#CBDDA0','#E2EFB8','#E8A33A','#9CC46A','#D9E3C0',[('Black crackle paint','#2B2F2D'),('Worn black bezel','#4A4C48'),('Aged glow paint','#CBDDA0'),('Warning amber','#E8A33A')]),
+('R2b','R2b. Night Flight, Aged','retro',('wrinkle','#2B2F2D'),('#9A8450','#3A2F18','#CDB67C'),('#1D1B17','#0C0B09'),'#E4CF9A','#E4CF9A','#F3E2B6','#D9532C','#C9A25A','#EDE0C0',[('Black crackle paint','#2B2F2D'),('Rubbed brass','#9A8450'),('Yellowed glow paint','#E4CF9A'),('Faded red','#D9532C')]),
+('M2a','M2a. Titanium','modern',('brush','#8F969D'),('#DDE2E6','#6C737A','#F4F6F8'),('#23282E','#14181C'),'#DCE6EE','#FFFFFF','#58D0FF','#58D0FF',None,'#0E1318',[('Brushed titanium','#A7AEB5'),('Satin silver','#DDE2E6'),('Graphite','#23282E'),('Ice blue','#58D0FF')]),
+('M2b','M2b. Dark Titanium','modern',('brush','#4A5057'),('#8D959C','#2B3036','#C3CAD0'),('#171B20','#0B0E11'),'#DCE6EE','#FFFFFF','#58D0FF','#58D0FF',None,'#F2F6F9',[('Dark brushed titanium','#4A5057'),('Satin gunmetal','#8D959C'),('Near-black','#171B20'),('Ice blue','#58D0FF')]),
+('M3a','M3a. Midnight Gold','modern',('carbon',('#130E22','#4A3B7C','#2F2557')),('#FFD975','#8E6A14','#FFE9A8'),('#1C1533','#0F0B1E'),'#EFE8FF','#FFC93C','#FFC93C','#FF8A6B',None,'#F7F3FF',[('Violet carbon fiber','#2F2557'),('Satin gold','#D9A92E'),('Midnight','#1C1533'),('App gold','#FFC93C')]),
+('M3b','M3b. Black and Gold','modern',('carbon',('#0C0B0F','#3A3842','#201F26')),('#D9B45A','#5E4712','#F2DCA0'),('#15131B','#08070B'),'#F2EDE0','#FFC93C','#FFC93C','#FF8A6B',None,'#F7F3FF',[('Black carbon fiber','#201F26'),('Champagne gold','#D9B45A'),('Black','#15131B'),('App gold','#FFC93C')])]
+def board(p,miles=400,rot=-28,card=60):
     f,name,era,(pk,pc),(b1,b2,b3),(f1,f2),mk,lt,nd,lub,glow,tx,mats=p
     retro=era=='retro'; cx,cy=210,206; G=412
     num="'Oswald'" if retro else "'Barlow Condensed'"; wt=500 if retro else 600
@@ -33,26 +35,21 @@ def board(p):
     Ro=150 if retro else 158
     for g in range(0,360,5 if retro else 3):
         big=g%30==0; med=g%10==0 if retro else g%15==0
-        o+=f'<path d="M{cx} {cy-Ro} v{18 if big else 12 if med else 7}" stroke="{mk}" stroke-width="{(3.4 if big else 1.8) if retro else (2.4 if big else 1.1)}" transform="rotate({g+60} {cx} {cy})"/>'
+        o+=f'<path d="M{cx} {cy-Ro} v{18 if big else 12 if med else 7}" stroke="{mk}" stroke-width="{(3.4 if big else 1.8) if retro else (2.4 if big else 1.1)}" transform="rotate({g+card} {cx} {cy})"/>'
     for i,n in enumerate(['N','3','6','E','12','15','S','21','24','W','30','33']):
-        c=n.isalpha(); o+=f'<text x="{cx}" y="{cy-Ro+(44 if c else 40)}" font-family="{num}, sans-serif" font-weight="{wt+100 if c else wt}" font-size="{26 if c else 18}" fill="{lt if c else mk}" text-anchor="middle" transform="rotate({i*30+60} {cx} {cy})">{n}</text>'
+        c=n.isalpha(); o+=f'<text x="{cx}" y="{cy-Ro+(44 if c else 40)}" font-family="{num}, sans-serif" font-weight="{wt+100 if c else wt}" font-size="{26 if c else 18}" fill="{lt if c else mk}" text-anchor="middle" transform="rotate({i*30+card} {cx} {cy})">{n}</text>'
     if retro: n=f'<path d="M0 -104 L9 -78 H3 L4 78 L10 86 V104 L0 97 L-10 104 V86 L-4 78 L-3 -78 H-9 Z" fill="{nd}"/>'
     else: n=f'<path d="M0 -118 L5 -12 H-5 Z" fill="{nd}"/><path d="M-3.5 12 H3.5 L2 62 H-2 Z" fill="{mk}" fill-opacity=".55"/>'
-    o+=f'<g transform="translate({cx} {cy}) rotate(-28)"><g filter="url(#ns)">{n}</g></g><circle cx="{cx}" cy="{cy}" r="{17 if retro else 19}" fill="url(#bz)" stroke="#000" stroke-opacity=".35"/>'+(f'<path d="M{cx-9} {cy+4}L{cx+9} {cy-4}" stroke="#000" stroke-opacity=".6" stroke-width="2.5"/>' if retro else f'<circle cx="{cx}" cy="{cy}" r="11" fill="{f2}"/>')
+    o+=f'<g transform="translate({cx} {cy}) rotate({rot})"><g filter="url(#ns)">{n}</g></g><circle cx="{cx}" cy="{cy}" r="{17 if retro else 19}" fill="url(#bz)" stroke="#000" stroke-opacity=".35"/>'+(f'<path d="M{cx-9} {cy+4}L{cx+9} {cy-4}" stroke="#000" stroke-opacity=".6" stroke-width="2.5"/>' if retro else f'<circle cx="{cx}" cy="{cy}" r="11" fill="{f2}"/>')
     o+=f'<path d="M{cx} {cy-Ro+10} L{cx+9} {cy-Ro-9} H{cx-9} Z" fill="{lub}"/><circle cx="{cx}" cy="{cy}" r="{155 if retro else 163}" fill="url(#vg)"/><path d="M{cx-128} {cy-60} A142 142 0 0 1 {cx+105} {cy-95} Q{cx-10} {cy-78} {cx-128} {cy-60}Z" fill="url(#gl)"/>'
-    # distance gauge, 400 of 500 miles
-    rx=12 if retro else 24
-    o+=f'<g filter="url(#sh)"><rect x="32" y="{G+2}" width="356" height="152" rx="{rx+3}" fill="url(#bz)"/></g><rect x="39" y="{G+9}" width="342" height="138" rx="{rx-4}" fill="url(#fc)"{" filter=%surl(#pp)%s"%(chr(34),chr(34)) if retro else ""}/>'
-    if retro: o+=f'<rect x="39" y="{G+9}" width="342" height="138" rx="8" fill="url(#tube)"/>'
-    gx,gy,Rr=210,G+266,222; Q=lambda a,q:(gx+q*math.sin(math.radians(a)),gy-q*math.cos(math.radians(a)))
-    s=''
-    for v in range(0,501,20):
-        a=-44+88*v/500; big=v%100==0; (x1,y1),(x2,y2)=Q(a,Rr),Q(a,Rr-(18 if big else 9)); s+=f'<path d="M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}" stroke="{mk}" stroke-width="{(3 if big else 1.6) if retro else (2.4 if big else 1.1)}"/>'
-        if big: x,y=Q(a,Rr-36); s+=f'<text x="{x:.1f}" y="{y+6:.1f}" transform="rotate({a:.1f} {x:.1f} {y:.1f})">{v}</text>'
-    (xa,ya),(xb,yb)=Q(-44,Rr),Q(44,Rr)
-    o+=f'<path d="M{xa:.1f} {ya:.1f}A{Rr} {Rr} 0 0 1 {xb:.1f} {yb:.1f}" fill="none" stroke="{mk}" stroke-width="{2 if retro else 1.4}"/><g font-family="{num}, sans-serif" font-weight="{wt}" font-size="17" text-anchor="middle" fill="{mk}">{s}<text x="210" y="{G+122}" font-size="15" letter-spacing="2">MILES</text></g><g clip-path="url(#gc)"><g transform="rotate({-44+88*.8:.1f} {gx} {gy})" filter="url(#ns)"><path d="M{gx-3} {gy-70} L{gx-1} {gy-Rr+5} H{gx+1} L{gx+3} {gy-70}Z" fill="{nd}"/></g><path d="M39 {G+9} H381 V{G+34} Q210 {G+54} 39 {G+74}Z" fill="url(#gl)"/></g>'
+    # the drum gauge: a slot in the panel, the tape behind it, a fixed line in front
+    rx=14 if retro else 26; ww,wh=(326,104)
+    d+=f'<linearGradient id="dr" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".72"/><stop offset=".2" stop-color="#000" stop-opacity=".18"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".72"/></linearGradient><linearGradient id="lip" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".16" stop-color="#000" stop-opacity="0"/></linearGradient><clipPath id="wc"><rect width="{ww}" height="{wh}" rx="{rx-8}"/></clipPath>'
+    o+=f'<g filter="url(#sh)"><rect x="32" y="{G+4}" width="356" height="138" rx="{rx+4}" fill="url(#bz)"/></g><rect x="41" y="{G+13}" width="338" height="120" rx="{rx-2}" fill="url(#bi)"/><g transform="translate(47 {G+21})"><g clip-path="url(#wc)"><rect width="{ww}" height="{wh}" fill="url(#fc)"{" filter=%surl(#pp)%s"%(chr(34),chr(34)) if retro else ""}/>'+(f'<rect width="{ww}" height="{wh}" fill="url(#tube)"/>' if retro else '')
+    o+=tape(miles*MI,ww,wh,mk,mk,num.replace("'","")+', sans-serif',wt,12,19 if retro else 21,1.1 if retro else .85)
+    o+=f'<rect width="{ww}" height="{wh}" fill="url(#dr)"/><rect width="{ww}" height="{wh}" fill="url(#lip)"/><g filter="url(#ns)"><path d="M{ww/2-(1.6 if retro else 1.1)} 0h{3.2 if retro else 2.2}V{wh}h-{3.2 if retro else 2.2}Z" fill="{nd}"/><path d="M{ww/2-8} 0h16l-8 11Z M{ww/2-8} {wh}h16l-8 -11Z" fill="{nd}"/></g><path d="M0 0H{ww}V16Q{ww/2} 26 0 34Z" fill="url(#gl)"/></g></g>'
     sw=''.join(f'<div style="display: flex; align-items: center; gap: 10px"><span style="flex: none; width: 30px; height: 30px; border-radius: 15px; background: {c}; box-shadow: 0 0 0 2px rgba(255,255,255,.55)"></span><span>{n}</span></div>' for n,c in mats)
-    plate='rgba(244,246,248,.9)' if f in('ModernTitanium','ModernPorcelain') else 'rgba(0,0,0,.62)'
+    plate='rgba(244,246,248,.9)' if f in('M2a',) else 'rgba(0,0,0,.62)'
     hd=num.strip("'")
     return f'''<!doctype html>
 <html lang="en">
@@ -79,8 +76,15 @@ renderVals() {{ return {{}}; }}
 </body>
 </html>
 '''
-boards={};order=[]
-for i,p in enumerate(P):
-    fn=('Main' if i==0 else p[0])+'.dc.html'; open(R+fn,'w').write(board(p))
-    boards[fn]=dict(x=i%4*500,y=i//4*1150,w=W,h=H,title=p[1]); order.append(fn)
-json.dump(dict(v=3,createdOnFiles=dict(v=1,at='2027-01-01T18:00:00Z'),title='spotQuest theme palettes',launch=dict(view='canvas'),pages=[],boards=boards,order=order,notes=dict(t1=dict(x=0,y=-240,text='Retro, Round 1',kind='title1',maxW=1920),t2=dict(x=0,y=910,text='Modern, Round 1',kind='title1',maxW=1920)),designSystems=[]),open(R+'canvas.json','w'),indent=1)
+if __name__=='__main__':
+    for f in os.listdir(R): os.remove(R+f)
+    boards={};order=[];notes={}
+    def add(ps,y0,pre,build):
+        for i,p in enumerate(ps):
+            fn=('Main' if y0==0 and i==0 else p[0])+'.dc.html'; open(R+fn,'w').write(build(p)); order.append(fn)
+            boards[fn]=dict(x=i%4*500,y=y0+i//4*(1150 if pre=='Round 1' else 890),w=W,h=H,title=p[1])
+    add(P,0,'Round 2',board)
+    import importlib.util as u
+    sp=u.spec_from_file_location('r1',os.path.join(os.path.dirname(os.path.abspath(__file__)),'build_r1.py')); m=u.module_from_spec(sp); m_src=open(sp.origin).read(); ns={}; exec(m_src[:m_src.index('boards={};order=[]')],ns)
+    add(ns['P'],2000,'Round 1',ns['board'])
+    json.dump(dict(v=3,createdOnFiles=dict(v=1,at='2027-01-01T18:00:00Z'),title='spotQuest theme palettes',launch=dict(view='canvas'),pages=[],boards=boards,order=order,notes=dict(t0=dict(x=0,y=-240,text='Round 2, With the Drum Gauge',kind='title1',maxW=1920),t1=dict(x=0,y=1760,text='Retro, Round 1',kind='title1',maxW=1920),t2=dict(x=0,y=2910,text='Modern, Round 1',kind='title1',maxW=1920)),designSystems=[]),open(R+'canvas.json','w'),indent=1)

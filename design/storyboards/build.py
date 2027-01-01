@@ -58,7 +58,7 @@ def swing(name,base,rests,secs,zeta=.22,freq=1.1,scale=1,org='159px 159px'):
         a=w*w*(tgt-x)-2*zeta*w*v; v+=a*dt; x+=v*dt
         if i%8==0 or i==n: out.append(f'{i/n*100:.2f}%{{transform:rotate({base+scale*x:.2f}deg)}}')
     return f'@keyframes {name}{{{"".join(out)}}}.{name}{{transform-origin:{org};transform:rotate({base}deg);animation:{name} {secs}s linear infinite}}'
-SWING=swing('nd',0,[3.1,-2.2,1.4,-3.0],14)+swing('dg',0,[1.6,-1.2,.5,-1.8],14,.3,1.4,1,'175px 262px')+'@media (prefers-reduced-motion:reduce){.nd,.dg{animation:none}}'
+SWING=swing('nd',0,[3.1,-2.2,1.4,-3.0],14)+swing('dg',0,[1.6,-1.2,.5,-1.8],14,.3,1.4,3).replace('rotate(','translateX(').replace('deg)','px)')+'@media (prefers-reduced-motion:reduce){.nd,.dg{animation:none}}'
 LUME='#F3E7C4'
 def azimuth(sz,card=60,rot=-28,live=True):
     names=['N','3','6','E','12','15','S','21','24','W','30','33']
@@ -67,28 +67,15 @@ def azimuth(sz,card=60,rot=-28,live=True):
     nd=f'<path d="M159 66 L170 92 L163 92 L163 224 L170 232 L170 252 L159 244 L148 252 L148 232 L155 224 L155 92 L148 92 Z" fill="{GF}" stroke="{INK}" stroke-width="2"/>'
     g=f'<g transform="rotate({rot} 159 159)"><g class="nd">{nd}</g></g>' if live else f'<g transform="rotate({rot} 159 159)">{nd}</g>'
     return f'<svg width="{sz}" height="{sz}" viewBox="0 0 318 318" role="img" aria-label="Radio compass. The finish is roughly west, a little left of straight ahead." style="display: block"><circle cx="159" cy="159" r="158" fill="{TL}"/><circle cx="159" cy="159" r="151" fill="{INK}"/><circle cx="159" cy="159" r="147" fill="{DI}"/><g transform="rotate({card} 159 159)" font-family="Barlow Condensed, sans-serif" font-weight="700" text-anchor="middle">{tk}{lb}</g>{g}<circle cx="159" cy="159" r="15" fill="{INK}"/><circle cx="159" cy="159" r="9" fill="{TL}"/><path d="M159 2 L167 18 H151 Z" fill="#FF8A6B"/></svg>'
-num2=lambda v: f'{v/1000:.0f}K' if v>=1000 and v%1000==0 and FEET else f'{v:.0f}'
-FEET=False
-def gauge(val,unit='MILES',top=1000,w=350,live=True,label='About 400 miles to the finish'):
-    global FEET; FEET=unit=='FEET'; lo=top/1000; cx,cy,Rr=175,262,222
-    ang=lambda v:-47+94*math.log10(v/lo)/3
-    P=lambda a,q:(cx+q*math.sin(math.radians(a)),cy-q*math.cos(math.radians(a)))
-    t=''
-    lin=unit=='MILES'; maj,mnr=(100,20) if top==500 else (5,1)
-    if lin:
-        ang=lambda v:-47+94*v/top
-        for v in range(0,top+1,mnr):
-            a=ang(v); big=v%maj==0; x1,y1=P(a,Rr); x2,y2=P(a,Rr-(17 if big else 9)); t+=f'<path d="M{x1:.1f} {y1:.1f} L{x2:.1f} {y2:.1f}" stroke="{LUME}" stroke-width="{2.6 if big else 1.5}"/>'
-            if big and v<top: x,y=P(a,Rr-33); t+=f'<text x="{x:.1f}" y="{y+6:.1f}" transform="rotate({a:.1f} {x:.1f} {y:.1f})">{v}</text>'
-    for dec in (() if lin else (1,10,100)):
-        for k in range(1,10):
-            v=lo*dec*k; a=ang(v); big=(k in(1,2,4)) if FEET else (k in(1,2,5)); x1,y1=P(a,Rr); x2,y2=P(a,Rr-(17 if big else 9)); t+=f'<path d="M{x1:.1f} {y1:.1f} L{x2:.1f} {y2:.1f}" stroke="{LUME}" stroke-width="{2.6 if big else 1.5}"/>'
-            if big: x,y=P(a,Rr-33); t+=f'<text x="{x:.1f}" y="{y+6:.1f}" transform="rotate({a:.1f} {x:.1f} {y:.1f})">{num2(v)}</text>'
-    a=ang(top); x1,y1=P(a,Rr); x2,y2=P(a,Rr-17); x,y=P(a,Rr-33); t+=f'<path d="M{x1:.1f} {y1:.1f} L{x2:.1f} {y2:.1f}" stroke="{LUME}" stroke-width="2.6"/><text x="{x:.1f}" y="{y+6:.1f}" transform="rotate({a:.1f} {x:.1f} {y:.1f})">{num2(top)}</text>'
-    xa,ya=P(-47,Rr); xb,yb=P(47,Rr); n=ang(val)
-    nd=f'<g transform="rotate({n:.1f} {cx} {cy})"><path d="M{cx-2.5} {cy-60} L{cx-1} {cy-Rr+6} H{cx+1} L{cx+2.5} {cy-60} Z" fill="{GF}" stroke="{GF}" stroke-width="2"/></g>'
-    if live: nd=f'<g class="dg">{nd}</g>'
-    return f'<svg width="{w}" height="{w*150/350:.0f}" viewBox="0 0 350 150" role="img" aria-label="{label}" style="display: block; border-radius: 20px"><rect width="350" height="150" rx="20" fill="{TL}"/><rect x="5" y="5" width="340" height="140" rx="16" fill="{DI}"/><path d="M{xa:.1f} {ya:.1f} A{Rr} {Rr} 0 0 1 {xb:.1f} {yb:.1f}" fill="none" stroke="{LUME}" stroke-width="2"/><g font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="16" text-anchor="middle" fill="{LUME}">{t}<text x="175" y="118" font-size="16" letter-spacing="2" fill="{DM}">{unit}</text></g><svg x="5" y="5" width="340" height="140" viewBox="5 5 340 140">{nd}</svg></svg>'
+import os
+sys_path_here=os.path.dirname(os.path.abspath(__file__))
+import sys; sys.path.insert(0,sys_path_here)
+from tape import tape,MI
+def gauge(val,unit='MILES',live=True,label='About 400 miles to the finish'):
+    """A tape on a drum slides behind a fixed line. It has no visible end, so it never gives away the scale."""
+    t=tape(val*(MI if unit=='MILES' else 1),326,104,LUME,DM,'Barlow Condensed, sans-serif',700,13,21)
+    if live: t=f'<g class="dg">{t}</g>'
+    return f'<svg width="350" height="130" viewBox="0 0 350 130" role="img" aria-label="{label}" style="display: block"><defs><linearGradient id="drum"><stop offset="0" stop-color="{INK}" stop-opacity=".85"/><stop offset=".25" stop-color="{INK}" stop-opacity="0"/><stop offset=".75" stop-color="{INK}" stop-opacity="0"/><stop offset="1" stop-color="{INK}" stop-opacity=".85"/></linearGradient></defs><rect width="350" height="130" rx="22" fill="{TL}"/><rect x="7" y="7" width="336" height="116" rx="16" fill="{INK}"/><svg x="12" y="13" width="326" height="104" viewBox="0 0 326 104"><rect width="326" height="104" rx="10" fill="{DI}"/>{t}<rect width="326" height="104" rx="10" fill="url(#drum)"/><g fill="{GF}"><path d="M161.5 0h3v104h-3Z"/><path d="M154 0h18l-9 12Z"/><path d="M154 104h18l-9 -12Z"/></g></svg></svg>'
 import sys
 sys.dont_write_bytecode=True; sys.path.insert(0,'/home/claude/caching/design/icon')
 import build_icon as _I
@@ -124,7 +111,7 @@ F['Countdown']=('Countdown',top('Red-Eye Run','Home')+col(coin(136,LK),num('2 da
 # 2 race
 F['DriverCheck']=('Driver Check',f'<div style="display: flex; justify-content: center; opacity: .35; padding-top: 30px">{needle(270,-28)}</div>'+
  col(num('Driver Check',36),p('You are moving at 64 mph. Pick once per trip, and switch any time.'),btn('I’m Driving','DrivingMode'),btn('I’m a Passenger','Main','line'),mut('Planes and trains count as passenger. Walking never brings this up.'),g=16,x=f'margin: auto -20px -20px; padding: 28px 20px; background: {S}; border-radius: 28px 28px 0 0'))
-F['DrivingMode']=('Driving Mode',row(num('Driving Mode',26,M),mut('Voice on'),x='padding-right: 58px; min-height: 44px')+col(azimuth(318),gauge(400,'MILES',500),num('Bear left, west',34),g=12,x='align-items: center')+
+F['DrivingMode']=('Driving Mode',row(num('Driving Mode',26,M),mut('Voice on'),x='padding-right: 58px; min-height: 44px')+col(azimuth(318),gauge(400),num('Bear left, west',34),g=12,x='align-items: center')+
  grid(2,stat('Elapsed','9:42'),stat('Last break','2 h 10 m ago',C))+bottom(grid(2,btn('Passenger','Main','dark','min-height: 72px; border-radius: 36px; font-size: 22px'),btn('Safety','SafetyMenu','dark','min-height: 72px; border-radius: 36px; font-size: 22px; border: 2px solid '+C))))
 L0,T0,S0='#54457F','#F7F3FF','#251C40'
 ART=f'<svg width="318" height="150" viewBox="0 0 318 150" role="img" aria-label="Reward picture of cars standing nose-down in a field at dawn" style="border-radius: 12px; display: block"><rect width="318" height="150" fill="#FF8A6B"/><circle cx="240" cy="92" r="34" fill="{GF}"/><rect y="108" width="318" height="42" fill="{INK}"/>'+''.join(f'<g transform="translate({26+i*29} 112) rotate(-28)"><rect x="-8" y="-58" width="17" height="62" rx="4" fill="{f}"/><rect x="-8" y="-40" width="17" height="12" fill="{INK}"/></g>' for i,f in enumerate([L0,T0,S0,L0,T0,S0,L0,T0,S0,L0]))+'</svg>'
@@ -201,11 +188,11 @@ F['Payouts']=('Payouts',top('Payouts','ReviewResult')+row(mut('Paid so far'),num
 def when2(d): return f'<div style="display: flex; align-items: center; gap: 6px">{ic(RUL,18)}{d}</div>'
 def pub(n,o,t,d,m,near,dist,h='RaceDetails'): return card(row(col(num(n,26),mut(o+', '+t,15),g=0),small('View',h,'line')),when(d,m),f'<div style="display: flex; align-items: center; gap: 6px; color: {M if near[0]=="N" else T}">{ic(NAVI,18)}{near}</div>'+(when2(dist) if dist else ''),g=6)
 def tog(opts,on): return f'<div role="group" aria-label="Quest type" style="display: grid; grid-template-columns: repeat({len(opts)}, minmax(0, 1fr)); background: {S}; border-radius: 24px; padding: 4px">'+''.join(f'<button aria-pressed="{"true" if o==on else "false"}" style="min-height: 44px; border: 0; border-radius: 20px; background: {GF if o==on else "transparent"}; color: {INK if o==on else T}; font: 600 16px Barlow, sans-serif">{o}</button>' for o in opts)+'</div>'
-def exq(n,sub,near,h='BuiltIn'): return card(row(col(num(n,26),mut(sub,15),g=0),small('View',h,'line')),f'<div style="display: flex; align-items: center; gap: 6px">{ic(NAVI,18)}{near}</div>',g=6)
+def exq(n,sub,near,h='BuiltInInvite',remote=''): return card(row(col(num(n,26),mut(sub,15),g=0),small('View',h,'line')),f'<div style="display: flex; align-items: center; gap: 6px">{ic(NAVI,18)}{near}</div>',(f'<div style="display: flex; align-items: center; gap: 6px; color: {C}; font-weight: 600">{ic(WARN,18)}{remote}</div>' if remote else ''),g=6)
 F['Discover']=('Discover',num('Discover',38,T,'min-height: 44px')+field('Search quests and organizers','','q','Quest or organizer')+tog(['All','Races','Explore'],'All')+
  pub('Gulf Dash','Tess R.','solo, 38 racers','Sat, Jan 23, 6:00 AM','Max 24 h','Meeting point 14 mi, NE','About 400 mi from there to the finish')+exq('River Giant','Explore, by spotQuest','About 4 mi from you')+pub('Coast to Coast','Night Owls','teams of 4, 212 racers','Sat, Feb 6, 9:00 PM','Max 72 h','Meeting point 102 mi, N','','Organizer')+nav('Discover'))
-F['DiscoverExplore']=('Discover, Explore',num('Discover',38,T,'min-height: 44px')+tog(['All','Races','Explore'],'Explore')+row(pill('Near me',1),pill('History'),pill('Views'),g=6,x='justify-content: flex-start')+
- exq('River Giant','Landmark, by spotQuest','About 4 mi from you')+exq('The Quiet Overlook','View, by spotQuest','About 11 mi from you')+exq('Stone Arithmetic','History, by spotQuest','About 15 mi from you')+mut('No clock, no standings. Go whenever you like.',15)+nav('Discover'))
+F['DiscoverExplore']=('Discover, Explore',num('Discover',38,T,'min-height: 44px')+tog(['All','Races','Explore'],'Explore')+row(pill('Near me',1),pill('History'),pill('Views'),pill('Hikes'),g=6,x='justify-content: flex-start')+
+ exq('River Giant','Landmark, by spotQuest','About 4 mi from you')+exq('The Quiet Overlook','View, by spotQuest','About 11 mi from you')+exq('Stone Arithmetic','Landmark, by spotQuest','About 28 mi from you',remote='Remote, 3.2 mi hike each way')+mut('No clock, no standings. Go whenever you like.',15)+nav('Discover'))
 F['Organizer']=('Organizer',top('Organizer','Discover')+row(col(num('Night Owls',44,G),mut('Approved organizer, 11 races'),g=0),small('Follow'))+
  grid(2,stat('Racers per race','164'),stat('Finish rate','71%'))+h2('Season Standings')+
  col(*[row(num(str(i+1),24,G,'width: 28px'),f'<div style="flex: 1; font-size: 17px">{n}</div>',num(s,24),x=f'padding: 9px 0; border-bottom: 1px solid {L}') for i,(n,s) in enumerate([('Rosa V.','11'),('Dana W.','9'),('Eli T.','8'),('Mei C.','6')])],g=0)+
@@ -286,13 +273,17 @@ F['ExploreInvite']=('Explore Invite',top('Quest Invite','Home')+col(num('The Fla
  card(line(CLK,'Whenever you like','Open until July 1'),line(LOCK,'Secret Spot, about 15 mi away','Remote spot, visited by Marcus. Last 0.4 mi is on foot.'),line(CHECK,'No race rules','Stop, turn back or peek at the map any time'),g=14)+
  card(h2('From Marcus'),p('Found this on a hike and thought of you. Check it out when you can.'),g=4)+
  bottom(btn('Humbly Accept','ExploreLive'),btn('Vehemently Reject','Home','line')))
-F['ExploreLive']=('Explore',top('The Flat Rock','Home')+mid(azimuth(304))+gauge(15,'MILES',20,350,True,'About 15 miles to the Spot')+
+F['ExploreLive']=('Explore',top('The Flat Rock','Home')+mid(azimuth(304))+gauge(15,'MILES',True,'About 15 miles to the Spot')+
  grid(2,btn('Show on Map',None,'dark','padding: 0 8px'),btn('Safety','SafetyMenu','dark','padding: 0 8px; border: 2px solid '+C))+
  bottom(btn('Pause Quest','Home','line'),f'<div style="text-align: center">{mut("Take your time. Showing the map still counts as a finish.",15)}</div>'))
 F['ExploreArrival']=('Spot Found',col(coin(124,CK),num('Spot Found',60,G),mut('1 point, 10 quests finished'),g=4,x='align-items: center; padding-top: 24px')+
  card(h2('From Marcus'),p('Sit on the flat rock. Look left.'),g=4)+
  card(h2('Your Turn'),mut('Seen something worth finding? Record it while you’re out here.'),btn('Record a Spot','RecordSpot','line'),g=10)+
  bottom(btn('Send Marcus a Photo'),btn('Find Another','DiscoverExplore','dark')))
+F['BuiltInInvite']=('Built-In Invite',top('Quest Invite','DiscoverExplore')+col(num('Stone Arithmetic',46,G),mut('Built-in quest, by spotQuest'),g=2)+
+ card(line(WARN,'Remote Spot','3.2 mi hike each way, steep in places. Expect no cell signal.',C),line(PIN if 'PIN' in globals() else NAVI,'Starts at the trailhead','Shown on a map. Your dials turn on there. Stay on the trail.'),line(CLK,'Daylight only','Allow 4 hours. Last start today is 1:10 PM.'),g=14)+
+ card(line(CHECK,'Known public trail','Checked against maps and park records, not visited by us'),line(CHECK,'Safety contact recommended','They get your trailhead and your return time'),g=14)+
+ bottom(btn('Humbly Accept','ExploreLive'),btn('Vehemently Reject','DiscoverExplore','line')))
 F['BuiltIn']=('Built-In Quest',col(coin(110,CK),num('River Giant',52,G),mut('You’re at the Roebling Suspension Bridge'),g=4,x='align-items: center; text-align: center; padding-top: 16px')+
  card(h2('About This Place'),p('When it opened in 1866, this was the longest suspension bridge in the world.'),p('Its engineer, John Roebling, went on to design the Brooklyn Bridge.'),f'<a href="#" style="color: {G}; min-height: 44px; display: flex; align-items: center">Sources</a>',g=8)+
  card(line(CHECK,'Chosen by spotQuest','Public place. Checked against maps and public records, not visited by us.'),g=0)+
@@ -305,8 +296,8 @@ F['Feedback']=('Feedback',top('Feedback','Main')+mut('From: 2.1 Live Race')+
 def lb(t): return btn(t,None,'dark','min-height: 48px; font-size: 16px; padding: 0 8px')
 def live(name,body,foot,t='38:17:42',el='9:42:18'):
     return (name,top('Red-Eye Run','Home')+body+grid(2,stat('Elapsed',el),stat('Time left of 48 h',t))+grid(3,lb('Clue'),lb('Team'),btn('Safety','SafetyMenu','dark','min-height: 48px; font-size: 16px; padding: 0 8px; border: 2px solid '+C),g=8)+bottom(f'<div style="text-align: center">{mut(foot,15)}</div>'))
-F['Main']=live('Live Race',mid(azimuth(304))+gauge(400,'MILES',500),'Trail recording. Last check-in 6 min ago.')
-F['FinalMile']=live('Final Mile',mid(azimuth(304,20,-14,False))+gauge(1400,'FEET',5000,350,False,'About 1,400 feet to the finish'),'Close range. The needle is steady and true from here.','30:58:20','17:01:40')
+F['Main']=live('Live Race',mid(azimuth(304))+gauge(400),'Trail recording. Last check-in 6 min ago.')
+F['FinalMile']=live('Final Mile',mid(azimuth(304,20,-14,False))+gauge(1400,'FEET',False,'About 1,400 feet to the finish'),'Close range. The needle is steady and true from here.','30:58:20','17:01:40')
 def fb(k):
     if k in('TextInvite','Feedback','ContactAgree','ContactView','ContactCountdown','ContactEnded','TeamCountdown'): return ''
     lab='Mark for feedback after the drive' if k=='DrivingMode' else 'Send feedback'
@@ -346,8 +337,8 @@ def theme(h,suf):
     return h
 for suf in TH:
     for k,(t,b) in F.items(): open(R+k+suf+'.dc.html','w').write(theme(page(t+(' (light)' if suf else ''),b+fb(k)),suf))
-rows=[('1. Join a Race',['TextInvite','RaceDetails','TeamChoice','Agreement','Countdown','MeetingPoint']),('2. Run the Race',['Main','DriverCheck','DrivingMode','Arrival','Standings','FinalMile']),('3. Organize a Race',['Home','CreateFinish','CreateRules','CreateReward','Entries','ReviewResult','Payouts','SetMeeting','RecordSpot']),('4. Public Races',['Discover','Organizer','Profile']),('5. Change Phones Mid-Race',['ContinueRace','LocationCheck','PhoneReview']),('6. Beta Feedback',['Feedback']),('7. Personal Safety',['SafetyContact','ContactAgree','StrangerInvite','SafetyMenu','RevealFinish','FinishRevealed','ContactView','ContactCountdown','ContactEnded','TeamCountdown']),('8. Explore at Your Pace',['QuestType','ExploreInvite','ExploreLive','ExploreArrival','DiscoverExplore','BuiltIn'])]
-S2=['No app yet? The same link goes to the Play Store. After install, spotQuest opens on this race.','The dials behave like a 1940s radio compass. They point near the finish, not at it, and never rest in quite the same place twice. They turn true in the last mile. In Driving Mode, the feedback button drops a marker to fill in after the drive.','The finish must be a spot the organizer recorded in person, so nobody chases a place a person can’t reach. Spots stay private on the organizer’s phone, are ready right away and expire after 6 months. The meeting point is shown to racers in full, with a map, address and directions.','Every race listing shows start date, start time and max duration in the viewer’s time zone. Near me uses the meeting point, plus the straight-line distance from there to the finish, so people can judge the effort. The direction stays secret until the start.','No sign-in to share: the race is tied to one phone. Within 25 miles, or 5% of the starting distance on shorter races, a swap is automatic. Beyond that, the organizer decides case by case.','The feedback button is on every app screen during beta and is removed for release.','Built so a bad organizer can’t use the secret against anyone. Racers can reveal the finish any time. The organizer never sees live locations. The safety contact’s page opens in any phone’s browser.','For friends sharing cool places, and for people exploring alone. No clock, rules or standings. Built-in quests come with the app and explain the place once you arrive.']
+rows=[('1. Join a Race',['TextInvite','RaceDetails','TeamChoice','Agreement','Countdown','MeetingPoint']),('2. Run the Race',['Main','DriverCheck','DrivingMode','Arrival','Standings','FinalMile']),('3. Organize a Race',['Home','CreateFinish','CreateRules','CreateReward','Entries','ReviewResult','Payouts','SetMeeting','RecordSpot']),('4. Public Races',['Discover','Organizer','Profile']),('5. Change Phones Mid-Race',['ContinueRace','LocationCheck','PhoneReview']),('6. Beta Feedback',['Feedback']),('7. Personal Safety',['SafetyContact','ContactAgree','StrangerInvite','SafetyMenu','RevealFinish','FinishRevealed','ContactView','ContactCountdown','ContactEnded','TeamCountdown']),('8. Explore at Your Pace',['QuestType','ExploreInvite','ExploreLive','ExploreArrival','DiscoverExplore','BuiltInInvite','BuiltIn'])]
+S2=['No app yet? The same link goes to the Play Store. After install, spotQuest opens on this race.','The dials behave like a 1940s radio compass. The distance drum slides behind a fixed line, so nobody sees how far it goes. They point near the finish, not at it, and never rest in quite the same place twice. They turn true in the last mile. In Driving Mode, the feedback button drops a marker to fill in after the drive.','The finish must be a spot the organizer recorded in person, so nobody chases a place a person can’t reach. Spots stay private on the organizer’s phone, are ready right away and expire after 6 months. The meeting point is shown to racers in full, with a map, address and directions.','Every race listing shows start date, start time and max duration in the viewer’s time zone. Near me uses the meeting point, plus the straight-line distance from there to the finish, so people can judge the effort. The direction stays secret until the start.','No sign-in to share: the race is tied to one phone. Within 25 miles, or 5% of the starting distance on shorter races, a swap is automatic. Beyond that, the organizer decides case by case.','The feedback button is on every app screen during beta and is removed for release.','Built so a bad organizer can’t use the secret against anyone. Racers can reveal the finish any time. The organizer never sees live locations. The safety contact’s page opens in any phone’s browser.','For friends sharing cool places, and for people exploring alone. No clock, rules or standings. Built-in quests come with the app and explain the place once you arrive. Remote ones say so before anyone accepts.']
 idx=json.load(open(R+'canvas.json')); idx['boards']={}; idx['order']=[]; idx['notes']={}
 idx['pages']=[{'id':'dark','name':'Dark Theme'},{'id':'light','name':'Light Theme'}]
 idx['launch']={'view':'canvas','page':'dark'}
