@@ -66,7 +66,7 @@ class MainActivity : ComponentActivity() {
             Round(Glyph.NOTE, "Feedback", outlined = true) { sendFeedback(ctx, title) }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 16.dp), Arrangement.spacedBy(14.dp), content = content)
-        Column(Modifier.padding(bottom = 16.dp), Arrangement.spacedBy(10.dp), content = bottom)
+        Column(Modifier.padding(top = 10.dp, bottom = 16.dp), Arrangement.spacedBy(10.dp), content = bottom)
     }
 }
 
@@ -125,8 +125,14 @@ private fun date(t: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).format
     val done = step == RecordStep.DONE
     val missing = when { !done -> null; name.isBlank() -> "Add a name to save"; place.isEmpty() -> "Choose public or remote to save"; way.isEmpty() -> "Choose a way in to save"; hours.isEmpty() -> "Choose safe hours to save"; else -> "" }
 
-    Page("Record a Spot", back, {
-        if (!ok) Btn(if (refused) "Open Phone Settings" else "Allow Precise Location", {
+    // Leaving would lose a location the organizer may have hiked to, so it takes a second step.
+    var leaving by rememberSaveable { mutableStateOf(false) }
+    val leave = { if (done) leaving = true else back() }
+    BackHandler(done) { leaving = !leaving }
+    Page("Record a Spot", leave, {
+        if (leaving) { Head("Unsaved Spot", color = c.alert); Soft("You’d have to come back here to record it again.")
+            Btn("Keep Editing", { leaving = false }); Btn("Discard Spot", back, kind = Kind.LINE)
+        } else if (!ok) Btn(if (refused) "Open Phone Settings" else "Allow Precise Location", {
             if (refused) ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:${ctx.packageName}"))) else ask.launch(arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION))
         }) else { if (!missing.isNullOrEmpty()) Soft(missing)
             Btn("Save Spot", { save(Spot(old?.id ?: UUID.randomUUID().toString(), name.trim(), recorder.stop!!, recorder.accuracy, recorder.visit!!, if (place == "Remote") Place.REMOTE else Place.PUBLIC, way, last.trim(), hours)) }, enabled = missing == "") }

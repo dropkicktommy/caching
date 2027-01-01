@@ -19,9 +19,11 @@ for mode in no yes; do
   for i in $(seq 1 60); do adb emu geo fix -101.9871 35.1872 >/dev/null; if find "Location Locked" >/dev/null; then break; fi; sleep 1; done
   find "Location Locked" >/dev/null && echo "REAL GPS LOCKED api=$API tries=$i" || { shot nolock; echo "GPS NEVER LOCKED"; exit 1; }
   shot record-$mode; tap "Private name"; adb shell input text "Tower-$mode"; adb shell input keyevent 4; sleep 1
+  if find "Keep Editing" >/dev/null; then shot unsaved-$mode; tap "Keep Editing"; fi
   tap "Remote"; tap "Walk"; tap "Any hour"; shot filled-$mode; tap "Save Spot"; sleep 1
   find "Tower-$mode" >/dev/null && echo "SAVED $mode"; tap "Tower-$mode"; shot saved-$mode
 done
+adb logcat -d -s AndroidRuntime:E | tail -20
 # The opening screen, caught frame by frame from a cold start
 adb shell am force-stop $P; sleep 2
 adb shell screenrecord --time-limit 4 /sdcard/o.mp4 & sleep 1; adb shell am start -n $P/caching.app.MainActivity >/dev/null; wait; adb pull /sdcard/o.mp4 app-shots/$API-opening.mp4 >/dev/null

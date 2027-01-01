@@ -49,6 +49,11 @@ class SpotScreensTest {
         ui.onNodeWithText("Save Spot").performClick(); ui.onNodeWithText("Ready").assertExists()
         assertEquals("Boardwalk", s.spots.value.single().lastStretch); assertEquals("a", s.spots.value.single().id); assertEquals(35.1872, s.spots.value.single().stop.lat, 1e-6)
     }
+    @Test fun leavingALockedSpotAsksFirst() {
+        open(); toRecord(); ui.waitUntil(10_000) { ui.onAllNodesWithText("Location Locked").fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithContentDescription("Back").performClick(); ui.onNodeWithText("Keep Editing").performClick(); ui.onNodeWithText("Location Locked").assertExists()
+        ui.onNodeWithContentDescription("Back").performClick(); ui.onNodeWithText("Discard Spot").performClick(); ui.onNodeWithText("Saved Spots").assertExists()
+    }
     @Test fun deleteNeedsTwoTaps() {
         SpotStore(file).save(Spot("a", "Old mill", Stop(1.0, 2.0), 5f, Visit(List(31) { Fix(t0 + it * 1000L, 1.0, 2.0, 5f) }), Place.PUBLIC))
         val s = open(); ui.onNodeWithText("Create Race").performClick(); ui.onNodeWithText("Old mill").performClick(); ui.onNodeWithText("Delete").performClick()
