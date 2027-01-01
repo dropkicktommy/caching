@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import caching.race.Outing
@@ -56,9 +57,9 @@ import java.util.*
 
 @Composable fun Discover(go: (String) -> Unit, kind: String, pick: (String) -> Unit, outings: List<Outing>, explore: (String) -> Unit, sample: () -> Unit) = Page("Discover", big = "Discover", tabs = go) {
     Toggle(listOf("All", "Races", "Explore"), kind, pick)
-    if (kind != "Races") { if (kind == "All") Head("Explore"); BuiltInList(outings, explore) }
+    if (kind != "Races") { if (kind == "All") Head("Built-In Quests"); BuiltInList(outings, explore) }
     if (kind == "Explore") return@Page
-    if (kind == "All") Head("Races")
+    if (kind == "All") Head("Public Races")
     Card(gap = 4.dp) { Body("No open races yet"); Soft("Public races open after private ones have been tested with friends. You’ll be able to search here by name, distance and date.") }
     Head("Example Listing"); SampleCard(sample, true)
     Line(Glyph.CHECK, "Approved organizers only", "Every public organizer is checked before they can post")
@@ -88,7 +89,9 @@ import java.util.*
         Info("Quest Phone", "This phone"); Info("Identity Backup", "Coming in a later build"); Info("Payment Handle", "Coming in a later build"); Info("Following", "Nobody yet")
         Open("About spotQuest", "How a quest works") { go("Welcome") }
         Choices("Dials", Looks, me.look) { t -> store.update { it.copy(look = t) } }
-        Choices("Color", Hues.keys.toList(), me.color) { t -> store.update { it.copy(color = t) } }
+        Head("Color"); Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            for ((n, h) in Hues) { val on = me.color == n
+                Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0xFF4A3B78).turned(h)).border(if (on) 4.dp else 1.dp, if (on) c.accent else c.line, CircleShape).clickable { store.update { it.copy(color = n) } }.semantics { contentDescription = n; selected = on; role = Role.RadioButton }) } }
         Choices("Theme", listOf("Match phone", "Light", "Dark"), me.theme) { t -> store.update { it.copy(theme = t) } }
     }
 }
