@@ -65,7 +65,8 @@ object Swaps {
         val seen = checkIns.filter { it.fix.time in race.startAt..s.fix.time }
         val first = seen.minByOrNull { it.fix.time } ?: return SwapVerdict.NO_CHECK_IN
         val last = seen.maxBy { it.fix.time }
-        val limit = Geo.swapLimitMeters(Finish.distance(first.fix, race.finish))
+        // Measured the way the dials measure it, so being allowed or refused says nothing about the real finish.
+        val limit = Geo.swapLimitMeters(Pointer(race.decoys, race.finish).aim(first.fix).meters)
         return if (Geo.meters(last.fix, s.fix) <= limit) SwapVerdict.AUTOMATIC else SwapVerdict.TOO_FAR
     }
 }

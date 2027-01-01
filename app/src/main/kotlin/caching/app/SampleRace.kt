@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
+import caching.race.WornNeedle
 import kotlinx.coroutines.delay
 import kotlin.math.*
 
@@ -47,12 +48,14 @@ private fun clock(s: Long) = "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60
 @Composable private fun Live(back: () -> Unit, finish: () -> Unit) {
     var t by rememberSaveable { mutableFloatStateOf(0f) }; var show by rememberSaveable { mutableStateOf("") }; val skin = LocalSkin.current
     val miles = { 400 * (1 - t).pow(3) }; val near by remember { derivedStateOf { miles() < 1 } }
-    val card = remember { Needle(60f, 9f, 5f) }; val needle = remember { Needle(-90f) }; val drum = remember { Needle(along(700f * 5280), 20f, 5f) }
+    val card = remember { LiveNeedle(WornNeedle(0f, 1.5f, quick = 3f, damping = .6f)) }; val needle = remember { LiveNeedle(WornNeedle(-90f)) }; val drum = remember { LiveNeedle(WornNeedle(along(700f * 5280), .012f, round = false, damping = .6f)) }
+    val heading by rememberHeading()
     LaunchedEffect(Unit) { while (t < 1f) { delay(33); t = minOf(1f, t + 33f / 30_000)
-        val turn = 88 * sin(t * 19) * (1 - t * .5f); val rest = if (near) 0f else 3 * sin(t * 43) * cos(t * 17)
-        card.step(60 + turn, .033f); needle.step(-28 + turn + rest, .033f); drum.step(along(miles() * 5280), .033f) }; finish() }
+        // The finish is west. Turning the phone is what moves the dials.
+        val facing = heading ?: 300f; val finish = 270 + 12 * sin(t * 5)
+        card.step(-facing, .033f); needle.step(finish - facing, .033f, if (near) 1f else 0f); drum.step(along(miles() * 5280), .033f) }; finish() }
     val sec = 34_938L + (t * 26_653).toLong()
-    Box { Page("Red-Eye Run", back, { Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { DialNote(if (near) "Final mile. True from here." else "Sample, made-up numbers", Modifier.weight(1f)); DialButton("Skip", finish, Modifier.width(84.dp)) } }, dials = true) {
+    Box { Page("Red-Eye Run", back, { Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { DialNote(if (near) "Final mile. True from here." else "Sample. Turn your phone.", Modifier.weight(1f)); DialButton("Skip", finish, Modifier.width(84.dp)) } }, dials = true) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) { val w = maxWidth; val text = androidx.compose.ui.platform.LocalDensity.current.fontScale
             // The dials shrink to fit first, then the window goes, and only then does the page scroll.
             val fixed = w * 130 / 350 + 78.dp * text + 48.dp + 36.dp; val window = w * 80 / 350 + 12.dp; val full = w * 302 / 350

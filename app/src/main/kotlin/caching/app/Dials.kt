@@ -16,11 +16,10 @@ import kotlin.math.*
 internal val Dial = Color(0xFF251C40); internal val Tail = Color(0xFF54457F); internal val Gold = Color(0xFFFFC93C); internal val Ink = Color(0xFF18122B)
 private val Mist = Color(0xFFB9AFD3); private val Lume = Color(0xFFF3E9C8); private val Coral = Color(0xFFFF8A6B)
 
-/** A needle on a light spring. It overshoots, settles and comes to rest a little off, never quite the same twice. */
-class Needle(start: Float, private val stiffness: Float = 14f, private val damping: Float = 2.6f) {
-    var at by mutableFloatStateOf(start); private set
-    private var speed = 0f
-    fun step(target: Float, seconds: Float) { val h = seconds / 4; repeat(4) { speed += ((target - at) * stiffness - speed * damping) * h; at += speed * h } }
+/** Lets the screen redraw as one of the shared worn needles moves. */
+class LiveNeedle(private val worn: caching.race.WornNeedle) {
+    var at by mutableFloatStateOf(worn.at); private set
+    fun step(target: Float, seconds: Float, grease: Float = 0f) { worn.step(target, seconds, grease); at = worn.at }
 }
 
 /** "About 400", never closer than the dial itself reads. */

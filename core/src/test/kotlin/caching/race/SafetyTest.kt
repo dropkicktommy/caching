@@ -128,3 +128,22 @@ class SafetyTest {
         assertTrue("never long enough to look like a gap", listOf(0.0, 1e3, 1e4, 1e6).all { Finish.secondsBetweenFixes(it, true) * 1000L * 2 < Rules.GAP_FLAG_MS })
     }
 }
+
+class DialsTest {
+    private val finish = Stop(39.1, -84.5)
+    @org.junit.Test fun decoysStayWithinTheirShareAndDifferEachTime() { repeat(200) { val d = Decoys.plan(finish)
+        for (x in d) org.junit.Assert.assertTrue(caching.core.Geo.meters(x.lat, x.lon, finish.lat, finish.lon) <= 2 * Decoys.STEP * x.reach * caching.core.Geo.MILE + 1); org.junit.Assert.assertNotEquals(d, Decoys.plan(finish)) } }
+    /** The point of building outward: knowing the older decoys must not improve on the current one. */
+    @org.junit.Test fun olderDecoysAddNothing() { val r = java.util.Random(9); var dot = 0.0; var all = 0.0
+        fun off(d: Decoy, o: Pair<Double, Double>): Pair<Double, Double> { val b = Math.toRadians(caching.core.Geo.bearing(o.first, o.second, d.lat, d.lon)); val m = caching.core.Geo.meters(o.first, o.second, d.lat, d.lon); return m * kotlin.math.sin(b) to m * kotlin.math.cos(b) }
+        repeat(20_000) { val d = Decoys.plan(finish, r); val near = d[d.size - 4]; val old = d[d.size - 5]; val a = off(near, finish.lat to finish.lon); val b = off(old, near.lat to near.lon); val n = kotlin.math.hypot(a.first, a.second) * kotlin.math.hypot(b.first, b.second); dot += (a.first * b.first + a.second * b.second) / n; all++ }
+        org.junit.Assert.assertEquals("the step to the older decoy leans toward or away from the finish", 0.0, dot / all, .02) }
+    @org.junit.Test fun followingTheNeedleAlwaysArrives() { val r = java.util.Random(4); repeat(300) {
+        val d = Decoys.plan(finish, r); val p = Pointer(d, finish); val start = 2 + r.nextDouble() * 2500; var (la, lo) = caching.core.Geo.away(finish.lat, finish.lon, r.nextDouble() * 360, start * caching.core.Geo.MILE); var gone = 0.0
+        while (true) { val n = p.aim(caching.core.Fix(0, la, lo, 5f)); if (p.close && n.meters < 30) break; val s = minOf(n.meters, maxOf(20.0, n.meters / 60)); val q = caching.core.Geo.away(la, lo, n.bearing + r.nextGaussian() * 2, s); la = q.first; lo = q.second; gone += s; check(gone < start * 1.4 * caching.core.Geo.MILE) { "lost" } }
+        org.junit.Assert.assertTrue("detour", gone < start * 1.12 * caching.core.Geo.MILE) } }
+    /** Against published panel meter limits: overshoot up to 40%, settled within 3 seconds. */
+    @org.junit.Test fun theNeedleMovesLikeAnOldMeter() { var over = 0f; val rests = mutableListOf<Float>(); repeat(300) { val n = WornNeedle(0f); var peak = 0f; repeat(90) { n.step(60f, 1 / 30f); peak = maxOf(peak, n.at) }; over = maxOf(over, peak / 60 - 1); rests += n.at - 60 }
+        println("overshoot up to ${(over * 100).toInt()}%, rests within ${rests.maxOf { kotlin.math.abs(it) }} degrees, spread ${rests.map { it * it }.average().let { kotlin.math.sqrt(it) }}")
+        org.junit.Assert.assertTrue(over in .1f..(.4f)); org.junit.Assert.assertTrue(rests.all { kotlin.math.abs(it) < 5 }); org.junit.Assert.assertTrue(rests.map { (it * 10).toInt() }.distinct().size > 15) }
+}

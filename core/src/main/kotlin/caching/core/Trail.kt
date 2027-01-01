@@ -20,6 +20,12 @@ object Geo {
         val p1 = Math.toRadians(la1); val p2 = Math.toRadians(la2); val d = Math.toRadians(lo2 - lo1)
         return (Math.toDegrees(atan2(sin(d) * cos(p2), cos(p1) * sin(p2) - sin(p1) * cos(p2) * cos(d))) + 360) % 360
     }
+    /** The place [meters] away in direction [bearing]. */
+    fun away(lat: Double, lon: Double, bearing: Double, meters: Double): Pair<Double, Double> {
+        val d = meters / R; val b = Math.toRadians(bearing); val p = Math.toRadians(lat)
+        val q = asin(sin(p) * cos(d) + cos(p) * sin(d) * cos(b)); val l = Math.toRadians(lon) + atan2(sin(b) * sin(d) * cos(p), cos(d) - sin(p) * sin(q))
+        return Math.toDegrees(q) to (Math.toDegrees(l) + 540) % 360 - 180
+    }
     /** Automatic phone-swap limit: 5% of the racer's starting distance, up to 25 miles. */
     fun swapLimitMeters(startDistance: Double) = min(25 * MILE, 0.05 * startDistance)
 }

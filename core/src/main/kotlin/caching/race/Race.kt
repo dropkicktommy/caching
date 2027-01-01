@@ -35,6 +35,8 @@ object Rules {
     val mustFinish: Int? = null,
     /** Prize for each place, in cents. */
     val prizes: List<Long> = emptyList(), val format: Int = Rules.FORMAT,
+    /** Where the dials point on the way. Sealed with the finish. */
+    val decoys: List<Decoy> = emptyList(),
 ) {
     val deadline get() = startAt + maxDurationMs
     val reportsClose get() = deadline + Rules.REPORT_WINDOW_MS
