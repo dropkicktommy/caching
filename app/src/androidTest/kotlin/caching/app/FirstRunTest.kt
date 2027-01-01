@@ -1,5 +1,6 @@
 package caching.app
 
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
@@ -36,6 +37,12 @@ class FirstRunTest {
             tab("Quests"); ui.onNodeWithText("View").performClick(); ui.onNodeWithText("Humbly Accept").performClick(); ui.onNodeWithText("Elapsed").assertExists(); ui.onNodeWithContentDescription("Radio compass. The finish is roughly west.").assertExists()
             ui.onNodeWithContentDescription("Back").performClick(); ui.onNodeWithContentDescription("Back").performClick() }
         assertEquals("Standard", m.me.value.look)
+    }
+    @Test fun everyColorCanBeTappedAndShows() {
+        val m = open(); ui.onNodeWithText("Look Around").performClick(); tab("Profile"); val seen = mutableSetOf<Int>()
+        for (n in Hues.keys.reversed()) { ui.onNodeWithContentDescription(n).performScrollTo().performClick(); ui.waitForIdle(); assertEquals(n, MeStore(mine).me.value.color)
+            val p = ui.onRoot().captureToImage().let { it.toPixelMap()[4, it.height / 2] }; assertTrue("$n looks like another color", seen.add(p.hashCode())) }
+        assertEquals("Purple", m.me.value.color)
     }
     @Test fun sampleRaceRunsToTheEnd() {
         open(); ui.onNodeWithText("Try a Sample Quest").performClick(); ui.onNodeWithText("Humbly Accept").performClick()

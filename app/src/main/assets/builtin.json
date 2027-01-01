@@ -21,7 +21,7 @@
  {
   "id": "cin-castle",
   "name": "Milk Carton Kingdom",
-  "kind": "Odd",
+  "kind": "Oddity",
   "lat": 39.283234,
   "lon": -84.266225,
   "radius": 120,
@@ -78,7 +78,7 @@
  {
   "id": "cin-wolf",
   "name": "Stolen in the Night",
-  "kind": "Odd",
+  "kind": "Oddity",
   "lat": 39.117587,
   "lon": -84.487875,
   "radius": 70,

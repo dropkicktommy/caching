@@ -36,7 +36,7 @@ if find "I’m Driving" >/dev/null; then shot explore-check; tap "I’m Driving"
 for i in $(seq 9 16); do adb emu geo fix -84.2000 $(python3 -c "print(39.02+$i*0.0004)") >/dev/null; sleep 1; done; shot explore-driving
 go -84.18722 39.13111 12; shot explore-found; find "Spot Found" >/dev/null && echo "EXPLORE FOUND" || echo "EXPLORE NOT FOUND"
 tap "Find Another"; shot explore-after; tap "Profile"; shot explore-profile
-for x in "Navy Retro" "Forest Modern" "Oxblood Standard" "Graphite Retro"; do set -- $x; tap "Profile"; tap "$2"; tap "$1"; tap "Quests"; shot color-$1-home; tap "View"; tap "Humbly Accept"; sleep 2; shot color-$1-dials; tap "Back"; tap "Back"; done
+for x in "Navy Retro" "Forest Modern" "Oxblood Standard" "Graphite Retro"; do set -- $x; tap "Profile"; tap "$2"; tap "$1"; shot color-$1-profile; tap "Quests"; shot color-$1-home; tap "View"; tap "Humbly Accept"; sleep 2; shot color-$1-dials; tap "Back"; tap "Back"; done
 adb logcat -d -s AndroidRuntime:E | tail -20
 # The opening screen, caught frame by frame from a cold start
 for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 1; done
