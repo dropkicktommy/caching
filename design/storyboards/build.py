@@ -281,8 +281,8 @@ F['ExploreArrival']=('Spot Found',col(coin(124,CK),num('Spot Found',60,G),mut('1
  card(h2('Your Turn'),mut('Seen something worth finding? Record it while you’re out here.'),btn('Record a Spot','RecordSpot','line'),g=10)+
  bottom(btn('Send Marcus a Photo'),btn('Find Another','DiscoverExplore','dark')))
 F['BuiltInInvite']=('Built-In Invite',top('Quest Invite','DiscoverExplore')+col(num('Stone Arithmetic',46,G),mut('Built-in quest, by spotQuest'),g=2)+
- card(line(WARN,'Remote Spot','3.2 mi hike each way, steep in places. Expect no cell signal.',C),line(PIN if 'PIN' in globals() else NAVI,'Starts at the trailhead','Shown on a map. Your dials turn on there. Stay on the trail.'),line(CLK,'Daylight only','Allow 4 hours. Last start today is 1:10 PM.'),g=14)+
- card(line(CHECK,'Known public trail','Checked against maps and park records, not visited by us'),line(CHECK,'Safety contact recommended','They get your trailhead and your return time'),g=14)+
+ card(line(WARN,'Remote Spot','3.2 mi hike each way, steep in places. Expect no cell signal.',C),line(CLK,'Daylight only','Allow 4 hours. Last start today is 1:10 PM.'),g=14)+
+ card(line(CHECK,'Known public trail','Checked against maps and park records, not visited by us'),line(CHECK,'Safety contact recommended','They get your start point and your return time'),g=14)+
  bottom(btn('Humbly Accept','ExploreLive'),btn('Vehemently Reject','DiscoverExplore','line')))
 F['BuiltIn']=('Built-In Quest',col(coin(110,CK),num('River Giant',52,G),mut('You’re at the Roebling Suspension Bridge'),g=4,x='align-items: center; text-align: center; padding-top: 16px')+
  card(h2('About This Place'),p('When it opened in 1866, this was the longest suspension bridge in the world.'),p('Its engineer, John Roebling, went on to design the Brooklyn Bridge.'),f'<a href="#" style="color: {G}; min-height: 44px; display: flex; align-items: center">Sources</a>',g=8)+
