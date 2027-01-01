@@ -1,4 +1,4 @@
-# caChing design decisions
+# spotQuest design decisions
 
 ## App icon (final)
 E6e with checker pattern 4: gold background, thick C, red needle, three rows of seven checks.
@@ -18,3 +18,7 @@ Dark and Light only, following the phone's theme. The all-gold version was rejec
 
 ## To do in Phase 2
 Replace the old compass coin in the storyboard screens with the final icon.
+
+## Themes
+
+`themes/palettes.py` draws the elimination rounds for the Retro and Modern dials. Standard is approved.

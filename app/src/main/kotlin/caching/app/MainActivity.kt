@@ -100,7 +100,7 @@ internal fun date(t: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).forma
     val now = System.currentTimeMillis(); var race by rememberSaveable { mutableStateOf("") }
     var open by rememberSaveable { mutableStateOf(spots.firstOrNull { it.usableAt(now) }?.id) }; var sure by remember(open) { mutableStateOf(false) }
     Page("Create Quest", back, { Soft("This build stops here. Quest rules, prizes and invites come next."); Btn("Use This Spot", {}, enabled = false) }) {
-        Soft("Step 1 of 3: Finish")
+        Soft("Step 1 of 3: Race finish")
         Field("Quest name", race, { race = it })
         Row(verticalAlignment = Alignment.CenterVertically) { Head("Saved Spots", modifier = Modifier.weight(1f)); Btn("Record a Spot", { record(null) }, Modifier, Kind.LINE, small = true) }
         if (damaged) Line(Glyph.WARN, "Your saved spots couldn’t be read", "A copy was kept on this phone", c.alert)

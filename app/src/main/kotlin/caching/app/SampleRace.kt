@@ -21,21 +21,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlin.math.*
 
-private val Dial = Color(0xFF251C40); private val Tail = Color(0xFF54457F); private val Mist = Color(0xFFB9AFD3); private val Gold = Color(0xFFFFC93C); private val Ink = Color(0xFF18122B)
-
-/** The live race compass. [needle] is the finish and [north] is north, both in degrees clockwise from the top of the phone. */
-@Composable fun Compass(needle: Float, north: Float, label: String, modifier: Modifier) = Box(modifier.aspectRatio(1f).semantics(mergeDescendants = true) { contentDescription = label }, Alignment.Center) {
-    Canvas(Modifier.fillMaxSize()) { val u = size.width / 318
-        fun tri(vararg p: Float) = Path().apply { moveTo(p[0] * u, p[1] * u); for (i in 2 until p.size step 2) lineTo(p[i] * u, p[i + 1] * u); close() }
-        drawCircle(Dial); for (i in 0 until 90) rotate(i * 4f) { drawLine(Gold, Offset(159 * u, 5 * u), Offset(159 * u, 21 * u), 3 * u) }
-        drawCircle(Tail, 126 * u, style = Stroke(2 * u))
-        rotate(needle) { drawPath(tri(159f, 76f, 182f, 172f, 159f, 157f, 136f, 172f), Gold); drawPath(tri(159f, 242f, 172f, 179f, 159f, 172f, 146f, 179f), Tail) }
-        drawCircle(Ink, 8 * u)
-    }
-    BoxWithConstraints(Modifier.fillMaxSize().clearAndSetSemantics {}) { val r = maxWidth * .335f
-        listOf("N", "E", "S", "W").forEachIndexed { i, s -> val a = Math.toRadians(north + i * 90.0); Box(Modifier.fillMaxSize(), Alignment.Center) { Head(s, 24, Mist, Modifier.offset(r * sin(a).toFloat(), r * -cos(a).toFloat())) } }
-    }
-}
 private fun clock(s: Long) = "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60)
 
 /** Storyboards 1.2, 2.1, 2.4 and 2.5 with made-up numbers, so anyone can see what a race is before they're in one. */
@@ -52,7 +37,7 @@ private fun clock(s: Long) = "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60
     Column { Head("Red-Eye Run", 44, c.accent); Soft("Organized by Tess R., in your contacts"); Tag() }
     Card(gap = 12.dp) {
         Line(Glyph.CALENDAR, "Friday, 9:00 PM", "Your local time"); Line(Glyph.CLOCK, "Max 48 hours", "Ends Sunday, 9:00 PM")
-        Line(Glyph.LOCK, "Secret finish, 980 mi away", "Public place, visited by Tess. Last 0.2 mi is on foot."); Line(Glyph.PIN, "Sawyer Point Park, 7:30 PM", "Optional meeting point")
+        Line(Glyph.LOCK, "Secret finish, about 400 mi away", "Public place, visited by Tess. Last 0.2 mi is on foot."); Line(Glyph.PIN, "Sawyer Point Park, 7:30 PM", "Optional meeting point")
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Stat("1st", "$100", Modifier.weight(1f), true); Stat("2nd", "$50", Modifier.weight(1f)); Stat("3rd", "$25", Modifier.weight(1f)) }
     Card(gap = 4.dp) { Head("Clue"); Body("Ten old friends stand nose-down in a field, repainted daily.") }
@@ -61,14 +46,15 @@ private fun clock(s: Long) = "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60
 
 @Composable private fun Live(back: () -> Unit, finish: () -> Unit) {
     var t by rememberSaveable { mutableFloatStateOf(0f) }; var show by rememberSaveable { mutableStateOf("") }
-    LaunchedEffect(Unit) { while (t < 1f) { delay(50); t = minOf(1f, t + 50f / 30_000) }; finish() }
-    val left = 412 * (1 - t).pow(1.3f); val sec = 34_938L + (t * 26_653).toLong(); val turn = -28 + 46 * sin(t * 19) * (1 - t * .5f); val bearing = ((272 + 9 * sin(t * 7)).roundToInt() + 360) % 360
-    Page("Red-Eye Run", back, { Btn("Skip to the Finish", finish, kind = Kind.LINE, small = true); Soft("Sample quest. In a real one, the needle follows your phone.", size = 15) }) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Head(if (left < 10) "%.1f".format(left) else left.roundToInt().toString(), 92, c.accent); Head(" mi", 36, modifier = Modifier.weight(1f).padding(bottom = 8.dp))
-            Column(Modifier.padding(bottom = 4.dp), horizontalAlignment = Alignment.End) { Head("$bearing°", 44); Soft("West") }
-        }
-        Box(Modifier.fillMaxWidth(), Alignment.Center) { Compass(turn, turn - bearing, "Compass needle pointing to the finish, west", Modifier.fillMaxWidth(.9f)) }
+    val miles = { 400 * (1 - t).pow(3) }; val feet by remember { derivedStateOf { miles() < 1 } }; val top = gaugeTop(400.0)
+    val card = remember { Needle(60f, 9f, 5f) }; val needle = remember { Needle(-90f) }; val gauge = remember { Needle(-47f, 20f, 5f) }
+    LaunchedEffect(Unit) { while (t < 1f) { delay(33); t = minOf(1f, t + 33f / 30_000)
+        val turn = 88 * sin(t * 19) * (1 - t * .5f); val rest = if (feet) 0f else 3 * sin(t * 43) * cos(t * 17)
+        card.step(60 + turn, .033f); needle.step(-28 + turn + rest, .033f); gauge.step(gaugeAngle(if (feet) miles() * 5280 else miles(), top, feet), .033f) }; finish() }
+    val sec = 34_938L + (t * 26_653).toLong()
+    Page("Red-Eye Run", back, { Btn("Skip to the Finish", finish, kind = Kind.LINE, small = true); Soft(if (feet) "Final mile. The needle is steady and true from here." else "Sample quest. In a real one, the needle follows your phone.", size = 15) }) {
+        Box(Modifier.fillMaxWidth(), Alignment.Center) { RadioCompass({ needle.at }, { card.at }, "Radio compass. The finish is roughly west.", Modifier.fillMaxWidth(.86f)) }
+        DistanceGauge({ gauge.at }, top, feet, if (feet) "Under a mile to the finish" else "About ${roughly(miles())} miles to the finish", Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { Stat("Elapsed", clock(sec), Modifier.weight(1f)); Stat("Time left of 48 h", clock(172_800 - sec), Modifier.weight(1f)) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (b in listOf("Clue", "Team", "Safety")) Btn(b, { show = if (show == b) "" else b }, Modifier.weight(1f), if (b == "Safety") Kind.LINE else Kind.DARK, small = true, edge = c.alert) }
         when (show) {

@@ -29,7 +29,7 @@ import java.util.*
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally) { Logo(132.dp); Head("Find the Secret Spot", 34) }
     Card(gap = 14.dp) {
         Line(Glyph.LOCK, "The finish is a secret", "You get a direction and a distance, never a map")
-        Line(Glyph.FLAG, "First one there wins", "Any route, any vehicle, solo or as a team")
+        Line(Glyph.FLAG, "Race or explore", "Be first there, or go whenever you like")
         Line(Glyph.PERSON, "A friend drops a Spot", "You get a text: accept the Quest, or reject it")
         Line(Glyph.CHECK, "Free, with no ads or account", "Your quests and profile stay on your phone")
     }
@@ -41,12 +41,12 @@ import java.util.*
 @Composable private fun SampleCard(open: () -> Unit, more: Boolean) = Card(gap = 6.dp) {
     Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Head("Red-Eye Run", 26); Soft("Sample, about a minute") }; Btn("View", open, Modifier, Kind.LINE, small = true) }
     When("Fri, 9:00 PM", "Max 48 h")
-    if (more) Soft("Meeting point 14 mi, NE\n980 mi from there to the finish")
+    if (more) Soft("Meeting point 14 mi, NE\nAbout 400 mi from there to the finish")
 }
 
-@Composable fun Races(go: (String) -> Unit) = Page("Quests", big = "spotQuest", brand = true, tabs = go, action = { Btn("Create Quest", { go("Create Quest") }, Modifier, small = true) }) {
+@Composable fun Races(go: (String) -> Unit) = Page("Quests", big = "spotQuest", brand = true, tabs = go, action = { Btn("Create", { go("Create Quest") }, Modifier, small = true) }) {
     Head("Invites"); Card(gap = 4.dp) { Body("No invites yet"); Soft("To join one, tap the link a friend texts you. It opens here.") }
-    Head("Organized by You"); Card(gap = 4.dp) { Body("No quests yet"); Soft("Create Quest starts with a Spot you’ve stood at.") }
+    Head("Organized by You"); Card(gap = 4.dp) { Body("No quests yet"); Soft("Creating one starts with a Spot you’ve stood at.") }
     Head("Sample Quest"); SampleCard({ go("Sample Quest") }, false)
 }
 

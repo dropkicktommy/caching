@@ -1,4 +1,4 @@
-# caChing
+# spotQuest
 
 - `core`: signed messages, text links, relay delivery, GPS trail and distance rules. No Android code.
 - `lab`: throwaway Phase 0 test app for relays, links and overnight GPS.

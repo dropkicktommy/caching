@@ -30,7 +30,7 @@ val LocalColors = staticCompositionLocalOf { Dark }
 val c: Colors @Composable get() = LocalColors.current
 
 private val Barlow = FontFamily(Font(R.font.barlow_400, FontWeight.Normal), Font(R.font.barlow_500, FontWeight.Medium), Font(R.font.barlow_600, FontWeight.SemiBold))
-private val Condensed = FontFamily(Font(R.font.barlow_condensed_600, FontWeight.SemiBold), Font(R.font.barlow_condensed_700, FontWeight.Bold))
+internal val Condensed = FontFamily(Font(R.font.barlow_condensed_600, FontWeight.SemiBold), Font(R.font.barlow_condensed_700, FontWeight.Bold))
 
 @Composable fun AppTheme(choice: String = "Match phone", content: @Composable () -> Unit) {
     val colors = if (choice == "Dark" || choice != "Light" && isSystemInDarkTheme()) Dark else Light
