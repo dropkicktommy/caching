@@ -63,14 +63,14 @@ private fun clock(s: Long) = "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60
     var t by rememberSaveable { mutableFloatStateOf(0f) }; var show by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(Unit) { while (t < 1f) { delay(50); t = minOf(1f, t + 50f / 30_000) }; finish() }
     val left = 412 * (1 - t).pow(1.3f); val sec = 34_938L + (t * 26_653).toLong(); val turn = -28 + 46 * sin(t * 19) * (1 - t * .5f); val bearing = ((272 + 9 * sin(t * 7)).roundToInt() + 360) % 360
-    Page("Red-Eye Run", back, { Btn("Skip to the Finish", finish); Soft("Sample race. Your needle will follow your phone.", size = 15) }) {
+    Page("Red-Eye Run", back, { Btn("Skip to the Finish", finish, kind = Kind.LINE, small = true); Soft("Sample race. In a real one, the needle follows your phone.", size = 15) }) {
         Row(verticalAlignment = Alignment.Bottom) {
-            Head(if (left < 10) "%.1f".format(left) else left.roundToInt().toString(), 104, c.accent); Head(" mi", 36, modifier = Modifier.weight(1f).padding(bottom = 12.dp))
-            Column(Modifier.padding(bottom = 8.dp), horizontalAlignment = Alignment.End) { Head("$bearing°", 44); Soft("West") }
+            Head(if (left < 10) "%.1f".format(left) else left.roundToInt().toString(), 92, c.accent); Head(" mi", 36, modifier = Modifier.weight(1f).padding(bottom = 8.dp))
+            Column(Modifier.padding(bottom = 4.dp), horizontalAlignment = Alignment.End) { Head("$bearing°", 44); Soft("West") }
         }
-        Compass(turn, turn - bearing, "Compass needle pointing to the finish, west", Modifier.fillMaxWidth())
+        Box(Modifier.fillMaxWidth(), Alignment.Center) { Compass(turn, turn - bearing, "Compass needle pointing to the finish, west", Modifier.fillMaxWidth(.9f)) }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { Stat("Elapsed", clock(sec), Modifier.weight(1f)); Stat("Time left of 48 h", clock(172_800 - sec), Modifier.weight(1f)) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (b in listOf("Clue", "Team", "Safety")) Btn(b, { show = if (show == b) "" else b }, Modifier.weight(1f), if (b == "Safety") Kind.LINE else Kind.DARK, small = true) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (b in listOf("Clue", "Team", "Safety")) Btn(b, { show = if (show == b) "" else b }, Modifier.weight(1f), if (b == "Safety") Kind.LINE else Kind.DARK, small = true, edge = c.alert) }
         when (show) {
             "Clue" -> Card { Body("Ten old friends stand nose-down in a field, repainted daily.") }
             "Team" -> Card { Body("Midnight Oil: Dana, Chris, Sam and Jo"); Soft("All four must reach the finish.") }
@@ -81,7 +81,10 @@ private fun clock(s: Long) = "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60
 
 @Composable private fun Finished(back: () -> Unit, next: () -> Unit) = Page("Arrival", back, { Btn("View Standings", next); Soft("In a real race, your result sends once you’re a mile away, so nobody knows you’re there.", size = 15) }) {
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
-        Box(Modifier.size(124.dp).clip(CircleShape).background(Gold), Alignment.Center) { Icon(Glyph.CHECK, Ink, 76.dp) }
+        Box(Modifier.size(124.dp).clip(CircleShape).background(Gold), Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) { val u = size.width / 200; for (i in 0 until 72) rotate(i * 5f) { drawLine(Ink, Offset(100 * u, 4 * u), Offset(100 * u, 12 * u), 2.5f * u) }; drawCircle(Ink, 78 * u, style = Stroke(4 * u)) }
+            Icon(Glyph.CHECK, Ink, 66.dp)
+        }
         Head("Finished", 60, c.accent); Head("17:06:31", 44); Soft("Saturday, 2:06 PM race time"); Tag()
     }
     Card { Head("Reward Unlocked")
@@ -90,11 +93,13 @@ private fun clock(s: Long) = "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60
             for (i in 0 until 10) { val x = (26 + i * 29) * u; rotate(-28f, Offset(x, 112 * u)) { drawRoundRect(listOf(Tail, Color(0xFFF7F3FF), Dial)[i % 3], Offset(x - 8 * u, 54 * u), Size(17 * u, 62 * u), androidx.compose.ui.geometry.CornerRadius(4 * u)); drawRect(Ink, Offset(x - 8 * u, 72 * u), Size(17 * u, 12 * u)) } }
         }
         Body("You found them. Bring paint next time.") }
+    Card { Row { Soft("Team finish", Modifier.weight(1f)); Body("3 of 4 arrived") } }
 }
 
-@Composable private fun Results(back: () -> Unit, leave: () -> Unit) = Page("Standings", back, { Btn("Done", leave) }) {
-    Card(gap = 2.dp) { Head("Final"); Tag() }
-    for ((n, a, b, t) in listOf(listOf("1", "Midnight Oil", "Team of 4, $100", "17:31"), listOf("2", "Marcus and Lee", "Team of 2, $50", "18:02"), listOf("3", "Priya S.", "Solo, $25", "18:47"), listOf("4", "Tom B.", "Solo", "19:15")))
-        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Head(n, 30, if (n == "1") c.accent else c.text, Modifier.width(30.dp)); Column(Modifier.weight(1f)) { Body(a); Soft(b, size = 15) }; Head(t, 24) }
-    Soft("A team’s time is set by its last member to arrive. Prizes come from the organizer, by Venmo or Cash App. Entry is always free.")
+@Composable private fun Results(back: () -> Unit, leave: () -> Unit) = Page("Standings", back, { Card { Body("Prizes are paid after Tess approves the results.") }; Btn("Back to Races", leave) }) {
+    Card(gap = 2.dp) { Head("Provisional"); Soft("Waiting on 3 racers. Final by Sunday, 11:00 PM."); Tag() }
+    for ((n, a, b, t) in listOf(listOf("1", "Midnight Oil", "Team of 4, $100", "17:31"), listOf("2", "Marcus and Lee", "Team of 2, $50", "18:02"), listOf("3", "Priya S.", "Solo, $25", "18:47"), listOf("4", "Tom B.", "Solo", "19:15"), listOf("5", "Gas Station Sushi", "2 of 4 arrived", "Racing"))) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Head(n, 30, if (n == "1") c.accent else c.text, Modifier.width(30.dp)); Column(Modifier.weight(1f)) { Body(a); Soft(b, size = 15) }; Head(t, 24) }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(c.line)) }
+    Soft("A team’s time is set by its last member to arrive. Entry is always free.")
 }

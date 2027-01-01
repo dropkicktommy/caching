@@ -34,6 +34,6 @@ class FirstRunTest {
         open(); ui.onNodeWithText("Try a Sample Race").performClick(); ui.onNodeWithText("Humbly Accept").performClick()
         ui.onNodeWithText("Safety").performScrollTo().performClick(); ui.onNodeWithText("Reveal Finish").assertExists()
         if (ui.onAllNodesWithText("Skip to the Finish").fetchSemanticsNodes().isNotEmpty()) ui.onNodeWithText("Skip to the Finish").performClick()
-        ui.onNodeWithText("View Standings").performClick(); ui.onNodeWithText("Done").performClick(); ui.onNodeWithText("No invites yet").assertExists()
+        ui.onNodeWithText("View Standings").performClick(); ui.onNodeWithText("Back to Races").performClick(); ui.onNodeWithText("No invites yet").assertExists()
     }
 }

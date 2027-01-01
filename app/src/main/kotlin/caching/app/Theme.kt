@@ -43,11 +43,11 @@ private val Condensed = FontFamily(Font(R.font.barlow_condensed_600, FontWeight.
 @Composable fun Soft(t: String, modifier: Modifier = Modifier, size: Int = 16) = Text(t, modifier, color = c.soft, fontSize = size.sp, lineHeight = (size * 1.4).sp)
 
 enum class Kind { GOLD, DARK, LINE }
-@Composable fun Btn(t: String, onClick: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth(), kind: Kind = Kind.GOLD, enabled: Boolean = true, small: Boolean = false) {
+@Composable fun Btn(t: String, onClick: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth(), kind: Kind = Kind.GOLD, enabled: Boolean = true, small: Boolean = false, edge: Color = c.line) {
     val shape = CircleShape
     Box(modifier.alpha(if (enabled) 1f else .45f).clip(shape)
         .background(when (kind) { Kind.GOLD -> c.gold; Kind.DARK -> c.card; Kind.LINE -> Color.Transparent })
-        .then(if (kind == Kind.LINE) Modifier.border(2.dp, c.line, shape) else Modifier)
+        .then(if (kind == Kind.LINE) Modifier.border(2.dp, edge, shape) else Modifier)
         .clickable(enabled, role = Role.Button, onClick = onClick)
         .heightIn(min = if (small) 48.dp else 56.dp).padding(horizontal = 20.dp, vertical = 8.dp), Alignment.Center) {
         Text(t, color = if (kind == Kind.GOLD) c.ink else c.text, fontWeight = FontWeight.SemiBold, fontSize = if (small) 16.sp else 18.sp, textAlign = TextAlign.Center)

@@ -18,7 +18,7 @@ for mode in no yes; do
   adb shell cmd uimode night $mode; adb shell am force-stop $P; sleep 1
   adb shell am start -n $P/caching.app.MainActivity >/dev/null; sleep 4; shot races-$mode
   tap "Discover"; shot discover-$mode; tap "Profile"; shot profile-$mode; tap "Races"
-  tap "View"; shot invite-$mode; tap "Humbly Accept"; shot live-$mode; tap "Skip to the Finish"; shot finished-$mode; tap "View Standings"; shot standings-$mode; tap "Done"
+  tap "View"; shot invite-$mode; tap "Humbly Accept"; shot live-$mode; tap "Skip to the Finish"; shot finished-$mode; tap "View Standings"; shot standings-$mode; tap "Back to Races"
   tap "Create Race"; tap "Record a Spot"
   for i in $(seq 1 60); do adb emu geo fix -101.9871 35.1872 >/dev/null; if find "Location Locked" >/dev/null; then break; fi; sleep 1; done
   find "Location Locked" >/dev/null && echo "REAL GPS LOCKED api=$API tries=$i" || { shot nolock; echo "GPS NEVER LOCKED"; exit 1; }

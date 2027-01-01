@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
     Column(Modifier.fillMaxSize().background(c.ground)) { Column(Modifier.weight(1f).windowInsetsPadding(if (tabs == null) WindowInsets.safeDrawing else WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = 20.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
             if (back != null) Round(Glyph.BACK, "Back", onClick = back)
-            Head(big ?: title, if (big == null) 28 else 38, if (brand) c.accent else c.text, Modifier.weight(1f))
+            Head(big ?: title, if (big == null) 28 else if (title == "Profile" && big != title) 44 else 38, if (brand) c.accent else c.text, Modifier.weight(1f))
             action()
             Round(Glyph.NOTE, "Feedback", outlined = true) { sendFeedback(ctx, title) }
         }
@@ -110,7 +110,7 @@ internal fun date(t: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).forma
                 Row(Modifier.heightIn(min = 40.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                     Box(Modifier.size(22.dp).border(if (on) 7.dp else 2.dp, if (on) c.accent else c.line, CircleShape))
                     Column(Modifier.weight(1f)) { Body(s.name); Soft("Recorded ${date(s.visit.at)}", size = 15) }
-                    Body(if (ready) "Ready" else "Visit again", color = if (ready) c.accent else c.alert)
+                    androidx.compose.material3.Text(if (ready) "Ready" else "Visit again", color = if (ready) c.accent else c.alert, fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 }
                 if (on) {
                     Soft((listOf(s.place.text, s.wayIn, s.lastStretch, s.safeHours).filter { it.isNotBlank() } + "Good until ${date(Visits.expiresAt(s.visit.at))}").joinToString("\n"), size = 15)
