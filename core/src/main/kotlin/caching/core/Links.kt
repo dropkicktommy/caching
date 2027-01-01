@@ -17,7 +17,7 @@ enum class MessageType(val code: Int, val screen: Screen) {
 enum class Screen(val title: String) {
     RACE_DETAILS("Race Details"), JOIN_TEAM("Join Team"), TEAM_ROSTER("Team Roster"), ENTRIES("Entries"),
     LIVE_RACE("Live Race"), ORGANIZER_STANDINGS("Organizer Standings"), STANDINGS("Standings"),
-    SEASON("Season Standings"), FOLLOWERS("Followers"), HOME("Races"),
+    SEASON("Season Standings"), FOLLOWERS("Followers"), HOME("Quests"),
 }
 
 data class LinkMessage(val type: MessageType, val raceId: String, val to: String?, val signed: SignedMessage)
@@ -30,7 +30,7 @@ sealed interface LinkResult {
 /** Packs a signed message into the part of a web address that browsers never send to the website. */
 object Links {
     const val HOST = "dropkicktommy.github.io"
-    const val PATH = "/caching/"
+    const val PATH = "/spotquest/"
     private const val BASE = "https://$HOST${PATH}o#"
     private const val VERSION = 1
     private const val KIND = 4900
@@ -52,10 +52,10 @@ object Links {
     }
 
     fun read(url: String): LinkResult {
-        if (!url.startsWith(BASE)) return LinkResult.Bad("Not a caChing link")
+        if (!url.startsWith(BASE)) return LinkResult.Bad("Not a spotQuest link")
         return try {
             val b = ByteBuffer.wrap(b64d.decode(url.substring(BASE.length)))
-            if (b.get().toInt() != VERSION) return LinkResult.Bad("Made by a newer version of caChing")
+            if (b.get().toInt() != VERSION) return LinkResult.Bad("Made by a newer version of spotQuest")
             val type = MessageType.of(b.get().toInt()) ?: return LinkResult.Bad("Unknown message type")
             val hasTo = b.get().toInt() == 1
             fun take(n: Int) = ByteArray(n).also(b::get)

@@ -2,6 +2,8 @@
     <aapt:attr name="android:drawable"><vector android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
         <path android:fillColor="#FFC93C" android:pathData="M18,54 a36,36 0 1 1 72,0 a36,36 0 1 1 -72,0 Z"/>
         <path android:name="ring" android:strokeColor="#18122B" android:strokeWidth="9.562" android:pathData="M78.007,56.948 A24.188,24.188 0 1 1 51.052,29.993"/>
+        <path android:name="gap" android:fillColor="#FFC93C" android:pathData="M68.518,60.165 L79.456,71.103 L71.103,79.456 L60.165,68.518 Z"/>
+        <path android:name="leg" android:fillColor="#18122B" android:pathData="M67.822,62.452 L80.152,74.782 L74.782,80.152 L62.452,67.822 Z"/>
         <path android:name="w0" android:fillColor="#F7F3FF" android:pathData="M56.021,25.102 A28.969,28.969 0 0 1 61.846,26.114 L59.256,35.319 A19.406,19.406 0 0 0 55.354,34.641 Z"/>
         <path android:name="k0" android:fillColor="#18122B" android:pathData="M55.576,31.461 A22.594,22.594 0 0 1 60.119,32.251 L59.256,35.319 A19.406,19.406 0 0 0 55.354,34.641 Z M56.021,25.102 A28.969,28.969 0 0 1 61.846,26.114 L60.983,29.182 A25.781,25.781 0 0 0 55.798,28.282 Z"/>
         <path android:name="w1" android:fillColor="#F7F3FF" android:pathData="M61.846,26.114 A28.969,28.969 0 0 1 67.344,28.288 L62.939,36.775 A19.406,19.406 0 0 0 59.256,35.319 Z"/>
@@ -25,6 +27,14 @@
     <target android:name="needle"><aapt:attr name="android:animation">
         <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
             <propertyValuesHolder android:propertyName="rotation" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="-290.0"/><keyframe android:fraction="0.0667" android:value="-281.432"/><keyframe android:fraction="0.1333" android:value="-258.176"/><keyframe android:fraction="0.2000" android:value="-223.904"/><keyframe android:fraction="0.2667" android:value="-182.288"/><keyframe android:fraction="0.3333" android:value="-137.0"/><keyframe android:fraction="0.4000" android:value="-91.712"/><keyframe android:fraction="0.4667" android:value="-50.096"/><keyframe android:fraction="0.5333" android:value="-15.824"/><keyframe android:fraction="0.6000" android:value="7.432"/><keyframe android:fraction="0.6667" android:value="16.0"/><keyframe android:fraction="0.7111" android:value="12.406"/><keyframe android:fraction="0.7556" android:value="4.5"/><keyframe android:fraction="0.8000" android:value="-3.406"/><keyframe android:fraction="0.8444" android:value="-7.0"/><keyframe android:fraction="0.8833" android:value="-5.906"/><keyframe android:fraction="0.9222" android:value="-3.5"/><keyframe android:fraction="0.9611" android:value="-1.094"/><keyframe android:fraction="1.0000" android:value="0.0"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+    <target android:name="gap"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="0"/><keyframe android:fraction="0.4889" android:value="0"/><keyframe android:fraction="0.5778" android:value="1"/><keyframe android:fraction="1.0000" android:value="1"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+    <target android:name="leg"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="0"/><keyframe android:fraction="0.4889" android:value="0"/><keyframe android:fraction="0.5778" android:value="1"/><keyframe android:fraction="1.0000" android:value="1"/></propertyValuesHolder>
         </objectAnimator></aapt:attr></target>
     <target android:name="w0"><aapt:attr name="android:animation">
         <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">

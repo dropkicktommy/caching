@@ -18,9 +18,9 @@ class FirstRunTest {
     @Before fun clean() { dir.listFiles()?.forEach { it.delete() } }
 
     @Test fun newPersonCanLookAroundWithoutAProfile() {
-        val m = open(); ui.onNodeWithText("Race to a Secret Finish").assertExists(); ui.onNodeWithText("Look Around").performClick()
-        ui.onNodeWithText("No invites yet").assertExists(); tab("Discover"); ui.onNodeWithText("No open races yet").assertExists()
-        tab("Profile"); ui.onNodeWithText("Create Profile").assertExists(); tab("Races"); ui.onNodeWithText("No invites yet").assertExists()
+        val m = open(); ui.onNodeWithText("Find the Secret Spot").assertExists(); ui.onNodeWithText("Look Around").performClick()
+        ui.onNodeWithText("No invites yet").assertExists(); tab("Discover"); ui.onNodeWithText("No open quests yet").assertExists()
+        tab("Profile"); ui.onNodeWithText("Create Profile").assertExists(); tab("Quests"); ui.onNodeWithText("No invites yet").assertExists()
         assertTrue(MeStore(mine).me.value.welcomed); assertFalse(m.me.value.hasProfile)
     }
     @Test fun profileSurvivesARestartAndKeepsItsKey() {
@@ -31,9 +31,9 @@ class FirstRunTest {
         assertFalse("the key is sealed on disk", mine.readText().contains(key.secretForStorage().joinToString("") { "%02x".format(it) }))
     }
     @Test fun sampleRaceRunsToTheEnd() {
-        open(); ui.onNodeWithText("Try a Sample Race").performClick(); ui.onNodeWithText("Humbly Accept").performClick()
+        open(); ui.onNodeWithText("Try a Sample Quest").performClick(); ui.onNodeWithText("Humbly Accept").performClick()
         ui.onNodeWithText("Safety").performScrollTo().performClick(); ui.onNodeWithText("Reveal Finish").assertExists()
         if (ui.onAllNodesWithText("Skip to the Finish").fetchSemanticsNodes().isNotEmpty()) ui.onNodeWithText("Skip to the Finish").performClick()
-        ui.onNodeWithText("View Standings").performClick(); ui.onNodeWithText("Back to Races").performClick(); ui.onNodeWithText("No invites yet").assertExists()
+        ui.onNodeWithText("View Standings").performClick(); ui.onNodeWithText("Back to Quests").performClick(); ui.onNodeWithText("No invites yet").assertExists()
     }
 }

@@ -26,7 +26,7 @@ class RulesTest {
         assertEquals(emptyList<String>(), race.problems())
         for (bad in listOf(race.copy(mustFinish = 5), race.copy(stops = emptyList()), race.copy(prizes = listOf(50, 100)), race.copy(name = " "), race.copy(maxDurationMs = 0), race.copy(maxTeamSize = 0), race.copy(prizes = listOf(0))))
             assertEquals(1, bad.problems().size)
-        assertEquals(listOf("This race needs a newer version of caChing"), race.copy(format = 2, stops = listOf(FIN, FIN)).problems())
+        assertEquals(listOf("This race needs a newer version of spotQuest"), race.copy(format = 2, stops = listOf(FIN, FIN)).problems())
     }
     @Test fun finishStaysSecret() { assertFalse(race.toString().contains("35.18")); assertFalse(race.toString().contains("101.98")) }
     @Test fun publicDistanceIsRounded() = listOf(984.0 to 980L, 1912.0 to 1900L, 42.4 to 42L, 99.7 to 100L, 7.2 to 7L, .3 to 1L, 12_345.0 to 12_000L)

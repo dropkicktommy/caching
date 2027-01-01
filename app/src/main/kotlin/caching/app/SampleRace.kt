@@ -46,9 +46,9 @@ private fun clock(s: Long) = "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60
     key(step) { when (step) { 0 -> Invite(back, leave) { step = 1 }; 1 -> Live(back) { step = 2 }; 2 -> Finished(back) { step = 3 }; else -> Results(back, leave) } }
 }
 
-@Composable private fun Tag() = Soft("Sample race. Nothing here is real.", size = 15)
+@Composable private fun Tag() = Soft("Sample quest. Nothing here is real.", size = 15)
 
-@Composable private fun Invite(back: () -> Unit, leave: () -> Unit, accept: () -> Unit) = Page("Race Invite", back, { Btn("Humbly Accept", accept); Btn("Vehemently Reject", leave, kind = Kind.LINE) }) {
+@Composable private fun Invite(back: () -> Unit, leave: () -> Unit, accept: () -> Unit) = Page("Quest Invite", back, { Btn("Humbly Accept", accept); Btn("Vehemently Reject", leave, kind = Kind.LINE) }) {
     Column { Head("Red-Eye Run", 44, c.accent); Soft("Organized by Tess R., in your contacts"); Tag() }
     Card(gap = 12.dp) {
         Line(Glyph.CALENDAR, "Friday, 9:00 PM", "Your local time"); Line(Glyph.CLOCK, "Max 48 hours", "Ends Sunday, 9:00 PM")
@@ -63,7 +63,7 @@ private fun clock(s: Long) = "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60
     var t by rememberSaveable { mutableFloatStateOf(0f) }; var show by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(Unit) { while (t < 1f) { delay(50); t = minOf(1f, t + 50f / 30_000) }; finish() }
     val left = 412 * (1 - t).pow(1.3f); val sec = 34_938L + (t * 26_653).toLong(); val turn = -28 + 46 * sin(t * 19) * (1 - t * .5f); val bearing = ((272 + 9 * sin(t * 7)).roundToInt() + 360) % 360
-    Page("Red-Eye Run", back, { Btn("Skip to the Finish", finish, kind = Kind.LINE, small = true); Soft("Sample race. In a real one, the needle follows your phone.", size = 15) }) {
+    Page("Red-Eye Run", back, { Btn("Skip to the Finish", finish, kind = Kind.LINE, small = true); Soft("Sample quest. In a real one, the needle follows your phone.", size = 15) }) {
         Row(verticalAlignment = Alignment.Bottom) {
             Head(if (left < 10) "%.1f".format(left) else left.roundToInt().toString(), 92, c.accent); Head(" mi", 36, modifier = Modifier.weight(1f).padding(bottom = 8.dp))
             Column(Modifier.padding(bottom = 4.dp), horizontalAlignment = Alignment.End) { Head("$bearing°", 44); Soft("West") }
@@ -96,7 +96,7 @@ private fun clock(s: Long) = "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60
     Card { Row { Soft("Team finish", Modifier.weight(1f)); Body("3 of 4 arrived") } }
 }
 
-@Composable private fun Results(back: () -> Unit, leave: () -> Unit) = Page("Standings", back, { Card { Body("Prizes are paid after Tess approves the results.") }; Btn("Back to Races", leave) }) {
+@Composable private fun Results(back: () -> Unit, leave: () -> Unit) = Page("Standings", back, { Card { Body("Prizes are paid after Tess approves the results.") }; Btn("Back to Quests", leave) }) {
     Card(gap = 2.dp) { Head("Provisional"); Soft("Waiting on 3 racers. Final by Sunday, 11:00 PM."); Tag() }
     for ((n, a, b, t) in listOf(listOf("1", "Midnight Oil", "Team of 4, $100", "17:31"), listOf("2", "Marcus and Lee", "Team of 2, $50", "18:02"), listOf("3", "Priya S.", "Solo, $25", "18:47"), listOf("4", "Tom B.", "Solo", "19:15"), listOf("5", "Gas Station Sushi", "2 of 4 arrived", "Racing"))) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Head(n, 30, if (n == "1") c.accent else c.text, Modifier.width(30.dp)); Column(Modifier.weight(1f)) { Body(a); Soft(b, size = 15) }; Head(t, 24) }

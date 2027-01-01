@@ -1,6 +1,6 @@
 # Uses the real app the way a person would, with the emulator's GPS chip instead of a fake location.
 set -e
-P=io.github.dropkicktommy.caching; API=$1; mkdir -p app-shots
+P=io.github.dropkicktommy.spotquest; API=$1; mkdir -p app-shots
 gradle :app:installDebug -q
 adb shell pm grant $P android.permission.ACCESS_COARSE_LOCATION; adb shell pm grant $P android.permission.ACCESS_FINE_LOCATION
 adb shell settings put secure location_mode 3
@@ -17,9 +17,9 @@ adb shell input keyevent 3
 for mode in no yes; do
   adb shell cmd uimode night $mode; adb shell am force-stop $P; sleep 1
   adb shell am start -n $P/caching.app.MainActivity >/dev/null; sleep 4; shot races-$mode
-  tap "Discover"; shot discover-$mode; tap "Profile"; shot profile-$mode; tap "Races"
-  tap "View"; shot invite-$mode; tap "Humbly Accept"; shot live-$mode; tap "Skip to the Finish"; shot finished-$mode; tap "View Standings"; shot standings-$mode; tap "Back to Races"
-  tap "Create Race"; tap "Record a Spot"
+  tap "Discover"; shot discover-$mode; tap "Profile"; shot profile-$mode; tap "Quests"
+  tap "View"; shot invite-$mode; tap "Humbly Accept"; shot live-$mode; tap "Skip to the Finish"; shot finished-$mode; tap "View Standings"; shot standings-$mode; tap "Back to Quests"
+  tap "Create Quest"; tap "Record a Spot"
   for i in $(seq 1 60); do adb emu geo fix -101.9871 35.1872 >/dev/null; if find "Location Locked" >/dev/null; then break; fi; sleep 1; done
   find "Location Locked" >/dev/null && echo "REAL GPS LOCKED api=$API tries=$i" || { shot nolock; echo "GPS NEVER LOCKED"; exit 1; }
   shot record-$mode; tap "Only you see this"; adb shell input text "Tower-$mode"; adb shell input keyevent 4; sleep 1

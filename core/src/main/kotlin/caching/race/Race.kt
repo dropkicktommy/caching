@@ -42,7 +42,7 @@ object Rules {
     fun needed(teamSize: Int) = mustFinish ?: teamSize
 
     fun problems(): List<String> = buildList {
-        if (format > Rules.FORMAT) add("This race needs a newer version of caChing")
+        if (format > Rules.FORMAT) add("This race needs a newer version of spotQuest")
         if (format <= Rules.FORMAT && stops.size != 1) add("Set one finish")
         if (stops.any { it.lat !in -90.0..90.0 || it.lon !in -180.0..180.0 }) add("The finish isn't a real location")
         if (name.isBlank()) add("Name the race")

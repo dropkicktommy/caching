@@ -21,7 +21,7 @@ class SpotScreensTest {
     private val t0 = System.currentTimeMillis() - 60_000
     private fun stand(mock: Boolean = false) = flow { repeat(40) { emit(Fix(t0 + it * 1000L, 35.1872, -101.9871, 5f, mock)); delay(5) } }
     private fun open(): SpotStore { val s = SpotStore(file); ui.setContent { App(s, MeStore(mine).also { m -> m.update { it.copy(welcomed = true) } }) }; return s }
-    private fun toRecord() { ui.onNodeWithText("Create Race").performClick(); ui.onNodeWithText("Record a Spot").performClick() }
+    private fun toRecord() { ui.onNodeWithText("Create Quest").performClick(); ui.onNodeWithText("Record a Spot").performClick() }
     @Before fun clean() { file.delete(); mine.delete(); Gps.override = stand() }
     @After fun reset() { Gps.override = null }
 
@@ -45,7 +45,7 @@ class SpotScreensTest {
     @Test fun oldSpotAsksForAnotherVisitAndKeepsItsDetails() {
         val old = System.currentTimeMillis() - 200L * 86_400_000
         SpotStore(file).save(Spot("a", "Old mill", Stop(1.0, 2.0), 5f, Visit(List(31) { Fix(old + it * 1000L, 1.0, 2.0, 5f) }), Place.PUBLIC, "Walk", "Boardwalk", "Any hour"))
-        val s = open(); ui.onNodeWithText("Create Race").performClick(); ui.onNodeWithText("Visit again").performClick(); ui.onNodeWithText("Record Again").performClick()
+        val s = open(); ui.onNodeWithText("Create Quest").performClick(); ui.onNodeWithText("Visit again").performClick(); ui.onNodeWithText("Record Again").performClick()
         ui.waitUntil(10_000) { ui.onAllNodesWithText("Location Locked").fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText("Save Spot").performClick(); ui.onNodeWithText("Ready").assertExists()
         assertEquals("Boardwalk", s.spots.value.single().lastStretch); assertEquals("a", s.spots.value.single().id); assertEquals(35.1872, s.spots.value.single().stop.lat, 1e-6)
@@ -57,11 +57,11 @@ class SpotScreensTest {
     }
     @Test fun deleteNeedsTwoTaps() {
         SpotStore(file).save(Spot("a", "Old mill", Stop(1.0, 2.0), 5f, Visit(List(31) { Fix(t0 + it * 1000L, 1.0, 2.0, 5f) }), Place.PUBLIC))
-        val s = open(); ui.onNodeWithText("Create Race").performClick(); ui.onNodeWithText("Old mill").performClick(); ui.onNodeWithText("Delete").performClick()
+        val s = open(); ui.onNodeWithText("Create Quest").performClick(); ui.onNodeWithText("Old mill").performClick(); ui.onNodeWithText("Delete").performClick()
         assertEquals(1, s.spots.value.size); ui.onNodeWithText("Confirm Delete").performClick(); ui.waitForIdle(); assertTrue(s.spots.value.isEmpty())
     }
     @Test fun damagedFileIsKeptAndReported() {
-        file.writeText("{broken"); open(); ui.onNodeWithText("Create Race").performClick(); ui.onNodeWithText("Your saved spots couldn’t be read").assertExists()
+        file.writeText("{broken"); open(); ui.onNodeWithText("Create Quest").performClick(); ui.onNodeWithText("Your saved spots couldn’t be read").assertExists()
         assertEquals("{broken", File(file.path + ".damaged").readText())
     }
 }

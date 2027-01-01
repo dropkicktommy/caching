@@ -1,10 +1,12 @@
-"""Builds every caChing icon file from one drawing. Final design: E6e, checker pattern 4."""
+"""Builds every spotQuest icon file from one drawing. Final design: E6e, checker pattern 4, with the Q3 split leg."""
 import math, pathlib, sys
 OUT = pathlib.Path(__file__).parent
 GOLD, INK, WHITE, RED = '#FFC93C', '#18122B', '#F7F3FF', '#C62F1B'
 R, W, A0, A1, GAP, COLS, ROWS = 172, 68, -86, -4, 11, 7, 3
 
-def shapes(s=1.0, o=0.0):
+LEG, LEG_IN, LEG_OUT, LEG_W, LEG_GAP = 45, 112, 236, 54, 15  # the tail of the Q
+
+def shapes(s=1.0, o=0.0, split=True):
     f = lambda x, y: f'{x*s+o:.3f},{y*s+o:.3f}'
     p = lambda r, a: f(256 + r*math.cos(math.radians(a)), 256 + r*math.sin(math.radians(a)))
     def band(r0, r1, a, b):
@@ -12,7 +14,14 @@ def shapes(s=1.0, o=0.0):
         return (f'M{p(r1,a)} A{r1*s:.3f},{r1*s:.3f} 0 {big} 1 {p(r1,b)} '
                 f'L{p(r0,b)} A{r0*s:.3f},{r0*s:.3f} 0 {big} 0 {p(r0,a)} Z')
     lo, hi = R - W/2, R + W/2
-    ring = band(lo, hi, A1 + GAP, A0 - GAP + 360)
+    def cut(a, b, a_in, b_in):  # a band whose ends can differ inside and out, so the gaps beside the leg have parallel sides
+        big = int(b - a > 180)
+        return (f'M{p(hi,a)} A{hi*s:.3f},{hi*s:.3f} 0 {big} 1 {p(hi,b)} L{p(lo,b_in)} A{lo*s:.3f},{lo*s:.3f} 0 {big} 0 {p(lo,a_in)} Z')
+    half = LEG_W/2 + LEG_GAP; go, gi = (math.degrees(math.asin(half/r)) for r in (hi, lo))
+    start, end = A1 + GAP, A0 - GAP + 360
+    c0, s0 = math.cos(math.radians(LEG)), math.sin(math.radians(LEG))
+    leg = 'M' + ' L'.join(f(256 + r*c0 - w*s0, 256 + r*s0 + w*c0) for r, w in ((LEG_IN,-LEG_W/2), (LEG_OUT,-LEG_W/2), (LEG_OUT,LEG_W/2), (LEG_IN,LEG_W/2))) + ' Z'
+    ring = ' '.join([cut(start, LEG-go, start, LEG-gi), cut(LEG+go, end, LEG+gi, end), leg]) if split else band(lo, hi, start, end)
     flag = band(lo, hi, A0, A1)
     d, h = (A1 - A0)/COLS, W/ROWS
     checks = ' '.join(band(lo + j*h, lo + (j+1)*h, A0 + i*d, A0 + (i+1)*d)
@@ -43,10 +52,10 @@ def vector(paths):
 def write(name, text):
     f = OUT/name; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(text)
 
-write('svg/caching-icon-square.svg', svg())
-write('svg/caching-icon-circle.svg', svg('circle'))
-write('svg/caching-icon-rounded.svg', svg('squircle'))
-write('svg/caching-icon-one-color.svg', svg('circle', ('#3B2F60', '#E9E2FF')))
+write('svg/spotquest-icon-square.svg', svg())
+write('svg/spotquest-icon-circle.svg', svg('circle'))
+write('svg/spotquest-icon-rounded.svg', svg('squircle'))
+write('svg/spotquest-icon-one-color.svg', svg('circle', ('#3B2F60', '#E9E2FF')))
 # Android shows the middle 72dp of a 108dp canvas
 ring, flag, checks, needle = shapes(72/512, 18)
 write('res/drawable/ic_launcher_foreground.xml', vector([(ring, INK), (flag, WHITE), (checks, INK), (needle, RED)]))
