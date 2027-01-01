@@ -1,0 +1,34 @@
+WHAT CHANGED AFTER ROUND 1. Screen numbers have moved; these are the new ones.
+
+CHANGED
+- The Tour dial was simply drawn wrong. It now reads 36 degrees and 3,900 mi, which is Bergen, and the answer agrees. Air legs also say it in words (9.8).
+- What happens after a third wrong airport is now stated: the app names the right one. In races it adds 3 hours (9.11, 9.13).
+- Airports are searched by city and show city and country (9.9, 9.11).
+- Arrival Plan: landing time, ways to cover the ground, daylight, a place to sleep, the local emergency number, all shared with your safety contact (9.10).
+- Whole-trip cost per person, what you lose if you stop, and "accepting books nothing" (9.2, 9.3). One person in the group can look at the whole route; the group is told who (9.3).
+- Stop is on every Explore and Tour screen: pause, quit, or see the Spot (8.4). Paused quests are listed on the first screen (3.1).
+- A separate Safety screen for Explore and Tour: local emergency number, where you are in words, nearest town, police, way back, embassy (7.11). Race Safety also has a place name, safe places, and Text Tess (7.4).
+- After revealing a finish, calling someone comes first and directions second. You can't forward the finish to other racers (7.6).
+- Safety contact is now part of entering a race, required with an unknown organizer, and offered on Tours and remote quests (1.5 to 7.1, 9.2, 8.7).
+- Who Sees What: one plain screen before the app asks for location (1.6). You can keep your trail private and still get a time, but not a prize.
+- Race Rules before you accept: transport, clock, team time, when the clue unlocks, how to question a result (1.3). Entries close at the start. Results show who left, and when.
+- Dials in words or spoken: tap a dial to read it, Read Aloud on every live screen, and settings for Words Under the Dials and Speak and Vibrate as you turn and move, for anyone, not just drivers (2.1, 4.4). They tell you exactly what the needle shows, no more, so nobody gains an edge.
+- Settings: app language (Spanish included), units and clock follow your phone. Plain Words swaps jokes for simple labels (4.4).
+- Spot details: walking distance, ground, parking, bathrooms, bus, RV, steps, kids (3.14, 8.2, 8.6, 8.7). Filters: Easy Walk, No Car, With Kids (8.6), walking per day and No Driving Needed on Tours (9.1).
+- Kids are welcome on Explore with an adult (8.1, 8.7). "Look For" gives them something to spot on the way (8.3).
+- Race Now: the app picks a secret, open, public Spot near your group and you start in minutes (3.3).
+- Riding Along: passengers, kids, or friends without the app can join a team or share a phone (1.4).
+- For organizers: your own rules and waiver link (3.6), link or QR code (3.7), remind people (3.8), a race-day board, text everyone, delay or cancel (3.9), deny or approve in bulk (3.10), mark other prizes as paid (3.11), Tour in the Create list (3.2).
+- Battery estimate before and during a race (1.7, 2.1).
+- "Safe for Solo" now says it isn't a promise, and can't be on together with Accept More Risk (9.1).
+- Plainer wording in many places, including "Agree and Enter" on the agreement. Later races take one tap.
+
+NOT CHANGED, AND WHY
+- iPhone app. One person makes this for free, and it stays Android only. iPhone friends can ride along, be safety contacts, and open the safety page.
+- "Humbly Accept" and "Vehemently Reject" stay on invites; they're the app's character. Plain Words changes them to Accept and Decline, and translations use plain words.
+- The screen still shows no map or exact numbers during a race. Guessing is the game.
+- No long hold or extra confirmation to reveal a finish. There is already one confirming screen, and a frightened person shouldn't have to fight a button.
+- No five-card introduction, four-tab navigation, or saved risk profile. Each adds steps for everyone to help few. The sample quest teaches the dials.
+- No live flight or hotel booking in the app, and no door-to-door drive times. Both need paid services, and this stays free.
+- Organizers can't see where racers are during a race, even on the race-day board. Your safety contact can.
+- The app can't check anyone's age or identity. It says so instead.

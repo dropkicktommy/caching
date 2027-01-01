@@ -1,0 +1,24 @@
+LAST CHANGES. Numbers are the new ones. Back, Done and Send return to the quest you came from.
+
+GETTING IN
+- From accepting to being in the race is now two screens: agree (1.4) and location (1.5). Team, passengers, safety contact and meeting point wait on the countdown screen (1.6), which also offers Try a Quick One Now. With an organizer you don't know, the safety contact still comes first and can't be skipped (7.4, 7.1).
+- Distance is as big as the prizes on the invite (1.2). "Allow all the time" is large, right above the button (1.5).
+- The feedback bubble now says Beta, because people took it for chat.
+SAFETY CONTACT
+- One rule with no exceptions: Alex sees you until you tap I'm Safe and unlock your phone, even after a finish. If Alex started a countdown, only Alex can stop it.
+- A strip with I'm Safe shows on Quests whenever that's true, including after quitting, a deadline, or a teammate's exit (3.2), with an hourly reminder, and on every Spot Found and Finished screen (2.5, 8.6, 8.11, 9.14).
+- Safety is on the Driver Check too (2.3). 911 buttons become the local police number when the contact is abroad.
+ACCESS
+- Wheels and Access: firm surface, step-free, gate width, van parking, fitted toilet, steepest part, each with Not sure. Skipped means "access unknown". There is never an "accessible" badge (3.16). It shows on invites (1.2, 8.8). Step-free filters for Explore and Tours (8.7, 9.2), and Walk or Roll for Race Now (3.4).
+- Can't Get In, near the finish: saves your time and trail, and the organizer decides if it counts (2.7, 2.8). Text Tess is on the invite (1.2).
+- Passengers replaces Riding Along (1.7, 1.8).
+SPOTS
+- Finders can tell the maker why they quit, if they want to: closed, not allowed, unsafe, couldn't get in, couldn't find it (8.5). Makers confirm they're allowed to send people there (8.1). Spots show when they expire (3.5).
+SMALLER
+- See the Places has its own screen (9.5). Warning level and safety contact are separate lines (9.3). Snow and steps agree (9.3, 9.6). Feedback leaves the picture off anywhere a place shows, and you can remove it (6.1). The dial description near the finish is right (2.7). "Who Sees What" is now Race Privacy and Quest Privacy.
+
+NOT CHANGED, AND WHY
+- Spots can't be added from coordinates or a GPX file, and expire after 6 months. Someone has to have stood there recently, so nobody is sent somewhere unreachable.
+- Words under the dials stay a setting, and the compass keeps its numbers. The instruments are the app's character, one tap reads them in words, and the sample quest teaches them.
+- Accessible hire cars, trains and rooms abroad: no free source is reliable enough to promise. See the Places lets you check first.
+- Friends' Spots stay private unless they send them.

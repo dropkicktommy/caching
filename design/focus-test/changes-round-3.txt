@@ -1,0 +1,33 @@
+WHAT CHANGED AFTER ROUND 2. Numbers have moved again; these are the new ones.
+In the drawings one screen can serve several quests. In the app, Back, Done and Allow Location always return to the quest you came from.
+
+PROMISES MADE TRUE
+- Who leaves a race: your team and the standings see only "team out" with the time. Only the organizer sees it was you, never where or why. Same wording now in 1.3, 1.7, 2.5, 3.9 and 7.6. (A solo racer's own entry does show as out.)
+- Who Sees What (1.7) now lists the organizer getting your full name, and that Alex keeps seeing you after you leave early or a countdown starts, until one of you says you're safe. I'm Safe is on 7.7.
+- The phone-change review shows the organizer distances only, no map (5.3).
+- A real Delete My Trails button, and organizers' copies delete themselves after 30 days (4.5).
+- Feedback leaves the picture off on map and Safety screens (6.1).
+- Explore and Tours have their own Who Sees What (8.11). The stranger warning is now drawn on the stranger's invite (7.4).
+SAFETY
+- Safety contact for Explore and Tours: no race wording, flight times handled, sees your place in words, your flights and room, and gets numbers that work for that country (7.14, 7.15). Separate Safety screens for Explore and Tours (7.12, 7.13). Norway shows police and ambulance.
+- The contact's web page follows their phone's language, with an Español button.
+- Web links from organizers show the full address and open only if tapped. Links from organizers you don't know are blocked (1.3, 3.6, 7.4).
+- Text Tess moved off Safety to Race Rules (1.3), which opens from Clue and Rules during a race.
+TOURS
+- Its own list (9.1) and its own Stop screen with what you've paid for and the way home (9.14). Arrival Plan times now get you there in daylight, in your clock format, and say they're estimates (9.11). Passport, permit and shots line is back, warning level is stated, and See the Places and Invite Friends are on the invite (9.3). Passport and license country are in Settings (4.4).
+RACES
+- Ground, steps, walking, parking and bus on the race invite and on Race Now before you start (1.2, 3.3).
+- Everyone, riders included, sees and accepts the organizer's rules and waiver. Riders show by name to the organizer (1.5, 1.6, 3.8, 3.9).
+- Question a Result button, and results are final 24 hours after the race ends (2.5). Three airport checks per team, not per person (9.15).
+- Organizers can require safety contacts (3.6), call a silent racer (3.9), and turn on a party at the finish (3.12). Prizes can be words (3.5).
+- Safety contact and Who Sees What are shown the first time, then remembered.
+EXPLORE
+- Every card lists walk, ground, cost, parking, toilets, bus and kids. History, Odd, Views and Hikes filters are back (8.6). A nearby family invite is drawn (8.7), and one at the largest text size (8.8).
+WORDS FOR SCREEN READERS
+- Choices say which is selected; the logo and maps have proper names; dials say compass direction and clock position separately, and whether the reading is good.
+
+NOT CHANGED, AND WHY
+- "Safe for Solo" keeps its name, because that's what people look for; it says which warning levels it means and that it isn't a promise.
+- No last-bus times: there's no free source that is right everywhere. Race Now warns you and tells you the longest walk back.
+- The organizer does see who left. Someone has to know a person is missing from the count.
+- Everything refused last round stays refused, for the same reasons.

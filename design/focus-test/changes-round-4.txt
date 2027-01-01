@@ -1,0 +1,24 @@
+WHAT CHANGED SINCE ROUND 2 (this covers two sets of changes). Numbers are the new ones.
+In the drawings one screen can serve several quests. In the app, Back, Done, Send and Allow Location always return to the quest you came from.
+
+ONE RULE FOR THE SAFETY CONTACT, EVERYWHERE
+- Once added, Alex sees you until you finish or you're confirmed safe. Pausing, quitting, ending a Tour or running past a deadline doesn't change that. Both Stop screens say so and have an I'm Safe button, which asks for your phone's lock. Once a countdown starts, only Alex can stop it (1.7, 7.1, 7.14, 7.17, 8.4, 8.11, 9.14).
+- Tours and Explore have their own contact agreement, contact page and countdown, with no race wording, flights handled, and help numbers that work for the country (7.14 to 7.17). Race contacts outside the US reach police near the racer (7.8, 7.10).
+PROMISES MADE TRUE
+- Who leaves a race: team and standings see only "team out" with the time. Only the organizer sees who, never where or why (1.3, 1.7, 2.6, 3.9, 7.6). A solo entry does show as out.
+- 1.7 lists everything the organizer gets: name, whether you have a safety contact, last report time, leaving, trail if you finish, number only if they invited you.
+- Phone-change review shows distances only, no map (5.3). Real Delete My Trails button; organizers' copies delete after 30 days (4.5). Feedback leaves the picture off on map and Safety screens (6.1).
+- Explore and Tours have their own Who Sees What (8.11). Stranger warning drawn on the invite, and it covers races, Explore and Tours (7.3, 7.4). Links from strangers show as plain text and can't be tapped.
+RACES
+- The organizer's rules and waiver address are on the agreement itself (1.6). Clue and Rules opens the clue first (2.2). Ground, steps and walking are on the invite and Race Now (1.2, 3.3). Question a Result, final 24 hours after the end (2.6); payouts say when questions closed (3.11). Bulk approval covers only results without warnings (3.10). Riders accept the rules and show by name (1.5, 3.8, 3.9). Party and required safety contacts are in Your Rules (3.6).
+TOURS
+- Own list (9.1) and Stop screen (9.14). The invite went from eight buttons to four, with the facts themselves tappable (9.3). Arrival Plan times work in daylight, are marked as estimates, and take a room (9.11). Three airport checks per leg, shared by a team (9.15). "Safe for Solo" says exactly which warnings it means (9.2).
+EXPLORE
+- Every card lists walk, ground, cost, parking, toilets, bus and kids (8.6). A family invite (8.7) and the largest text size, with cautions before the button (8.8).
+SCREEN READERS: selected choices and tabs, map descriptions, compass and clock directions.
+
+NOT CHANGED, AND WHY
+- "Safe for Solo" keeps its name; it's what people look for, and it says what it means.
+- No last-bus times: no free source is right everywhere. Race Now warns and gives the longest walk back.
+- The organizer sees who left, because someone has to account for people.
+- Everything refused in round 1 stays refused, for the same reasons.
