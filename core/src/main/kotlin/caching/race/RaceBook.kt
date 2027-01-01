@@ -17,6 +17,7 @@ class RaceBook(val race: RaceConfig, private val teams: List<Team>) {
     private val checkIns = LinkedHashMap<String, CheckIn>()
     private val swaps = LinkedHashMap<String, Pair<SwapRequest, Long>>()
     private val quits = LinkedHashMap<String, QuitNotice>()
+    private val exits = HashMap<String, Long>()
     private val decisions = HashMap<String, Boolean>()
     private val racers = teams.flatMap { it.members }.associateBy { it.key }
 
@@ -24,6 +25,7 @@ class RaceBook(val race: RaceConfig, private val teams: List<Team>) {
     fun add(c: CheckIn) { checkIns.putIfAbsent(c.id, c) }
     fun add(s: SwapRequest, receivedAt: Long) { val old = swaps[s.id]; if (old == null || receivedAt < old.second) swaps[s.id] = s to receivedAt }
     fun add(q: QuitNotice) { quits.putIfAbsent(q.id, q) }
+    fun add(e: ExitNotice) { exits.merge(e.team, e.at, ::minOf) }
     /** The organizer's answer for a finish report or a phone swap. */
     fun decide(id: String, allow: Boolean) { decisions[id] = allow }
 
@@ -79,7 +81,10 @@ class RaceBook(val race: RaceConfig, private val teams: List<Team>) {
         val unplaced = teams.map { t ->
             val need = race.needed(t.members.size); val times = t.members.mapNotNull { finishedAt[it.key] }.sorted()
             val still = t.members.count { it.key !in finishedAt && (it.key in undecided || !closed && it.key !in done) }
+            val exit = exits[t.id]
             when {
+                // A team that had already finished keeps its place.
+                exit != null && (times.size < need || times[need - 1] > exit) -> Row(t, TeamState.OUT, null, null, 0)
                 times.size >= need -> Row(t, TeamState.FINISHED, null, times[need - 1] - race.startAt, 0)
                 times.size + still >= need -> Row(t, TeamState.RACING, null, null, 0)
                 else -> Row(t, TeamState.OUT, null, null, 0)

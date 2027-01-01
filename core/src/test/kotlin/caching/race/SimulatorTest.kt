@@ -21,9 +21,10 @@ class SimulatorTest {
     private data class C(val c: CheckIn, override val at: Long) : Msg
     private data class S(val s: SwapRequest, override val at: Long) : Msg
     private data class Q(val q: QuitNotice, override val at: Long) : Msg
+    private data class X(val e: ExitNotice, override val at: Long) : Msg
     private class Actor(val m: Member, val story: Story, val finish: Long)
 
-    private fun RaceBook.take(m: Msg) = when (m) { is F -> add(m.r, m.at); is C -> add(m.c); is S -> add(m.s, m.at); is Q -> add(m.q) }
+    private fun RaceBook.take(m: Msg) = when (m) { is F -> add(m.r, m.at); is C -> add(m.c); is S -> add(m.s, m.at); is Q -> add(m.q); is X -> add(m.e) }
 
     private fun messages(race: RaceConfig, a: Actor, rnd: Random): List<Msg> {
         val key = a.m.key; val dur = a.finish - race.startAt; val out = mutableListOf<Msg>()
@@ -62,15 +63,16 @@ class SimulatorTest {
             Story.BACKDATED_SWAP -> { checkIns(half); out += S(SwapRequest("s-$key", key, "$key-new", gps(race.startAt - 1, race.finish)), half); phone = "$key-new" }
         }
         val arrival = Arrival(fix(a.finish, target, mock = false), fix(a.finish + 1000, target))
+        val hide = a.story == Story.HONEST && rnd.nextBoolean(); if (hide) trail = SafetyRules.hideStart(trail, a.finish, rnd.nextDouble() to rnd.nextDouble())
         val thin = Trails.thin(trail, Rules.TRAIL_POINTS)
-        out += F(FinishReport("f-$key", key, phone, arrival, thin, gap, mock), received)
+        out += F(FinishReport("f-$key", key, phone, arrival, thin, gap, mock, hide), received)
         return out
     }
 
     private data class Answer(val place: Int, val pot: Long, val ties: Int, val time: Long)
     /** The answer key. Counts places by comparing every pair of teams, unlike the engine's queue. */
-    private fun answerKey(race: RaceConfig, teams: List<Team>, valid: Map<String, Long>): Map<String, Answer> {
-        val time = teams.associate { t -> t.id to t.members.mapNotNull { valid[it.key] }.sorted().getOrNull((race.mustFinish ?: t.members.size) - 1) }.filterValues { it != null }.mapValues { it.value!! }
+    private fun answerKey(race: RaceConfig, teams: List<Team>, valid: Map<String, Long>, exits: Map<String, Long>): Map<String, Answer> {
+        val time = teams.associate { t -> t.id to t.members.mapNotNull { valid[it.key] }.sorted().getOrNull((race.mustFinish ?: t.members.size) - 1) }.filter { (t, x) -> x != null && x <= (exits[t] ?: Long.MAX_VALUE) }.mapValues { it.value!! }
         val leaders = mutableListOf<Long>(); for (x in time.values.toSortedSet()) if (leaders.isEmpty() || x > leaders.last() + 10_000) leaders += x
         return time.mapValues { (_, x) ->
             val lead = leaders.last { it <= x }; val before = time.values.count { it < lead }; val same = time.values.count { it in lead..lead + 10_000 }
@@ -79,7 +81,7 @@ class SimulatorTest {
     }
 
     @Test fun tenThousandRaces() {
-        val rnd = Random(System.getenv("SIM_SEED")?.toInt() ?: 20261231); val seen = HashMap<Story, Int>(); var racers = 0; var ties = 0; var falseAlarms = 0; var early = 0; var checked = 0
+        val rnd = Random(System.getenv("SIM_SEED")?.toInt() ?: 20261231); val seen = HashMap<Story, Int>(); var racers = 0; var ties = 0; var falseAlarms = 0; var early = 0; var out = 0; var checked = 0
         repeat(10_000) { n ->
             val size = listOf(1, 1, 2, 3, 4, 6)[rnd.nextInt(6)]; val hours = listOf(1L, 6, 24, 48, 168)[rnd.nextInt(5)]
             val fin = Stop(rnd.nextDouble(-65.0, 65.0), if (rnd.nextInt(5) == 0) listOf(179.99, -179.99).random(rnd) else rnd.nextDouble(-180.0, 180.0))
@@ -96,7 +98,8 @@ class SimulatorTest {
                 if (s.counts) times += f; seen.merge(s, 1, Int::plus); racers++; Actor(m, s, f)
             }
             val who = actors.associateBy { it.m.key }
-            val msgs = actors.flatMap { messages(race, it, rnd) }.sortedBy { it.at }
+            val exits = teams.filter { rnd.nextInt(12) == 0 }.associate { it.id to rnd.nextLong(race.startAt, race.deadline) }; out += exits.size
+            val msgs = (actors.flatMap { messages(race, it, rnd) } + exits.map { (t, at) -> X(ExitNotice("x$t", t, at), at) }).sortedBy { it.at }
             fun organizer(b: RaceBook, now: Long): Standings {
                 for (round in 1..3) b.standings(now).reviews.forEach { r ->
                     val a = who.getValue(r.racer)
@@ -111,7 +114,7 @@ class SimulatorTest {
                 }
                 return b.standings(now)
             }
-            val valid = actors.filter { it.story.counts }.associate { it.m.key to it.finish }; val key = answerKey(race, teams, valid); val end = race.reportsClose + 1
+            val valid = actors.filter { it.story.counts }.associate { it.m.key to it.finish }; val key = answerKey(race, teams, valid, exits); val end = race.reportsClose + 1
             fun verify(s: Standings, label: String) {
                 assertEquals("$n $label", RaceState.FINAL, s.state); assertEquals(teams.size, s.rows.size)
                 for (r in s.rows) { val k = key[r.team.id]
@@ -130,7 +133,7 @@ class SimulatorTest {
             val mixed = RaceBook(race, teams); (msgs + msgs.shuffled(rnd).take(msgs.size / 3)).shuffled(rnd).forEach { mixed.take(it) }
             organizer(mixed, end).let { verify(it, "shuffled"); assertEquals(live.standings(end).rows, it.rows); assertEquals(live.standings(end).payments, it.payments) }
         }
-        println("SIM races=10000 racers=$racers tied teams=$ties final before closing=$early falseAlarms=$falseAlarms"); println("SIM stories=${seen.toSortedMap()}")
+        println("SIM races=10000 racers=$racers revealed teams=$out tied teams=$ties final before closing=$early falseAlarms=$falseAlarms"); println("SIM stories=${seen.toSortedMap()}")
         assertEquals(0, falseAlarms); assertTrue(Story.entries.all { seen.getValue(it) > 500 })
     }
 
@@ -140,9 +143,9 @@ class SimulatorTest {
         repeat(6_000) { n ->
             val mode = n % 3; val speed = if (mode == 1) rnd.nextDouble(1.0, 2.0) else rnd.nextDouble(8.0, 30.0); val fin = Stop(rnd.nextDouble(-65.0, 65.0), rnd.nextDouble(-180.0, 180.0))
             val race = RaceConfig("r", "R", "o", T0, 48 * H, listOf(fin)); val side = if (mode == 2) rnd.nextDouble(120.0, 400.0) else rnd.nextDouble(0.0, 15.0); val d = ArrivalDetector(race); val sigma = rnd.nextDouble(2.0, 9.0)
-            var x = 4_000.0; var t = T0 + H; var bx = 0.0; var by = 0.0
+            var x = if (n % 2 == 0) 26_000.0 else 4_000.0; var t = T0 + H; var bx = 0.0; var by = 0.0
             val entry = t + ((x - Math.sqrt(maxOf(0.0, 2500 - side * side))) / speed * 1000).toLong()
-            while (t < T0 + H + (8_000 / speed * 1000).toLong() + 60_000 && d.arrival == null) {
+            while (t < T0 + H + (30_000 / speed * 1000).toLong() + 60_000 && d.arrival == null) {
                 bx = .9 * bx + .44 * sigma * g.nextGaussian(); by = .9 * by + .44 * sigma * g.nextGaussian() // GPS error drifts, it doesn't jump
                 val lost = mode == 0 && x in 300.0..900.0 // tunnel
                 if (!lost) d.add(fix(t, off(fin, side + by, x + bx), (sigma * 1.5).toFloat()))

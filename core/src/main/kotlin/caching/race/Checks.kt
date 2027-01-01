@@ -9,6 +9,8 @@ import kotlinx.serialization.Serializable
     val id: String, val racer: String, val phone: String, val arrival: Arrival,
     /** Thinned for sending; the full trail stays on the racer's phone in case of a dispute. */
     val trail: List<Fix>, val longestGapMs: Long, val mockSeen: Boolean,
+    /** The area around the racer's starting point was left out. */
+    val startHidden: Boolean = false,
 )
 
 enum class Flag(val text: String) {
@@ -32,10 +34,10 @@ object Checks {
         val path = (t + checkIns.map { it.fix }.filter { it.time <= r.arrival.at } + r.arrival.first).sortedBy { it.time }
         if (path.zipWithNext().any { (a, b) -> tooFast(a, b) }) add(Flag.IMPOSSIBLE_SPEED)
         if (t.isEmpty()) { add(Flag.NO_TRAIL); return@buildSet }
-        val whole = t.size < Rules.TRAIL_POINTS // not thinned, so its gaps can be measured directly
+        val whole = t.size < Rules.TRAIL_POINTS && !r.startHidden // not thinned, so its gaps can be measured directly
         val gap = if (whole) t.zipWithNext { a, b -> b.time - a.time }.maxOrNull() ?: 0 else 0
         if (maxOf(r.longestGapMs, gap) > Rules.GAP_FLAG_MS) add(Flag.TRAIL_GAP)
-        else if (t.first().time > race.startAt + Rules.GAP_FLAG_MS || r.arrival.at - t.last().time > Rules.GAP_FLAG_MS) add(Flag.TRAIL_MISMATCH)
+        else if (!r.startHidden && t.first().time > race.startAt + Rules.GAP_FLAG_MS || r.arrival.at - t.last().time > Rules.GAP_FLAG_MS) add(Flag.TRAIL_MISMATCH)
         if (t.zipWithNext().any { (a, b) -> b.time <= a.time } || t.last().time > r.arrival.second.time) add(Flag.TRAIL_MISMATCH)
     }
     private fun tooFast(a: Fix, b: Fix): Boolean {

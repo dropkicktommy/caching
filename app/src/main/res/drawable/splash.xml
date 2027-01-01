@@ -1,0 +1,85 @@
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable"><vector android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+        <path android:fillColor="#FFC93C" android:pathData="M18,54 a36,36 0 1 1 72,0 a36,36 0 1 1 -72,0 Z"/>
+        <path android:name="ring" android:strokeColor="#18122B" android:strokeWidth="9.562" android:pathData="M78.007,56.948 A24.188,24.188 0 1 1 51.052,29.993"/>
+        <path android:name="w0" android:fillColor="#F7F3FF" android:pathData="M56.021,25.102 A28.969,28.969 0 0 1 61.846,26.114 L59.256,35.319 A19.406,19.406 0 0 0 55.354,34.641 Z"/>
+        <path android:name="k0" android:fillColor="#18122B" android:pathData="M55.576,31.461 A22.594,22.594 0 0 1 60.119,32.251 L59.256,35.319 A19.406,19.406 0 0 0 55.354,34.641 Z M56.021,25.102 A28.969,28.969 0 0 1 61.846,26.114 L60.983,29.182 A25.781,25.781 0 0 0 55.798,28.282 Z"/>
+        <path android:name="w1" android:fillColor="#F7F3FF" android:pathData="M61.846,26.114 A28.969,28.969 0 0 1 67.344,28.288 L62.939,36.775 A19.406,19.406 0 0 0 59.256,35.319 Z"/>
+        <path android:name="k1" android:fillColor="#18122B" android:pathData="M60.983,29.182 A25.781,25.781 0 0 1 65.876,31.117 L64.408,33.946 A22.594,22.594 0 0 0 60.119,32.251 Z"/>
+        <path android:name="w2" android:fillColor="#F7F3FF" android:pathData="M67.344,28.288 A28.969,28.969 0 0 1 72.287,31.533 L66.250,38.949 A19.406,19.406 0 0 0 62.939,36.775 Z"/>
+        <path android:name="k2" android:fillColor="#18122B" android:pathData="M64.408,33.946 A22.594,22.594 0 0 1 68.262,36.477 L66.250,38.949 A19.406,19.406 0 0 0 62.939,36.775 Z M67.344,28.288 A28.969,28.969 0 0 1 72.287,31.533 L70.275,34.005 A25.781,25.781 0 0 0 65.876,31.117 Z"/>
+        <path android:name="w3" android:fillColor="#F7F3FF" android:pathData="M72.287,31.533 A28.969,28.969 0 0 1 76.467,35.713 L69.051,41.750 A19.406,19.406 0 0 0 66.250,38.949 Z"/>
+        <path android:name="k3" android:fillColor="#18122B" android:pathData="M70.275,34.005 A25.781,25.781 0 0 1 73.995,37.725 L71.523,39.738 A22.594,22.594 0 0 0 68.262,36.477 Z"/>
+        <path android:name="w4" android:fillColor="#F7F3FF" android:pathData="M76.467,35.713 A28.969,28.969 0 0 1 79.712,40.656 L71.225,45.061 A19.406,19.406 0 0 0 69.051,41.750 Z"/>
+        <path android:name="k4" android:fillColor="#18122B" android:pathData="M71.523,39.738 A22.594,22.594 0 0 1 74.054,43.592 L71.225,45.061 A19.406,19.406 0 0 0 69.051,41.750 Z M76.467,35.713 A28.969,28.969 0 0 1 79.712,40.656 L76.883,42.124 A25.781,25.781 0 0 0 73.995,37.725 Z"/>
+        <path android:name="w5" android:fillColor="#F7F3FF" android:pathData="M79.712,40.656 A28.969,28.969 0 0 1 81.886,46.154 L72.681,48.744 A19.406,19.406 0 0 0 71.225,45.061 Z"/>
+        <path android:name="k5" android:fillColor="#18122B" android:pathData="M76.883,42.124 A25.781,25.781 0 0 1 78.818,47.017 L75.749,47.881 A22.594,22.594 0 0 0 74.054,43.592 Z"/>
+        <path android:name="w6" android:fillColor="#F7F3FF" android:pathData="M81.886,46.154 A28.969,28.969 0 0 1 82.898,51.979 L73.359,52.646 A19.406,19.406 0 0 0 72.681,48.744 Z"/>
+        <path android:name="k6" android:fillColor="#18122B" android:pathData="M75.749,47.881 A22.594,22.594 0 0 1 76.539,52.424 L73.359,52.646 A19.406,19.406 0 0 0 72.681,48.744 Z M81.886,46.154 A28.969,28.969 0 0 1 82.898,51.979 L79.718,52.202 A25.781,25.781 0 0 0 78.818,47.017 Z"/>
+        <group android:name="needle" android:pivotX="54" android:pivotY="54"><path android:fillColor="#C62F1B" android:pathData="M64.691,43.309 L48.988,70.371 L46.817,61.183 L37.629,59.012 Z"/></group>
+    </vector></aapt:attr>
+    <target android:name="ring"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="trimPathEnd" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="0.0"/><keyframe android:fraction="0.0578" android:value="0.028"/><keyframe android:fraction="0.1156" android:value="0.104"/><keyframe android:fraction="0.1733" android:value="0.216"/><keyframe android:fraction="0.2311" android:value="0.352"/><keyframe android:fraction="0.2889" android:value="0.5"/><keyframe android:fraction="0.3467" android:value="0.648"/><keyframe android:fraction="0.4044" android:value="0.784"/><keyframe android:fraction="0.4622" android:value="0.896"/><keyframe android:fraction="0.5200" android:value="0.972"/><keyframe android:fraction="0.5778" android:value="1.0"/><keyframe android:fraction="1.0000" android:value="1"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+    <target android:name="needle"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="rotation" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="-290.0"/><keyframe android:fraction="0.0667" android:value="-281.432"/><keyframe android:fraction="0.1333" android:value="-258.176"/><keyframe android:fraction="0.2000" android:value="-223.904"/><keyframe android:fraction="0.2667" android:value="-182.288"/><keyframe android:fraction="0.3333" android:value="-137.0"/><keyframe android:fraction="0.4000" android:value="-91.712"/><keyframe android:fraction="0.4667" android:value="-50.096"/><keyframe android:fraction="0.5333" android:value="-15.824"/><keyframe android:fraction="0.6000" android:value="7.432"/><keyframe android:fraction="0.6667" android:value="16.0"/><keyframe android:fraction="0.7111" android:value="12.406"/><keyframe android:fraction="0.7556" android:value="4.5"/><keyframe android:fraction="0.8000" android:value="-3.406"/><keyframe android:fraction="0.8444" android:value="-7.0"/><keyframe android:fraction="0.8833" android:value="-5.906"/><keyframe android:fraction="0.9222" android:value="-3.5"/><keyframe android:fraction="0.9611" android:value="-1.094"/><keyframe android:fraction="1.0000" android:value="0.0"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+    <target android:name="w0"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="0"/><keyframe android:fraction="0.5222" android:value="0"/><keyframe android:fraction="0.5722" android:value="1"/><keyframe android:fraction="1.0000" android:value="1"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+    <target android:name="k0"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="0"/><keyframe android:fraction="0.5222" android:value="0"/><keyframe android:fraction="0.5722" android:value="1"/><keyframe android:fraction="1.0000" android:value="1"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+    <target android:name="w1"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="0"/><keyframe android:fraction="0.5722" android:value="0"/><keyframe android:fraction="0.6222" android:value="1"/><keyframe android:fraction="1.0000" android:value="1"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+    <target android:name="k1"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="0"/><keyframe android:fraction="0.5722" android:value="0"/><keyframe android:fraction="0.6222" android:value="1"/><keyframe android:fraction="1.0000" android:value="1"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+    <target android:name="w2"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="0"/><keyframe android:fraction="0.6222" android:value="0"/><keyframe android:fraction="0.6722" android:value="1"/><keyframe android:fraction="1.0000" android:value="1"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+    <target android:name="k2"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="0"/><keyframe android:fraction="0.6222" android:value="0"/><keyframe android:fraction="0.6722" android:value="1"/><keyframe android:fraction="1.0000" android:value="1"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+    <target android:name="w3"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="0"/><keyframe android:fraction="0.6722" android:value="0"/><keyframe android:fraction="0.7222" android:value="1"/><keyframe android:fraction="1.0000" android:value="1"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+    <target android:name="k3"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="0"/><keyframe android:fraction="0.6722" android:value="0"/><keyframe android:fraction="0.7222" android:value="1"/><keyframe android:fraction="1.0000" android:value="1"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+    <target android:name="w4"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="0"/><keyframe android:fraction="0.7222" android:value="0"/><keyframe android:fraction="0.7722" android:value="1"/><keyframe android:fraction="1.0000" android:value="1"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+    <target android:name="k4"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="0"/><keyframe android:fraction="0.7222" android:value="0"/><keyframe android:fraction="0.7722" android:value="1"/><keyframe android:fraction="1.0000" android:value="1"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+    <target android:name="w5"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="0"/><keyframe android:fraction="0.7722" android:value="0"/><keyframe android:fraction="0.8222" android:value="1"/><keyframe android:fraction="1.0000" android:value="1"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+    <target android:name="k5"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="0"/><keyframe android:fraction="0.7722" android:value="0"/><keyframe android:fraction="0.8222" android:value="1"/><keyframe android:fraction="1.0000" android:value="1"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+    <target android:name="w6"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="0"/><keyframe android:fraction="0.8222" android:value="0"/><keyframe android:fraction="0.8722" android:value="1"/><keyframe android:fraction="1.0000" android:value="1"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+    <target android:name="k6"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="900" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType"><keyframe android:fraction="0.0000" android:value="0"/><keyframe android:fraction="0.8222" android:value="0"/><keyframe android:fraction="0.8722" android:value="1"/><keyframe android:fraction="1.0000" android:value="1"/></propertyValuesHolder>
+        </objectAnimator></aapt:attr></target>
+</animated-vector>

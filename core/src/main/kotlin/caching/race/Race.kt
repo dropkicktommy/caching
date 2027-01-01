@@ -69,8 +69,14 @@ object Finish {
         return ((mi / step).roundToLong() * step).roundToLong()
     }
 
-    /** Checks GPS often near the finish and rarely far away, to save battery. */
-    fun secondsBetweenFixes(meters: Double) = when { meters < 3_000 -> 1; meters < 20_000 -> 5; else -> 15 }
+    /** Checks GPS often near the finish and rarely far away or while the racer isn't moving, to save battery. Motion ends [still] at once. */
+    fun secondsBetweenFixes(meters: Double, still: Boolean = false) = when {
+        meters < 300 -> 1
+        still -> if (meters < 20_000) 60 else 120
+        meters < 3_000 -> 1
+        meters < 20_000 -> 5
+        else -> 60
+    }
 }
 
 @Serializable data class Arrival(val first: Fix, val second: Fix) { val at get() = first.time }

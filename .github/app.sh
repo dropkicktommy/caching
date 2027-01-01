@@ -1,0 +1,27 @@
+# Uses the real app the way a person would, with the emulator's GPS chip instead of a fake location.
+set -e
+P=io.github.dropkicktommy.caching; API=$1; mkdir -p app-shots
+gradle :app:installDebug -q
+adb shell pm grant $P android.permission.ACCESS_COARSE_LOCATION; adb shell pm grant $P android.permission.ACCESS_FINE_LOCATION
+adb shell settings put secure location_mode 3
+adb shell locksettings set-disabled true || true; adb shell input keyevent 82
+shot() { adb exec-out screencap -p > "app-shots/$API-$1.png"; }
+find() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml | python3 -c "
+import re,sys
+m=re.search(r'(?:text|content-desc)=\"'+re.escape(sys.argv[1])+r'\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',sys.stdin.read())
+print((int(m[1])+int(m[3]))//2,(int(m[2])+int(m[4]))//2) if m else sys.exit(1)" "$1"; }
+tap() { for i in 1 2 3 4 5 6; do if xy=$(find "$1"); then adb shell input tap $xy; sleep 1; return; fi; [ $i -gt 2 ] && adb shell input swipe 500 1400 500 900; sleep 1; done; echo "NOT FOUND: $1"; shot missing; return 1; }
+adb emu geo fix -101.9871 35.1872
+for mode in no yes; do
+  adb shell cmd uimode night $mode; adb shell am force-stop $P; sleep 1
+  adb shell am start -n $P/caching.app.MainActivity >/dev/null; sleep 4; shot races-$mode
+  tap "Create Race"; tap "Record a Spot"
+  for i in $(seq 1 60); do adb emu geo fix -101.9871 35.1872 >/dev/null; if find "Location Locked" >/dev/null; then break; fi; sleep 1; done
+  find "Location Locked" >/dev/null && echo "REAL GPS LOCKED api=$API tries=$i" || { shot nolock; echo "GPS NEVER LOCKED"; exit 1; }
+  shot record-$mode; tap "Private name"; adb shell input text "Tower-$mode"; adb shell input keyevent 4; sleep 1
+  tap "Remote"; tap "Walk"; tap "Any hour"; shot filled-$mode; tap "Save Spot"; sleep 1
+  find "Tower-$mode" >/dev/null && echo "SAVED $mode"; tap "Tower-$mode"; shot saved-$mode
+done
+# The opening screen, caught frame by frame from a cold start
+adb shell am force-stop $P; sleep 2
+adb shell screenrecord --time-limit 4 /sdcard/o.mp4 & sleep 1; adb shell am start -n $P/caching.app.MainActivity >/dev/null; wait; adb pull /sdcard/o.mp4 app-shots/$API-opening.mp4 >/dev/null
