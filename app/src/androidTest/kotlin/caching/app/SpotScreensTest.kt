@@ -17,11 +17,12 @@ import java.io.File
 class SpotScreensTest {
     @get:Rule val ui = createComposeRule()
     private val file = File(InstrumentationRegistry.getInstrumentation().targetContext.cacheDir, "test-spots.json")
+    private val mine = File(file.path + ".me")
     private val t0 = System.currentTimeMillis() - 60_000
     private fun stand(mock: Boolean = false) = flow { repeat(40) { emit(Fix(t0 + it * 1000L, 35.1872, -101.9871, 5f, mock)); delay(5) } }
-    private fun open(): SpotStore { val s = SpotStore(file); ui.setContent { AppTheme { App(s) } }; return s }
+    private fun open(): SpotStore { val s = SpotStore(file); ui.setContent { App(s, MeStore(mine).also { m -> m.update { it.copy(welcomed = true) } }) }; return s }
     private fun toRecord() { ui.onNodeWithText("Create Race").performClick(); ui.onNodeWithText("Record a Spot").performClick() }
-    @Before fun clean() { file.delete(); Gps.override = stand() }
+    @Before fun clean() { file.delete(); mine.delete(); Gps.override = stand() }
     @After fun reset() { Gps.override = null }
 
     @Test fun recordSaveAndKeepASpot() {
@@ -29,7 +30,7 @@ class SpotScreensTest {
         ui.waitUntil(10_000) { ui.onAllNodesWithText("Location Locked").fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText("Save Spot").assertIsNotEnabled(); ui.onNodeWithText("Add a name to save").assertExists()
         ui.onNodeWithContentDescription("Private name").performScrollTo().performTextInput("Fire tower lot")
-        for (x in listOf("Remote", "Drive and walk", "Any hour")) ui.onNodeWithText(x).performScrollTo().performClick()
+        for (x in listOf("Remote", "Both", "Any hour")) ui.onNodeWithText(x).performScrollTo().performClick()
         ui.onNodeWithText("Save Spot").assertIsEnabled().performClick()
         ui.onNodeWithText("Fire tower lot").assertExists(); ui.onNodeWithText("Ready").assertExists()
         // A restart reads the same spot back, and a racer's phone would accept the visit.
@@ -52,7 +53,7 @@ class SpotScreensTest {
     @Test fun leavingALockedSpotAsksFirst() {
         open(); toRecord(); ui.waitUntil(10_000) { ui.onAllNodesWithText("Location Locked").fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithContentDescription("Back").performClick(); ui.onNodeWithText("Keep Editing").performClick(); ui.onNodeWithText("Location Locked").assertExists()
-        ui.onNodeWithContentDescription("Back").performClick(); ui.onNodeWithText("Discard Spot").performClick(); ui.onNodeWithText("Saved Spots").assertExists()
+        ui.onNodeWithContentDescription("Back").performClick(); ui.onNodeWithText("Discard Spot").performClick(); ui.onNodeWithText("Step 1 of 3: Finish").assertExists()
     }
     @Test fun deleteNeedsTwoTaps() {
         SpotStore(file).save(Spot("a", "Old mill", Stop(1.0, 2.0), 5f, Visit(List(31) { Fix(t0 + it * 1000L, 1.0, 2.0, 5f) }), Place.PUBLIC))

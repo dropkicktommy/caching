@@ -17,6 +17,8 @@ fun sha256(b: ByteArray): ByteArray = MessageDigest.getInstance("SHA-256").diges
 
 /** A person's permanent signing key. The secret never leaves the phone except in a backup. */
 class Identity(private val secret: ByteArray) {
+    /** For saving, sealed, in this phone's private storage and for the backup the person makes. */
+    fun secretForStorage() = secret.copyOf()
     val pubkey: String = Secp256k1.pubkeyCreate(secret).copyOfRange(1, 33).hex()
 
     fun sign(kind: Int, tags: List<List<String>>, content: String, createdAt: Long): SignedMessage {

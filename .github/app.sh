@@ -12,9 +12,13 @@ m=re.search(r'(?:text|content-desc)=\"'+re.escape(sys.argv[1])+r'\"[^>]*bounds=\
 print((int(m[1])+int(m[3]))//2,(int(m[2])+int(m[4]))//2) if m else sys.exit(1)" "$1"; }
 tap() { for i in 1 2 3 4 5 6; do if xy=$(find "$1"); then adb shell input tap $xy; sleep 1; return; fi; [ $i -gt 2 ] && adb shell input swipe 500 1400 500 900; sleep 1; done; echo "NOT FOUND: $1"; shot missing; return 1; }
 adb emu geo fix -101.9871 35.1872
+adb shell cmd uimode night yes; adb shell am start -n $P/caching.app.MainActivity >/dev/null; sleep 5; shot welcome; tap "Look Around"
+adb shell input keyevent 3
 for mode in no yes; do
   adb shell cmd uimode night $mode; adb shell am force-stop $P; sleep 1
   adb shell am start -n $P/caching.app.MainActivity >/dev/null; sleep 4; shot races-$mode
+  tap "Discover"; shot discover-$mode; tap "Profile"; shot profile-$mode; tap "Races"
+  tap "View"; shot invite-$mode; tap "Humbly Accept"; shot live-$mode; tap "Skip to the Finish"; shot finished-$mode; tap "View Standings"; shot standings-$mode; tap "Done"
   tap "Create Race"; tap "Record a Spot"
   for i in $(seq 1 60); do adb emu geo fix -101.9871 35.1872 >/dev/null; if find "Location Locked" >/dev/null; then break; fi; sleep 1; done
   find "Location Locked" >/dev/null && echo "REAL GPS LOCKED api=$API tries=$i" || { shot nolock; echo "GPS NEVER LOCKED"; exit 1; }

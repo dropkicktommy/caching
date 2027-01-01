@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 apply(plugin = "com.android.application")
 apply(plugin = "org.jetbrains.kotlin.android")
 apply(plugin = "org.jetbrains.kotlin.plugin.compose")
+apply(plugin = "org.jetbrains.kotlin.plugin.serialization")
 configure<BaseAppModuleExtension> {
     namespace = "caching.app"
     compileSdk = 36

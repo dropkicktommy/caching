@@ -32,8 +32,8 @@ val c: Colors @Composable get() = LocalColors.current
 private val Barlow = FontFamily(Font(R.font.barlow_400, FontWeight.Normal), Font(R.font.barlow_500, FontWeight.Medium), Font(R.font.barlow_600, FontWeight.SemiBold))
 private val Condensed = FontFamily(Font(R.font.barlow_condensed_600, FontWeight.SemiBold), Font(R.font.barlow_condensed_700, FontWeight.Bold))
 
-@Composable fun AppTheme(content: @Composable () -> Unit) {
-    val colors = if (isSystemInDarkTheme()) Dark else Light
+@Composable fun AppTheme(choice: String = "Match phone", content: @Composable () -> Unit) {
+    val colors = if (choice == "Dark" || choice != "Light" && isSystemInDarkTheme()) Dark else Light
     CompositionLocalProvider(LocalColors provides colors, LocalTextStyle provides TextStyle(fontFamily = Barlow, fontSize = 17.sp, lineHeight = 24.sp, color = colors.text), content = content)
 }
 
@@ -76,13 +76,19 @@ enum class Kind { GOLD, DARK, LINE }
 }
 private fun Modifier.selectableGroup() = semantics { isTraversalGroup = true }
 
-enum class Glyph { BACK, NOTE, CHECK, LOCK, WARN, CHEVRON }
+enum class Glyph { BACK, NOTE, CHECK, LOCK, WARN, CHEVRON, FLAG, SEARCH, PERSON, CALENDAR, CLOCK, PIN }
 @Composable fun Icon(g: Glyph, color: Color = c.text, size: Dp = 20.dp) = Canvas(Modifier.size(size)) {
     val u = this.size.width / 20; val s = Stroke(2.2f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
     fun line(vararg p: Float, close: Boolean = false) = drawPath(Path().apply { moveTo(p[0] * u, p[1] * u); for (i in 2 until p.size step 2) lineTo(p[i] * u, p[i + 1] * u); if (close) close() }, color, style = s)
     when (g) {
         Glyph.BACK -> line(12f, 4f, 6f, 10f, 12f, 16f)
         Glyph.CHEVRON -> line(8f, 4f, 14f, 10f, 8f, 16f)
+        Glyph.FLAG -> line(5f, 17f, 5f, 3f, 15f, 3f, 12f, 7f, 15f, 11f, 5f, 11f)
+        Glyph.SEARCH -> { drawCircle(color, 6 * u, androidx.compose.ui.geometry.Offset(9 * u, 9 * u), style = s); line(14f, 14f, 18f, 18f) }
+        Glyph.PERSON -> { drawCircle(color, 4 * u, androidx.compose.ui.geometry.Offset(10 * u, 7 * u), style = s); drawPath(Path().apply { moveTo(3 * u, 18 * u); cubicTo(4 * u, 13 * u, 16 * u, 13 * u, 17 * u, 18 * u) }, color, style = s) }
+        Glyph.CALENDAR -> { line(3f, 4f, 17f, 4f, 17f, 17f, 3f, 17f, close = true); line(3f, 8.5f, 17f, 8.5f); line(7f, 2f, 7f, 5f); line(13f, 2f, 13f, 5f) }
+        Glyph.CLOCK -> { drawCircle(color, 7 * u, center, style = s); line(10f, 6f, 10f, 10f, 12f, 12f) }
+        Glyph.PIN -> drawPath(Path().apply { moveTo(10 * u, 18 * u); cubicTo(4 * u, 11 * u, 4 * u, 3 * u, 10 * u, 3 * u); cubicTo(16 * u, 3 * u, 16 * u, 11 * u, 10 * u, 18 * u) }, color, style = s)
         Glyph.CHECK -> line(4f, 10.5f, 8.5f, 15f, 16f, 6f)
         Glyph.NOTE -> line(3f, 4f, 17f, 4f, 17f, 14f, 9f, 14f, 5f, 17.5f, 5f, 14f, 3f, 14f, close = true)
         Glyph.WARN -> { line(10f, 3f, 18f, 17f, 2f, 17f, close = true); line(10f, 8f, 10f, 12f) }

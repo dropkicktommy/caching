@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import caching.race.*
 import java.io.File
 import java.text.DateFormat
@@ -36,37 +37,53 @@ import kotlin.math.roundToInt
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState); enableEdgeToEdge()
-        val store = SpotStore(File(filesDir, "spots.json"))
-        setContent { AppTheme { App(store) } }
+        val store = SpotStore(File(filesDir, "spots.json")); val me = MeStore(File(filesDir, "me.json"))
+        setContent { App(store, me) }
     }
 }
 
 /** [screen] is a name, plus a spot id when recording that spot again. */
-@Composable fun App(store: SpotStore) {
-    var screen by rememberSaveable { mutableStateOf("Races") }; var again by rememberSaveable { mutableStateOf<String?>(null) }
+@Composable fun App(store: SpotStore, me: MeStore) {
+    val my by me.me.collectAsState()
+    var screen by rememberSaveable { mutableStateOf(if (my.welcomed) "Races" else "Welcome") }; var again by rememberSaveable { mutableStateOf<String?>(null) }
     val spots by store.spots.collectAsState()
     fun go(s: String, id: String? = null) { again = id; screen = s }
-    val back = when (screen) { "Record a Spot" -> "Saved Spots"; "Saved Spots" -> "Races"; else -> null }
-    BackHandler(back != null) { go(back!!) }
-    key(screen) {
-        when (screen) {
-            "Saved Spots" -> SavedSpots(spots, store.damaged, { go("Races") }, { go("Record a Spot", it) }, store::delete)
-            "Record a Spot" -> RecordSpot(spots.firstOrNull { it.id == again }, { go("Saved Spots") }) { store.save(it); go("Saved Spots") }
-            else -> Races { go("Saved Spots") }
+    val back = when (screen) { "Record a Spot" -> "Create Race"; "Welcome", "Races" -> null; else -> "Races" }
+    AppTheme(my.theme) {
+        BackHandler(back != null) { go(back!!) }
+        key(screen) {
+            when (screen) {
+                "Welcome" -> Welcome({ me.update { it.copy(welcomed = true) }; go("Races") }, { me.update { it.copy(welcomed = true) }; go("Sample Race") })
+                "Discover" -> Discover(::go) { go("Sample Race") }
+                "Profile" -> Profile(my, me, ::go)
+                "Sample Race" -> SampleRace { go("Races") }
+                "Create Race" -> SavedSpots(spots, store.damaged, { go("Races") }, { go("Record a Spot", it) }, store::delete)
+                "Record a Spot" -> RecordSpot(spots.firstOrNull { it.id == again }, { go("Create Race") }) { store.save(it); go("Create Race") }
+                else -> Races(::go)
+            }
         }
     }
 }
 
-@Composable fun Page(title: String, back: (() -> Unit)? = null, bottom: @Composable ColumnScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+/** [big] is the large heading on the three main tabs; [tabs] is set only there. */
+@Composable fun Page(title: String, back: (() -> Unit)? = null, bottom: @Composable ColumnScope.() -> Unit = {}, big: String? = null, brand: Boolean = false, action: @Composable () -> Unit = {}, tabs: ((String) -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val ctx = LocalContext.current
-    Column(Modifier.fillMaxSize().background(c.ground).windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 20.dp)) {
+    Column(Modifier.fillMaxSize().background(c.ground)) { Column(Modifier.weight(1f).windowInsetsPadding(if (tabs == null) WindowInsets.safeDrawing else WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = 20.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
             if (back != null) Round(Glyph.BACK, "Back", onClick = back)
-            Head(title, 28, modifier = Modifier.weight(1f))
+            Head(big ?: title, if (big == null) 28 else 38, if (brand) c.accent else c.text, Modifier.weight(1f))
+            action()
             Round(Glyph.NOTE, "Feedback", outlined = true) { sendFeedback(ctx, title) }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 16.dp), Arrangement.spacedBy(14.dp), content = content)
         Column(Modifier.padding(top = 10.dp, bottom = 16.dp), Arrangement.spacedBy(10.dp), content = bottom)
+    }
+        if (tabs != null) Row(Modifier.fillMaxWidth().background(c.card).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)).padding(horizontal = 20.dp, vertical = 8.dp)) {
+            for ((name, g) in listOf("Races" to Glyph.FLAG, "Discover" to Glyph.SEARCH, "Profile" to Glyph.PERSON)) { val on = name == title; val tint = if (on) c.accent else c.soft
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable { tabs(name) }.semantics(mergeDescendants = true) { selected = on; role = Role.Tab }.heightIn(min = 52.dp), Arrangement.spacedBy(3.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+                    Icon(g, tint, 22.dp); androidx.compose.material3.Text(name, color = tint, fontSize = 15.sp, lineHeight = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                } }
+        }
     }
 }
 
@@ -76,30 +93,27 @@ private fun sendFeedback(ctx: android.content.Context, screen: String) {
     ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "caChing feedback").putExtra(Intent.EXTRA_TEXT, text), "Send Feedback"))
 }
 
-@Composable private fun Races(create: () -> Unit) = Page("Races", bottom = { Btn("Create Race", create) }) {
-    Column(Modifier.fillMaxWidth().padding(top = 72.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
-        Box(Modifier.size(150.dp).clip(CircleShape).background(c.gold), Alignment.Center) { Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(225.dp)) }
-        Head("No Races Yet", 34)
-        Soft("Races you join or organize show up here.")
-    }
-}
+internal fun date(t: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(t))
 
-private fun date(t: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(t))
-
+/** Storyboard 3.2. The map, the meeting point and steps 2 and 3 come with race creation. */
 @Composable private fun SavedSpots(spots: List<Spot>, damaged: Boolean, back: () -> Unit, record: (String?) -> Unit, delete: (String) -> Unit) {
-    var open by rememberSaveable { mutableStateOf<String?>(null) }; var sure by remember(open) { mutableStateOf(false) }; val now = System.currentTimeMillis()
-    Page("Saved Spots", back, { Btn("Record a Spot", { record(null) }) }) {
-        Body("A race finish has to be a spot you’ve recorded in person, so racers are never sent somewhere a person can’t reach.")
+    val now = System.currentTimeMillis(); var race by rememberSaveable { mutableStateOf("") }
+    var open by rememberSaveable { mutableStateOf(spots.firstOrNull { it.usableAt(now) }?.id) }; var sure by remember(open) { mutableStateOf(false) }
+    Page("Create Race", back, { Soft("This build stops here. Race rules, prizes and invites come next."); Btn("Use This Spot", {}, enabled = false) }) {
+        Soft("Step 1 of 3: Finish")
+        Field("Race name", race, { race = it })
+        Row(verticalAlignment = Alignment.CenterVertically) { Head("Saved Spots", modifier = Modifier.weight(1f)); Btn("Record a Spot", { record(null) }, Modifier, Kind.LINE, small = true) }
         if (damaged) Line(Glyph.WARN, "Your saved spots couldn’t be read", "A copy was kept on this phone", c.alert)
-        for (s in spots) { val ready = s.usableAt(now)
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card).clickable { open = if (open == s.id) null else s.id }.padding(16.dp), Arrangement.spacedBy(10.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { Head(s.name); Soft("${s.place.text}, recorded ${date(s.visit.at)}") }
+        if (spots.isEmpty()) Body("A finish has to be a spot you’ve stood at, so racers are never sent somewhere a person can’t reach.")
+        for (s in spots) { val ready = s.usableAt(now); val on = open == s.id; val shape = RoundedCornerShape(16.dp)
+            Column(Modifier.fillMaxWidth().clip(shape).background(c.card).border(2.dp, if (on) c.accent else c.line, shape).clickable { open = s.id }.semantics { selected = on; role = Role.RadioButton }.padding(14.dp), Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.heightIn(min = 40.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                    Box(Modifier.size(22.dp).border(if (on) 7.dp else 2.dp, if (on) c.accent else c.line, CircleShape))
+                    Column(Modifier.weight(1f)) { Body(s.name); Soft("Recorded ${date(s.visit.at)}", size = 15) }
                     Body(if (ready) "Ready" else "Visit again", color = if (ready) c.accent else c.alert)
                 }
-                if (open == s.id) {
-                    Soft(listOf(s.wayIn, s.lastStretch, s.safeHours).filter { it.isNotBlank() }.joinToString("\n"))
-                    Soft("Good until ${date(Visits.expiresAt(s.visit.at))}")
+                if (on) {
+                    Soft((listOf(s.place.text, s.wayIn, s.lastStretch, s.safeHours).filter { it.isNotBlank() } + "Good until ${date(Visits.expiresAt(s.visit.at))}").joinToString("\n"), size = 15)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Btn("Record Again", { record(s.id) }, Modifier.weight(1f), Kind.LINE, small = true); Btn(if (sure) "Confirm Delete" else "Delete", { if (sure) delete(s.id) else sure = true }, Modifier.weight(1f), Kind.LINE, small = true)
                     }
@@ -123,7 +137,7 @@ private fun date(t: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).format
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { if (Gps.override == null) ok = allowed(); onPauseOrDispose {} }
     if (ok) LaunchedEffect(Unit) { Gps.fixes(ctx).collect { step = recorder.add(it); progress = recorder.progress } }
     val done = step == RecordStep.DONE
-    val missing = when { !done -> null; name.isBlank() -> "Add a name to save"; place.isEmpty() -> "Choose public or remote to save"; way.isEmpty() -> "Choose a way in to save"; hours.isEmpty() -> "Choose safe hours to save"; else -> "" }
+    val missing = when { !done -> null; name.isBlank() -> "Add a name to save"; place.isEmpty() -> "Choose public or remote to save"; way.isEmpty() -> "Choose a way in to save"; hours.removePrefix("Open ").isBlank() -> "Choose safe hours to save"; else -> "" }
 
     // Leaving would lose a location the organizer may have hiked to, so it takes a second step.
     var leaving by rememberSaveable { mutableStateOf(false) }
@@ -144,7 +158,7 @@ private fun date(t: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).format
                 else -> {
                     val bad = step == RecordStep.FAKE || step == RecordStep.WEAK || step == RecordStep.MOVED
                     Row(verticalAlignment = Alignment.CenterVertically) { Head(if (done) "Location Locked" else "Finding Your Spot", 28, if (bad) c.alert else c.accent, Modifier.weight(1f)); if (done) Icon(Glyph.CHECK, c.accent, 28.dp) }
-                    if (done) Soft("Accurate to ${(recorder.accuracy * 3.28084).roundToInt()} ft.") else {
+                    if (done) Soft("Held still for 30 seconds. Accurate to ${(recorder.accuracy * 3.28084).roundToInt()} ft.") else {
                         Body(step.text + if (step == RecordStep.RECORDING) " for 30 seconds" else "", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                         Box(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape).background(c.line).semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) }) { Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(c.gold)) }
                     }
@@ -154,9 +168,10 @@ private fun date(t: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).format
         Field("Private name", name, { name = it }, "Only you see this")
         Choices("Place", listOf("Public", "Remote"), place) { place = it }
         Soft("Remote spots are for friends’ races and trusted organizers.")
-        Choices("Way In", listOf("Drive", "Walk", "Drive and walk", "Other"), way) { way = it }
+        Choices("Way In", listOf("Drive", "Walk", "Both", "Other"), way) { way = it }
         Field("Last stretch, shown to racers", last, { last = it }, "0.4 mi walk on a gravel path")
-        Choices("Safe Hours", listOf("Any hour", "Daylight only"), hours) { hours = it }
-        Line(Glyph.LOCK, "Post your race once you’re somewhere safe", "Saved only on this phone for 6 months. Works with no signal.")
+        Choices("Safe Hours", listOf("Any hour", "Daylight only", "Set hours"), if (hours.startsWith("Open ")) "Set hours" else hours) { hours = if (it == "Set hours") "Open " else it }
+        if (hours.startsWith("Open ")) Field("Open hours", hours.removePrefix("Open "), { hours = "Open $it" }, "6 AM to 10 PM")
+        Line(Glyph.LOCK, "Post your race once you’re somewhere safe", "Saved on this phone for 6 months")
     }
 }
