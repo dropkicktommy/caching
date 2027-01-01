@@ -79,10 +79,11 @@ val LocalSkin = staticCompositionLocalOf<Skin?> { null }
     return remember { ctx.getSystemService(PowerManager::class.java).isPowerSaveMode || Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
 }
 /** Retro's tubes, with one that can't make up its mind, or Modern's light bar. It is only there for looks. */
+// Its glow falls behind the buttons, hence the zIndex.
 @Composable fun Window(skin: Skin, width: Dp) { val u = width / 350; var lit by remember { mutableFloatStateOf(0f) }
     if (!calm()) LaunchedEffect(skin) {
         if (skin.retro) while (true) { lit = 0f; delay(Random.nextLong(1800, 6500)); repeat(Random.nextInt(2, 6)) { lit = Random.nextFloat() * .8f + .2f; delay(Random.nextLong(30, 140)); lit = Random.nextFloat() * .25f; delay(Random.nextLong(30, 110)) }; if (Random.nextInt(3) == 0) { lit = 1f; delay(Random.nextLong(400, 1600)) } }
         else { var t = 0f; while (true) { lit = (.5f - .5f * sin(t * 2 * PI.toFloat() / 4.5f + PI.toFloat() / 2)); delay(50); t += .05f } }
     }
-    Box(Modifier.zIndex(-1f).size(width, u * 80)) { // its glow falls behind the buttons Layer(skin.window, u, -20f, -28f, 390f, 136f); Layer(skin.windowLit, u, 0f, 0f, 350f, 80f) { lit } }
+    Box(Modifier.zIndex(-1f).size(width, u * 80)) { Layer(skin.window, u, -20f, -28f, 390f, 136f); Layer(skin.windowLit, u, 0f, 0f, 350f, 80f) { lit } }
 }
