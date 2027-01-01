@@ -39,29 +39,31 @@ import kotlin.math.roundToInt
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState); enableEdgeToEdge()
-        val store = SpotStore(File(filesDir, "spots.json")); val me = MeStore(File(filesDir, "me.json"))
-        setContent { App(store, me) }
+        val store = SpotStore(File(filesDir, "spots.json")); val me = MeStore(File(filesDir, "me.json")); val outings = OutingStore(File(filesDir, "outings.json"))
+        setContent { App(store, me, outings) }
     }
 }
 
 /** [screen] is a name, plus a spot id when recording that spot again. */
-@Composable fun App(store: SpotStore, me: MeStore) {
+@Composable fun App(store: SpotStore, me: MeStore, outings: OutingStore) {
     val my by me.me.collectAsState()
     var screen by rememberSaveable { mutableStateOf(if (my.welcomed) "Quests" else "Welcome") }; var again by rememberSaveable { mutableStateOf<String?>(null) }
     val spots by store.spots.collectAsState()
-    fun go(s: String, id: String? = null) { again = id; screen = s }
-    val back = when (screen) { "Record a Spot" -> "Create Quest"; "Welcome", "Quests" -> null; else -> "Quests" }
-    AppTheme(my.theme, my.look) {
+    val out by outings.outings.collectAsState(); var from by rememberSaveable { mutableStateOf("Quests") }; var kind by rememberSaveable { mutableStateOf("All") }
+    fun go(s: String, id: String? = null) { if (s == "Explore") from = screen; again = id; screen = s }
+    val back = when (screen) { "Record a Spot" -> "Create Quest"; "Welcome", "Quests" -> null; "Explore" -> from; else -> "Quests" }
+    AppTheme(my.theme, my.look, my.color) {
         BackHandler(back != null) { go(back!!) }
         key(screen) {
             when (screen) {
                 "Welcome" -> Welcome({ me.update { it.copy(welcomed = true) }; go("Quests") }, { me.update { it.copy(welcomed = true) }; go("Sample Quest") })
-                "Discover" -> Discover(::go) { go("Sample Quest") }
-                "Profile" -> Profile(my, me, ::go)
+                "Discover" -> Discover(::go, kind, { kind = it }, out, { go("Explore", it) }) { go("Sample Quest") }
+                "Explore" -> key(again) { ExploreQuest(again ?: "", outings, { go(from) }) { kind = "Explore"; go("Discover") } }
+                "Profile" -> Profile(my, me, out, ::go)
                 "Sample Quest" -> SampleRace { go("Quests") }
                 "Create Quest" -> SavedSpots(spots, store.damaged, { go("Quests") }, { go("Record a Spot", it) }, store::delete)
                 "Record a Spot" -> RecordSpot(spots.firstOrNull { it.id == again }, { go("Create Quest") }) { store.save(it); go("Create Quest") }
-                else -> Races(::go)
+                else -> Races(::go, out) { go("Explore", it) }
             }
         }
     }
@@ -70,11 +72,11 @@ class MainActivity : ComponentActivity() {
 /** [big] is the large heading on the three main tabs; [tabs] is set only there. */
 @Composable fun Page(title: String, back: (() -> Unit)? = null, bottom: @Composable ColumnScope.() -> Unit = {}, big: String? = null, brand: Boolean = false, action: @Composable () -> Unit = {}, tabs: ((String) -> Unit)? = null, dials: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val ctx = LocalContext.current; val skin = if (dials) LocalSkin.current else null
-    Box(Modifier.fillMaxSize().background(c.ground)) { if (skin != null) Image(painterResource(skin.panel), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+    Box(Modifier.fillMaxSize().background(c.ground)) { if (skin != null) Image(art(skin.art("panel")), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
     Column(Modifier.fillMaxSize()) { Column(Modifier.weight(1f).windowInsetsPadding(if (tabs == null) WindowInsets.safeDrawing else WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = 20.dp)) {
         Row(Modifier.zIndex(1f).fillMaxWidth().padding(vertical = 12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
             if (back != null) Round(Glyph.BACK, "Back", skin = skin, onClick = back)
-            if (brand) Brand(38, Modifier.weight(1f)) else if (skin != null) Box(Modifier.weight(1f)) { Plate(skin, Modifier, 24.dp, R.drawable.retro_wear_title, skin.ground) { Head(title, 25, c.text, Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) } } else Head(big ?: title, if (big == null) 28 else if (title == "Profile" && big != title) 44 else 38, c.text, Modifier.weight(1f))
+            if (brand) Brand(38, Modifier.weight(1f)) else if (skin != null) Box(Modifier.weight(1f)) { Plate(skin, Modifier, 24.dp, "title", skin.ground) { Head(title, 25, c.text, Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) } } else Head(big ?: title, if (big == null) 28 else if (title == "Profile" && big != title) 44 else 38, c.text, Modifier.weight(1f))
             action()
             Round(Glyph.NOTE, "Feedback", outlined = true, skin = skin) { sendFeedback(ctx, title) }
         }

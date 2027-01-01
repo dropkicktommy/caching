@@ -27,6 +27,7 @@ a=src.index("    br=f'1.5px solid {mix(m[0]"); e=src.index("    return body",a);
 src=src.replace("W,HH=390,844; cx,cy=195,230","W,HH=390,870; cx,cy=195,230")
 ns=dict(__name__='x',__file__=os.path.join(H,'round4.py'),LIT=False); exec(src,ns)
 BOX=dict(panel=(0,0,390,870),compass=(0,35,390,390),glass=(41,76,308,308),drum=(0,366,390,190),drumglass=(20,396,350,130),window=(0,664,390,136),windowlit=(20,692,350,80))
+from recolor import COLORS,recolor
 from playwright.sync_api import sync_playwright
 from PIL import Image
 out=sys.argv[1]; os.makedirs(out,exist_ok=True); tot=0
@@ -36,18 +37,19 @@ with sync_playwright() as p:
         global tot
         g.set_content(f'<style>html,body{{margin:0;background:transparent}}svg{{display:block}}</style><svg width="390" height="870" viewBox="0 0 390 870"><defs>{defs}</defs>{body}</svg>'); x,y,w,h=box
         im=Image.open(io.BytesIO(g.screenshot(omit_background=True,clip=dict(x=x,y=y,width=w,height=h)))); op=name.endswith('_panel'); im=im.convert('RGB' if op else 'RGBA')
-        f=f'{out}/{name}.webp'; im.save(f,quality=82 if op else 90,method=6); tot+=os.path.getsize(f)
+        os.makedirs(os.path.dirname(f'{out}/{name}'),exist_ok=True); f=f'{out}/{name}.webp'; im.save(f,quality=82 if op else 90,method=6); tot+=os.path.getsize(f)
     T=ns['T']
-    for era,t2,kw in(('retro',T[0:2],dict(wear=1)),('modern',T[4:6],dict(vent='light'))):
-        for t in t2:
+    for col in COLORS:
+     for era,t2,kw in(('retro',T[0:2],dict(wear=1)),('modern',T[4:6],dict(vent='light'))):
+      for t in t2:
             L={}
             for lit in(False,True):
                 ns['LIT']=lit; d,o=ns['screen'](t,**kw); cur='panel'
                 for i,q in enumerate(o.split('\x01')):
                     if i%2: cur=q
                     else: L[(cur,lit)]=L.get((cur,lit),'')+q
-            for n in('panel','compass','glass','drum','drumglass','window'): shot(d,L[(n,False)],BOX[n],f'{era}_{t[3]}_{n}')
-            shot(d,L[('window',True)],BOX['windowlit'],f'{era}_{t[3]}_windowlit')
+            for n in('panel','compass','glass','drum','drumglass','window'): shot(recolor(d,col),recolor(L[(n,False)],col),BOX[n],f'{col.lower()}/{era}_{t[3]}_{n}')
+            shot(recolor(d,col),recolor(L[('window',True)],col),BOX['windowlit'],f'{col.lower()}/{era}_{t[3]}_windowlit')
     cw=re.sub(r'^<svg[^>]*>|</svg>$','',ns['cardwear'](random.Random(7),1))
-    for n,box in dict(title=(74,16,142,44),stat1=(20,542,169,73),stat2=(201,542,169,73),btn1=(20,627,111,48),btn2=(139,627,111,48),btn3=(259,627,111,48),foot=(20,785,350,39)).items(): shot(ns['WEARDEF'](False),cw,box,f'retro_wear_{n}')
-print(len(os.listdir(out)),'images',round(tot/1e6,2),'MB')
+    for n,box in dict(title=(74,16,142,44),stat1=(20,542,169,73),stat2=(201,542,169,73),btn1=(20,627,111,48),btn2=(139,627,111,48),btn3=(259,627,111,48),foot=(20,785,350,39)).items(): shot(ns['WEARDEF'](False),cw,box,f'wear/{n}')
+print(sum(len(f) for _,_,f in os.walk(out)),'images',round(tot/1e6,2),'MB')

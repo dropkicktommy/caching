@@ -28,6 +28,15 @@ for mode in no yes; do
   tap "Remote"; tap "Walk"; tap "Any hour"; shot filled-$mode; tap "Save Spot"; sleep 1
   find "Tower-$mode" >/dev/null && echo "SAVED $mode"; tap "Tower-$mode"; shot saved-$mode
 done
+# A built-in quest on real GPS: accept it, drive a little, arrive, read the story
+go() { for i in $(seq 1 $3); do adb emu geo fix $1 $2 >/dev/null; sleep 1; done; }
+tap "Discover"; tap "Explore"; shot explore-list; tap "View One Lane Over"; shot explore-invite; tap "Humbly Accept"; go -84.2000 39.0200 6; shot explore-live
+for i in $(seq 1 8); do adb emu geo fix -84.2000 $(python3 -c "print(39.02+$i*0.0004)") >/dev/null; sleep 1; done
+if find "I’m Driving" >/dev/null; then shot explore-check; tap "I’m Driving"; fi
+for i in $(seq 9 16); do adb emu geo fix -84.2000 $(python3 -c "print(39.02+$i*0.0004)") >/dev/null; sleep 1; done; shot explore-driving
+go -84.18722 39.13111 12; shot explore-found; find "Spot Found" >/dev/null && echo "EXPLORE FOUND" || echo "EXPLORE NOT FOUND"
+tap "Find Another"; shot explore-after; tap "Profile"; shot explore-profile
+for x in "Navy Retro" "Forest Modern" "Oxblood Standard" "Graphite Retro"; do set -- $x; tap "Profile"; tap "$2"; tap "$1"; tap "Quests"; shot color-$1-home; tap "View"; tap "Humbly Accept"; sleep 2; shot color-$1-dials; tap "Back"; tap "Back"; done
 adb logcat -d -s AndroidRuntime:E | tail -20
 # The opening screen, caught frame by frame from a cold start
 for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 1; done

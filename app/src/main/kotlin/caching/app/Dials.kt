@@ -13,8 +13,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import kotlin.math.*
 
-internal val Dial = Color(0xFF251C40); internal val Tail = Color(0xFF54457F); internal val Gold = Color(0xFFFFC93C); internal val Ink = Color(0xFF18122B)
-private val Mist = Color(0xFFB9AFD3); private val Lume = Color(0xFFF3E9C8); private val Coral = Color(0xFFFF8A6B)
+internal val Gold = Color(0xFFFFC93C)
+private val Lume = Color(0xFFF3E9C8); private val Coral = Color(0xFFFF8A6B)
 
 /** Lets the screen redraw as one of the shared worn needles moves. */
 class LiveNeedle(private val worn: caching.race.WornNeedle) {
@@ -47,9 +47,9 @@ private fun DrawScope.word(m: TextMeasurer, s: String, x: Float, y: Float, size:
 private fun DrawScope.shape(u: Float, color: Color, vararg p: Float) = drawPath(Path().apply { moveTo(p[0] * u, p[1] * u); for (i in 2 until p.size step 2) lineTo(p[i] * u, p[i + 1] * u); close() }, color)
 
 /** The radio compass. [needle] points at the finish and [north] turns the card, both in degrees clockwise from the top of the phone. */
-@Composable fun RadioCompass(needle: () -> Float, north: () -> Float, label: String, size: Dp) { val m = rememberTextMeasurer(32); val skin = LocalSkin.current; val v = size / 302
+@Composable fun RadioCompass(needle: () -> Float, north: () -> Float, label: String, size: Dp) { val m = rememberTextMeasurer(32); val d0 = LocalDial.current; val Tail = d0.line; val Ink = d0.ground; val Dial = d0.card; val skin = LocalSkin.current; val v = size / 302
     Box(Modifier.size(size).semantics { contentDescription = label }) {
-        if (skin != null) Layer(skin.compass, v, -44f, -44f, 390f, 390f)
+        if (skin != null) Layer(skin.art("compass"), v, -44f, -44f, 390f, 390f)
         Canvas(Modifier.fillMaxSize()) { val u = this.size.width / 302; val o = 151 * u; val face = if (skin == null) 139.6f else 151 - skin.rim; val print = skin?.print ?: Lume
             if (skin == null) { drawCircle(Tail); drawCircle(Ink, 143.4f * u); drawCircle(Dial, face * u) }
             rotate(north()) {
@@ -63,14 +63,14 @@ private fun DrawScope.shape(u: Float, color: Color, vararg p: Float) = drawPath(
             rotate(needle()) { if (slim) { shape(u, Gold, *blade); shape(u, print.copy(alpha = .5f), *tail) } else shape(u, Gold, *arrow) }
             if (skin == null) { drawCircle(Ink, 14 * u); drawCircle(Tail, 8.5f * u); shape(u, Coral, 151f, 17f, 143.4f, 2f, 158.6f, 2f) }
         }
-        if (skin != null) Layer(skin.glass, v, -3f, -3f, 308f, 308f)
+        if (skin != null) Layer(skin.art("glass"), v, -3f, -3f, 308f, 308f)
     }
 }
 
 /** A tape on a drum that slides behind a fixed line. [at] is a place on the tape from [along]. Nobody sees how far it runs. */
-@Composable fun DrumGauge(at: () -> Float, label: String, width: Dp) { val m = rememberTextMeasurer(64); val skin = LocalSkin.current; val v = width / 350
+@Composable fun DrumGauge(at: () -> Float, label: String, width: Dp) { val m = rememberTextMeasurer(64); val d0 = LocalDial.current; val Tail = d0.line; val Ink = d0.ground; val Dial = d0.card; val Mist = d0.soft; val skin = LocalSkin.current; val v = width / 350
     Box(Modifier.size(width, v * 130).semantics { contentDescription = label }) {
-        if (skin != null) Layer(skin.drum, v, -20f, -30f, 390f, 190f)
+        if (skin != null) Layer(skin.art("drum"), v, -20f, -30f, 390f, 190f)
         Canvas(Modifier.fillMaxSize()) { val u = size.width / 350; val rim = (skin?.rim ?: 10.4f) * u; val w = size.width - 2 * rim; val h = size.height - 2 * rim; val print = skin?.print ?: Lume; val units = if (skin == null) Mist else print
             if (skin == null) { drawRoundRect(Tail, cornerRadius = CornerRadius(22 * u)); drawRoundRect(Ink, Offset(6.6f * u, 6.6f * u), Size(336.8f * u, 116.8f * u), CornerRadius(16 * u)); drawRoundRect(Dial, Offset(rim, rim), Size(w, h), CornerRadius(10 * u)) }
             clipRect(rim, rim, size.width - rim, size.height - rim) { val r = w * .56f; val here = at()
@@ -84,6 +84,6 @@ private fun DrawScope.shape(u: Float, color: Color, vararg p: Float) = drawPath(
             if (skin == null) { drawRoundRect(Brush.horizontalGradient(0f to Ink.copy(alpha = .85f), .25f to Color.Transparent, .75f to Color.Transparent, 1f to Ink.copy(alpha = .85f), startX = rim, endX = size.width - rim), Offset(rim, rim), Size(w, h), CornerRadius(10 * u))
                 val b = 130 - 10.4f; shape(u, Gold, 173.5f, 10.4f, 176.5f, 10.4f, 176.5f, b, 173.5f, b); shape(u, Gold, 166f, 10.4f, 184f, 10.4f, 175f, 22.4f); shape(u, Gold, 166f, b, 184f, b, 175f, b - 12) }
         }
-        if (skin != null) Layer(skin.drumGlass, v, 0f, 0f, 350f, 130f)
+        if (skin != null) Layer(skin.art("drumglass"), v, 0f, 0f, 350f, 130f)
     }
 }

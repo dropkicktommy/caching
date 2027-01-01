@@ -78,7 +78,7 @@ private val Legs = listOf(
                 RadioCompass({ needle.at }, { card.at }, "Radio compass. The finish is roughly west.", dial)
                 DrumGauge({ drum.at }, if (near) "Under a mile to the finish" else "About ${roughly(miles)} miles to the finish", w)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { DialStat("Elapsed", clock(sec), Modifier.weight(1f)); DialStat("Time left of 48 h", clock(172_800 - sec), Modifier.weight(1f), true) }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Clue" to R.drawable.retro_wear_btn1, "Team" to R.drawable.retro_wear_btn2, "Safety" to R.drawable.retro_wear_btn3).forEach { (b, wear) -> DialButton(b, { show = b }, Modifier.weight(1f), b == "Safety", wear) } }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Clue" to "btn1", "Team" to "btn2", "Safety" to "btn3").forEach { (b, wear) -> DialButton(b, { show = b }, Modifier.weight(1f), b == "Safety", wear) } }
                 if (roomy) Window(skin!!, w)
             }
         }
@@ -99,13 +99,10 @@ private val Legs = listOf(
 
 @Composable private fun Finished(back: () -> Unit, next: () -> Unit) = Page("Arrival", back, { Btn("View Standings", next); Soft("In a real race, your result sends once you’re a mile away, so nobody knows you’re there.", size = 15) }) {
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
-        Box(Modifier.size(124.dp).clip(CircleShape).background(Gold), Alignment.Center) {
-            Canvas(Modifier.fillMaxSize()) { val u = size.width / 200; for (i in 0 until 72) rotate(i * 5f) { drawLine(Ink, Offset(100 * u, 4 * u), Offset(100 * u, 12 * u), 2.5f * u) }; drawCircle(Ink, 78 * u, style = Stroke(4 * u)) }
-            Icon(Glyph.CHECK, Ink, 66.dp)
-        }
+        Coin()
         Head("Finished", 60, c.accent); Head("17:06:31", 44); Soft("Saturday, 2:06 PM race time"); Tag()
     }
-    Card { Head("Reward Unlocked")
+    Card { Head("Reward Unlocked"); val Ink = LocalDial.current.ground; val Tail = LocalDial.current.line; val Dial = LocalDial.current.card
         Canvas(Modifier.fillMaxWidth().aspectRatio(318f / 150).clip(RoundedCornerShape(12.dp)).semantics { contentDescription = "Cars standing nose-down in a field at dawn" }) { val u = size.width / 318
             drawRect(Color(0xFFFF8A6B)); drawCircle(Gold, 34 * u, Offset(240 * u, 92 * u)); drawRect(Ink, Offset(0f, 108 * u), Size(size.width, 42 * u))
             for (i in 0 until 10) { val x = (26 + i * 29) * u; rotate(-28f, Offset(x, 112 * u)) { drawRoundRect(listOf(Tail, Color(0xFFF7F3FF), Dial)[i % 3], Offset(x - 8 * u, 54 * u), Size(17 * u, 62 * u), androidx.compose.ui.geometry.CornerRadius(4 * u)); drawRect(Ink, Offset(x - 8 * u, 72 * u), Size(17 * u, 12 * u)) } }
@@ -120,4 +117,12 @@ private val Legs = listOf(
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Head(n, 30, if (n == "1") c.accent else c.text, Modifier.width(30.dp)); Column(Modifier.weight(1f)) { Body(a); Soft(b, size = 15) }; Head(t, 24) }
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.line)) }
     Soft("A team’s time is set by its last member to arrive. Entry is always free.")
+}
+
+/** The gold coin for a finish. */
+@Composable fun Coin() { val Ink = LocalDial.current.ground
+    Box(Modifier.size(124.dp).clip(CircleShape).background(Gold), Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) { val u = size.width / 200; for (i in 0 until 72) rotate(i * 5f) { drawLine(Ink, Offset(100 * u, 4 * u), Offset(100 * u, 12 * u), 2.5f * u) }; drawCircle(Ink, 78 * u, style = Stroke(4 * u)) }
+            Icon(Glyph.CHECK, Ink, 66.dp)
+        }
 }

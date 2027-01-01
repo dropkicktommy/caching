@@ -84,7 +84,7 @@ object Finish {
 @Serializable data class Arrival(val first: Fix, val second: Fix) { val at get() = first.time }
 
 /** Watches the GPS and reports the moment a racer arrives. */
-class ArrivalDetector(private val race: RaceConfig) {
+class ArrivalDetector(private val race: RaceConfig, private val radius: Double = Rules.ARRIVAL_METERS) {
     private var candidate: Fix? = null
     private var lastTime = Long.MIN_VALUE
     var arrival: Arrival? = null; private set
@@ -93,7 +93,7 @@ class ArrivalDetector(private val race: RaceConfig) {
         if (arrival != null || f.time <= lastTime) return arrival
         lastTime = f.time
         if (f.time < race.startAt || f.accuracy > Rules.MAX_ACCURACY_METERS || f.mock) return null // says nothing useful either way
-        if (Finish.distance(f, race.finish) > Rules.ARRIVAL_METERS) { candidate = null; return null }
+        if (Finish.distance(f, race.finish) > radius) { candidate = null; return null }
         val c = candidate
         if (c != null && f.time - c.time <= Rules.PAIR_WINDOW_MS) arrival = Arrival(c, f).takeIf { c.time <= race.deadline }
         else candidate = f

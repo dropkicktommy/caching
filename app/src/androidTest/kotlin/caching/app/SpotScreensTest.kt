@@ -20,7 +20,7 @@ class SpotScreensTest {
     private val mine = File(file.path + ".me")
     private val t0 = System.currentTimeMillis() - 60_000
     private fun stand(mock: Boolean = false) = flow { repeat(40) { emit(Fix(t0 + it * 1000L, 35.1872, -101.9871, 5f, mock)); delay(5) } }
-    private fun open(): SpotStore { val s = SpotStore(file); ui.setContent { App(s, MeStore(mine).also { m -> m.update { it.copy(welcomed = true) } }) }; return s }
+    private fun open(): SpotStore { val s = SpotStore(file); ui.setContent { App(s, MeStore(mine).also { m -> m.update { it.copy(welcomed = true) } }, OutingStore(File(file.path + ".out"))) }; return s }
     private fun toRecord() { ui.onNodeWithText("Create").performClick(); ui.onNodeWithText("Record a Spot").performClick() }
     @Before fun clean() { file.delete(); mine.delete(); Gps.override = stand() }
     @After fun reset() { Gps.override = null }

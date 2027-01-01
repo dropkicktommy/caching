@@ -10,7 +10,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import caching.race.Outing
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -44,14 +46,20 @@ import java.util.*
     if (more) Soft("Meeting point 14 mi, NE\nAbout 400 mi from there to the finish")
 }
 
-@Composable fun Races(go: (String) -> Unit) = Page("Quests", big = "spotQuest", brand = true, tabs = go, action = { Btn("Create", { go("Create Quest") }, Modifier, small = true) }) {
+@Composable fun Races(go: (String) -> Unit, outings: List<Outing>, explore: (String) -> Unit) = Page("Quests", big = "spotQuest", brand = true, tabs = go, action = { Btn("Create", { go("Create Quest") }, Modifier, small = true) }) {
+    val ctx = LocalContext.current; for (o in outings.filter { it.foundAt == 0L }) BuiltIns.all(ctx).firstOrNull { it.id == o.id }?.let { b ->
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.gold).clickable { explore(b.id) }.semantics { role = Role.Button }.padding(18.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Head(b.name, 30, c.ink); Text("Exploring, no clock", color = c.ink, fontWeight = FontWeight.SemiBold); Text("Tap to pick it back up", color = c.ink) }; Icon(Glyph.CHEVRON, c.ink, 28.dp) } }
     Head("Invites"); Card(gap = 4.dp) { Body("No invites yet"); Soft("To join one, tap the link a friend texts you. It opens here.") }
     Head("Organized by You"); Card(gap = 4.dp) { Body("No quests yet"); Soft("Creating one starts with a Spot you’ve stood at.") }
     Head("Sample Quest"); SampleCard({ go("Sample Quest") }, false)
 }
 
-@Composable fun Discover(go: (String) -> Unit, sample: () -> Unit) = Page("Discover", big = "Discover", tabs = go) {
-    Card(gap = 4.dp) { Body("No open quests yet"); Soft("Public quests open after private ones have been tested with friends. You’ll be able to search here by name, distance and date.") }
+@Composable fun Discover(go: (String) -> Unit, kind: String, pick: (String) -> Unit, outings: List<Outing>, explore: (String) -> Unit, sample: () -> Unit) = Page("Discover", big = "Discover", tabs = go) {
+    Toggle(listOf("All", "Races", "Explore"), kind, pick)
+    if (kind != "Races") { if (kind == "All") Head("Explore"); BuiltInList(outings, explore) }
+    if (kind == "Explore") return@Page
+    if (kind == "All") Head("Races")
+    Card(gap = 4.dp) { Body("No open races yet"); Soft("Public races open after private ones have been tested with friends. You’ll be able to search here by name, distance and date.") }
     Head("Example Listing"); SampleCard(sample, true)
     Line(Glyph.CHECK, "Approved organizers only", "Every public organizer is checked before they can post")
     Line(Glyph.LOCK, "Your location stays private", "Distances are worked out on your phone")
@@ -61,7 +69,7 @@ import java.util.*
 @Composable private fun Info(t: String, sub: String) = Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card).padding(horizontal = 16.dp, vertical = 14.dp)) { Body(t); Soft(sub, size = 15) }
 @Composable private fun Open(t: String, sub: String, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Body(t); Soft(sub, size = 15) }; Icon(Glyph.CHEVRON) }
 
-@Composable fun Profile(me: Me, store: MeStore, go: (String) -> Unit) {
+@Composable fun Profile(me: Me, store: MeStore, outings: List<Outing>, go: (String) -> Unit) {
     var editing by rememberSaveable { mutableStateOf(!me.hasProfile) }; var name by rememberSaveable { mutableStateOf(me.nickname) }; var failed by remember { mutableStateOf(false) }
     Page("Profile", big = me.nickname.ifEmpty { "Profile" }, tabs = go) {
         if (me.hasProfile) Soft("Racing since ${SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date(me.since))}")
@@ -72,12 +80,15 @@ import java.util.*
             if (failed) Line(Glyph.WARN, "The profile couldn’t be saved", "Try again, or send feedback", c.alert)
             Btn("Save Profile", { try { store.save(name.trim()); editing = false; failed = false } catch (e: Exception) { failed = true } }, enabled = name.trim().length >= 2)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Stat("Points", "0", Modifier.weight(1f)); Stat("Wins", "0", Modifier.weight(1f), true); Stat("Miles", "0", Modifier.weight(1f)) }
-        Head("Quest History"); Soft("Quests you finish show up here. Each one is worth 1 point.")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Stat("Points", "${outings.count { it.foundAt > 0 }}", Modifier.weight(1f)); Stat("Wins", "0", Modifier.weight(1f), true); Stat("Miles", "0", Modifier.weight(1f)) }
+        Head("Quest History"); val done = outings.filter { it.foundAt > 0 }.sortedByDescending { it.foundAt }; val ctx = LocalContext.current
+        if (done.isEmpty()) Soft("Quests you finish show up here. Each one is worth 1 point.")
+        for (o in done) BuiltIns.all(ctx).firstOrNull { it.id == o.id }?.let { b -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Body(b.name); Soft(b.place, size = 15) }; Soft(date(o.foundAt), size = 15) } }
         if (me.hasProfile && !editing) Open("Nickname", me.nickname) { editing = true }
         Info("Quest Phone", "This phone"); Info("Identity Backup", "Coming in a later build"); Info("Payment Handle", "Coming in a later build"); Info("Following", "Nobody yet")
         Open("About spotQuest", "How a quest works") { go("Welcome") }
         Choices("Dials", Looks, me.look) { t -> store.update { it.copy(look = t) } }
+        Choices("Color", Hues.keys.toList(), me.color) { t -> store.update { it.copy(color = t) } }
         Choices("Theme", listOf("Match phone", "Light", "Dark"), me.theme) { t -> store.update { it.copy(theme = t) } }
     }
 }

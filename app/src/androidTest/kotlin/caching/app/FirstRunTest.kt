@@ -13,13 +13,13 @@ class FirstRunTest {
     @get:Rule val ui = createComposeRule()
     private val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.cacheDir, "first").apply { mkdirs() }
     private val mine = File(dir, "me.json")
-    private fun open(): MeStore { val m = MeStore(mine); ui.setContent { App(SpotStore(File(dir, "s.json")), m) }; return m }
+    private fun open(): MeStore { val m = MeStore(mine); ui.setContent { App(SpotStore(File(dir, "s.json")), m, OutingStore(File(dir, "o.json"))) }; return m }
     private fun tab(t: String) = ui.onNode(hasText(t) and SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Tab)).performClick()
     @Before fun clean() { dir.listFiles()?.forEach { it.delete() } }
 
     @Test fun newPersonCanLookAroundWithoutAProfile() {
         val m = open(); ui.onNodeWithText("Find the Secret Spot").assertExists(); ui.onNodeWithText("Look Around").performClick()
-        ui.onNodeWithText("No invites yet").assertExists(); tab("Discover"); ui.onNodeWithText("No open quests yet").assertExists()
+        ui.onNodeWithText("No invites yet").assertExists(); tab("Discover"); ui.onNodeWithText("No open races yet").assertExists()
         tab("Profile"); ui.onNodeWithText("Create Profile").assertExists(); tab("Quests"); ui.onNodeWithText("No invites yet").assertExists()
         assertTrue(MeStore(mine).me.value.welcomed); assertFalse(m.me.value.hasProfile)
     }

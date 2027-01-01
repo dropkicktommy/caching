@@ -28,8 +28,9 @@ object Decoys {
 }
 
 /** Picks what the dials point to. Moving on depends only on the distance to the current decoy, so the switch says nothing about the finish. */
-class Pointer(private val decoys: List<Decoy>, private val finish: Stop) {
-    private var at = 0
+class Pointer(private val decoys: List<Decoy>, private val finish: Stop, start: Int = 0) {
+    /** How far down the list the racer has come. Saved, so closing the app never goes back to a looser decoy. */
+    var at = start; private set
     /** True once the dials point at the finish itself. */
     val close get() = at == decoys.size
     fun aim(f: Fix): Needle {

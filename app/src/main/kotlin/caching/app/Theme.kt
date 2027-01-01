@@ -21,20 +21,39 @@ import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
+import kotlin.math.*
 
 /** The storyboard colors. [accent] is for text and lines, [gold] for fills. */
 class Colors(val ground: Color, val card: Color, val text: Color, val soft: Color, val line: Color, val accent: Color, val alert: Color, val gold: Color = Color(0xFFFFC93C), val ink: Color = Color(0xFF18122B))
 val Dark = Colors(Color(0xFF18122B), Color(0xFF251C40), Color(0xFFF7F3FF), Color(0xFFB9AFD3), Color(0xFF54457F), Color(0xFFFFC93C), Color(0xFFFF8A6B))
 val Light = Colors(Color(0xFFF1EEF9), Color(0xFFFFFFFF), Color(0xFF1B1430), Color(0xFF5C5178), Color(0xFF8F82B8), Color(0xFF7A4B00), Color(0xFFB03A17))
 val LocalColors = staticCompositionLocalOf { Dark }
+/** The dark set in the chosen color. Dial faces stay dark in both modes. */
+val LocalDial = staticCompositionLocalOf { Dark }
+
+/** Background colors. Each keeps the purple's lightness, so contrast never changes. Hue in degrees and strength, in OKLCH. */
+val Hues: Map<String, Pair<Float, Float>?> = mapOf("Purple" to null, "Navy" to (256f to 1f), "Forest" to (158f to .72f), "Oxblood" to (14f to .95f), "Graphite" to (285f to .14f))
+fun Color.turned(to: Pair<Float, Float>?): Color { if (to == null) return this
+    fun lin(x: Float) = if (x <= .04045f) x / 12.92f else ((x + .055f) / 1.055f).pow(2.4f)
+    fun enc(x: Float) = (if (x <= .0031308f) x * 12.92f else 1.055f * x.pow(1 / 2.4f) - .055f).coerceIn(0f, 1f)
+    val r = lin(red); val g = lin(green); val b = lin(blue)
+    val l = cbrt(.4122214708f * r + .5363325363f * g + .0514459929f * b); val m = cbrt(.2119034982f * r + .6806995451f * g + .1073969566f * b); val s = cbrt(.0883024619f * r + .2817188376f * g + .6299787005f * b)
+    val light = .2104542553f * l + .793617785f * m - .0040720468f * s; val a0 = 1.9779984951f * l - 2.428592205f * m + .4505937099f * s; val b0 = .0259040371f * l + .7827717662f * m - .808675766f * s
+    val hue = (Math.toDegrees(atan2(b0, a0).toDouble()) + 360) % 360; var strength = hypot(a0, b0); if (hue !in 270.0..325.0 || strength < .006f) return this
+    strength *= to.second; val h = Math.toRadians(to.first.toDouble())
+    while (true) { val x = strength * cos(h).toFloat(); val y = strength * sin(h).toFloat(); val p = (light + .3963377774f * x + .2158037573f * y).pow(3); val q = (light - .1055613458f * x - .0638541728f * y).pow(3); val t = (light - .0894841775f * x - 1.291485548f * y).pow(3)
+        val o = floatArrayOf(4.0767416621f * p - 3.3077115913f * q + .2309699292f * t, -1.2684380046f * p + 2.6097574011f * q - .3413193965f * t, -.0041960863f * p - .7034186147f * q + 1.707614701f * t)
+        if (o.all { it in -.002f..1.002f } || strength < .001f) return Color(enc(maxOf(0f, o[0])), enc(maxOf(0f, o[1])), enc(maxOf(0f, o[2])), alpha); strength *= .96f }
+}
+fun Colors.turned(to: Pair<Float, Float>?) = if (to == null) this else Colors(ground.turned(to), card.turned(to), text.turned(to), soft.turned(to), line.turned(to), accent, alert, gold, ink.turned(to))
 val c: Colors @Composable get() = LocalColors.current
 
 private val Barlow = FontFamily(Font(R.font.barlow_400, FontWeight.Normal), Font(R.font.barlow_500, FontWeight.Medium), Font(R.font.barlow_600, FontWeight.SemiBold))
 internal val Condensed = FontFamily(Font(R.font.barlow_condensed_600, FontWeight.SemiBold), Font(R.font.barlow_condensed_700, FontWeight.Bold))
 
-@Composable fun AppTheme(choice: String = "Match phone", look: String = "Standard", content: @Composable () -> Unit) {
-    val colors = if (choice == "Dark" || choice != "Light" && isSystemInDarkTheme()) Dark else Light
-    CompositionLocalProvider(LocalColors provides colors, LocalSkin provides remember(look, colors) { skinFor(look, colors === Dark) }, LocalTextStyle provides TextStyle(fontFamily = Barlow, fontSize = 17.sp, lineHeight = 24.sp, color = colors.text), content = content)
+@Composable fun AppTheme(choice: String = "Match phone", look: String = "Standard", color: String = "Purple", content: @Composable () -> Unit) {
+    val dark = choice == "Dark" || choice != "Light" && isSystemInDarkTheme(); val hue = Hues[color]; val dial = remember(color) { Dark.turned(hue) }; val colors = remember(dark, color) { if (dark) dial else Light.turned(hue) }
+    CompositionLocalProvider(LocalColors provides colors, LocalDial provides dial, LocalSkin provides remember(look, dark, color) { skinFor(look, dark, color) }, LocalTextStyle provides TextStyle(fontFamily = Barlow, fontSize = 17.sp, lineHeight = 24.sp, color = colors.text), content = content)
 }
 
 @Composable fun Head(t: String, size: Int = 22, color: Color = c.text, modifier: Modifier = Modifier) =

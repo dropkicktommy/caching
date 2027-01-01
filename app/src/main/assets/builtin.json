@@ -1,0 +1,157 @@
+[
+ {
+  "id": "cin-obs",
+  "name": "Old Glass",
+  "kind": "History",
+  "lat": 39.13861,
+  "lon": -84.42278,
+  "radius": 120,
+  "hours": "Daylight is best",
+  "access": "Walk up from the street. You don’t need to go inside.",
+  "place": "The Cincinnati Observatory",
+  "story": [
+   "This is the oldest professional observatory in the United States, founded in 1843.",
+   "John Quincy Adams came to lay the cornerstone. He was 77, and it was his last public speech. The hill it first stood on was renamed Mount Adams for him.",
+   "One of its telescopes, built in 1845, is still in use and may be the oldest telescope in the world that never stopped working."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Cincinnati_Observatory"
+  ]
+ },
+ {
+  "id": "cin-castle",
+  "name": "Milk Carton Kingdom",
+  "kind": "Odd",
+  "lat": 39.283234,
+  "lon": -84.266225,
+  "radius": 120,
+  "hours": "Saturday and Sunday, 11 AM to 5 PM",
+  "access": "The grounds close with the museum. Going inside costs about $5.",
+  "place": "Loveland Castle, or Chateau Laroche",
+  "story": [
+   "One man built this. Harry Andrews started in 1927 and kept at it for more than 50 years.",
+   "When the river stones ran out, he cast his own bricks in quart milk cartons.",
+   "The land came from a newspaper promotion: pay for a year of the Cincinnati Enquirer, get a small plot. He left the castle to his Boy Scout troop, the Knights of the Golden Trail."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Chateau_Laroche"
+  ]
+ },
+ {
+  "id": "cin-bridge",
+  "name": "One Lane Over",
+  "kind": "Landmark",
+  "lat": 39.13111,
+  "lon": -84.18722,
+  "radius": 90,
+  "hours": "Daylight only",
+  "access": "It’s on a working one-lane road. Park well off the road and watch for cars.",
+  "place": "Stonelick Covered Bridge",
+  "story": [
+   "This bridge has survived a garbage truck falling through its floor in 1983 and a fire in 1991.",
+   "In February 2014, halfway through its restoration, the whole upper shell fell into the creek. Nobody was badly hurt.",
+   "Crews took apart what was left, checked every timber, reused all they could and reopened it a year later."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Stonelick_Covered_Bridge"
+  ]
+ },
+ {
+  "id": "cin-terminal",
+  "name": "Hall of Heroes",
+  "kind": "Landmark",
+  "lat": 39.11,
+  "lon": -84.53781,
+  "radius": 200,
+  "hours": "Daylight is best",
+  "access": "The plaza out front is the best view.",
+  "place": "Cincinnati Union Terminal",
+  "story": [
+   "If it looks like superheroes should live here, that’s because they did. It inspired the Hall of Justice in the 1970s Super Friends cartoons and played the Justice Gang’s base in the 2025 film Superman.",
+   "Its half dome is about 180 feet wide. Nothing bigger existed until the Sydney Opera House in 1973.",
+   "It opened early, in March 1933, because an Ohio River flood had closed the city’s other stations."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Cincinnati_Union_Terminal"
+  ]
+ },
+ {
+  "id": "cin-wolf",
+  "name": "Stolen in the Night",
+  "kind": "Odd",
+  "lat": 39.117587,
+  "lon": -84.487875,
+  "radius": 70,
+  "hours": "Daylight only",
+  "access": "A city park with free parking nearby.",
+  "place": "The Capitoline Wolf in Eden Park",
+  "story": [
+   "Rome gave Cincinnati this wolf in 1931, under Mussolini. She is nursing Romulus and Remus, the twins from Rome’s founding story.",
+   "In June 2022 someone cut her off at the ankles and took her. Only the four paws were left. The crime was never solved.",
+   "A new wolf arrived in 2023, made from a plaster copy found in a museum in Florence."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Capitoline_Wolf_Statue,_Cincinnati",
+   "https://www.aol.com/she-wolf-returns-eden-park-023128860.html"
+  ]
+ },
+ {
+  "id": "cin-cottage",
+  "name": "Two Dollars a Month",
+  "kind": "History",
+  "lat": 38.89417,
+  "lon": -84.23278,
+  "radius": 110,
+  "hours": "Daylight only",
+  "access": "The outside is free to see any day. The museum keeps its own hours.",
+  "place": "The birthplace of Ulysses S. Grant",
+  "story": [
+   "In 1822 a future president was born in this small cottage. His parents rented it for $2 a month.",
+   "His name was Hiram Ulysses Grant. A mistake on his West Point paperwork made him Ulysses S.",
+   "The house has traveled more than most people. It toured fairs by rail, including the 1893 World’s Fair in Chicago, and came home in pieces on six trucks in 1936."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Grant_Birthplace",
+   "https://www.hmdb.org/m.asp?m=45032",
+   "https://clui.org/projects/executive-decisions/presidential-gallery/ulysses-s-grant"
+  ]
+ },
+ {
+  "id": "cin-fountain",
+  "name": "Forged from Cannons",
+  "kind": "Landmark",
+  "lat": 39.101639,
+  "lon": -84.512444,
+  "radius": 70,
+  "hours": "Any hour",
+  "access": "An open downtown square. The water is off in winter.",
+  "place": "The Tyler Davidson Fountain",
+  "story": [
+   "She’s called the Genius of Water, and she’s cast from about 24 tons of old Danish cannon.",
+   "Four of the smaller figures are working drinking fountains. Look for the boys and the animals.",
+   "She first faced east. In 1969 the city turned her west, because Fifth Street had become one-way and drivers only saw her back."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Tyler_Davidson_Fountain"
+  ]
+ },
+ {
+  "id": "cin-span",
+  "name": "The Wrong State",
+  "kind": "Landmark",
+  "lat": 39.0922306,
+  "lon": -84.5095694,
+  "radius": 330,
+  "hours": "Any hour",
+  "access": "Reach it on foot from either end. Use the walkway, and stop at the end if it’s closed.",
+  "place": "The Roebling Suspension Bridge",
+  "story": [
+   "When it opened at the start of 1867, this was the longest suspension bridge in the world.",
+   "Almost all of it is in Kentucky. The state line follows the river’s north bank, so you leave Ohio the moment you step on.",
+   "Crossing used to cost a penny on foot and 15 cents with a horse and buggy. Its engineer, John Roebling, went on to design the Brooklyn Bridge."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/John_A._Roebling_Suspension_Bridge"
+  ]
+ }
+]
