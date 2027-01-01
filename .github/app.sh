@@ -18,7 +18,7 @@ for mode in no yes; do
   tap "Create Race"; tap "Record a Spot"
   for i in $(seq 1 60); do adb emu geo fix -101.9871 35.1872 >/dev/null; if find "Location Locked" >/dev/null; then break; fi; sleep 1; done
   find "Location Locked" >/dev/null && echo "REAL GPS LOCKED api=$API tries=$i" || { shot nolock; echo "GPS NEVER LOCKED"; exit 1; }
-  shot record-$mode; tap "Private name"; adb shell input text "Tower-$mode"; adb shell input keyevent 4; sleep 1
+  shot record-$mode; tap "Only you see this"; adb shell input text "Tower-$mode"; adb shell input keyevent 4; sleep 1
   if find "Keep Editing" >/dev/null; then shot unsaved-$mode; tap "Keep Editing"; fi
   tap "Remote"; tap "Walk"; tap "Any hour"; shot filled-$mode; tap "Save Spot"; sleep 1
   find "Tower-$mode" >/dev/null && echo "SAVED $mode"; tap "Tower-$mode"; shot saved-$mode

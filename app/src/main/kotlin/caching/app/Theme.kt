@@ -58,7 +58,7 @@ enum class Kind { GOLD, DARK, LINE }
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card).padding(16.dp), Arrangement.spacedBy(gap), content = content)
 
 @Composable fun Field(label: String, value: String, onChange: (String) -> Unit, hint: String = "") = Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-    Soft(label)
+    Soft(label, Modifier.clearAndSetSemantics {}) // the field already says it
     BasicTextField(value, { if (it.length <= 60) onChange(it) }, Modifier.fillMaxWidth().semantics { contentDescription = label }, singleLine = true,
         textStyle = LocalTextStyle.current, cursorBrush = SolidColor(c.accent), keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         decorationBox = { inner -> Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).border(2.dp, c.line, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp), Alignment.CenterStart) { if (value.isEmpty() && hint.isNotEmpty()) Soft(hint); inner() } })
