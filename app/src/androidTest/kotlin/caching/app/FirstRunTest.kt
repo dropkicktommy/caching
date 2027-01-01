@@ -40,7 +40,8 @@ class FirstRunTest {
     @Test fun sampleRaceRunsToTheEnd() {
         open(); ui.onNodeWithText("Try a Sample Quest").performClick(); ui.onNodeWithText("Humbly Accept").performClick()
         ui.onNodeWithText("Safety").performClick(); ui.onNodeWithText("Reveal Finish").assertExists(); ui.onNodeWithText("Close").performClick(); ui.onNodeWithText("Reveal Finish").assertDoesNotExist()
-        if (ui.onAllNodesWithText("Skip").fetchSemanticsNodes().isNotEmpty()) ui.onNodeWithText("Skip").performClick()
+        repeat(2) { ui.onNodeWithText("Fast Forward").performClick(); ui.waitUntil(20_000) { ui.onAllNodesWithText("Hours go by").fetchSemanticsNodes().isNotEmpty() }; ui.waitUntil(30_000) { ui.onAllNodesWithText("Hours go by").fetchSemanticsNodes().isEmpty() } }
+        ui.onNodeWithText("Finish").performClick()
         ui.onNodeWithText("View Standings").performClick(); ui.onNodeWithText("Back to Quests").performClick(); ui.onNodeWithText("No invites yet").assertExists()
     }
 }

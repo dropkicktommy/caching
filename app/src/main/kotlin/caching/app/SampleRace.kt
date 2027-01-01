@@ -45,30 +45,46 @@ private fun clock(s: Long) = "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60
     Soft("Free entry. Teams of up to 4, all must finish.")
 }
 
+/** One stop in the sample: everything runs at real speed here until the viewer fast-forwards. [finish] is the true direction to the finish. */
+private class Leg(val miles: Float, val finish: Float, val clock: Long, val mph: Float, val say: String, val aligned: String)
+private val Legs = listOf(
+    Leg(400f, 270f, 34_938, 60f, "Turn until the needle points up.", "That’s the way to the finish."),
+    Leg(100f, 222f, 51_605, 60f, "The road bent. Turn again.", "Back on course."),
+    Leg(.38f, 250f, 61_120, 3f, "Final mile. Turn once more.", "Steady and true from here."))
+
 @Composable private fun Live(back: () -> Unit, finish: () -> Unit) {
-    var t by rememberSaveable { mutableFloatStateOf(0f) }; var show by rememberSaveable { mutableStateOf("") }; val skin = LocalSkin.current
-    val miles = { 400 * (1 - t).pow(3) }; val near by remember { derivedStateOf { miles() < 1 } }
-    val card = remember { LiveNeedle(WornNeedle(0f, 1.5f, quick = 3f, damping = .6f)) }; val needle = remember { LiveNeedle(WornNeedle(-90f)) }; val drum = remember { LiveNeedle(WornNeedle(along(700f * 5280), .012f, round = false, damping = .6f)) }
-    val heading by rememberHeading()
-    LaunchedEffect(Unit) { while (t < 1f) { delay(33); t = minOf(1f, t + 33f / 30_000)
-        // The finish is west. Turning the phone is what moves the dials.
-        val facing = heading ?: 300f; val finish = 270 + 12 * sin(t * 5)
-        card.step(-facing, .033f); needle.step(finish - facing, .033f, if (near) 1f else 0f); drum.step(along(miles() * 5280), .033f) }; finish() }
-    val sec = 34_938L + (t * 26_653).toLong()
-    Box { Page("Red-Eye Run", back, { Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { DialNote(if (near) "Final mile. True from here." else "Sample. Turn your phone.", Modifier.weight(1f)); DialButton("Skip", finish, Modifier.width(84.dp)) } }, dials = true) {
+    var leg by rememberSaveable { mutableIntStateOf(0) }; var jump by remember { mutableFloatStateOf(-1f) }; var here by remember { mutableFloatStateOf(0f) }; var show by rememberSaveable { mutableStateOf("") }; val skin = LocalSkin.current
+    val heading by rememberHeading(); var up by remember { mutableStateOf(false) }; var sec by remember { mutableLongStateOf(Legs[leg].clock) }; var miles by remember { mutableFloatStateOf(Legs[leg].miles) }
+    val near = miles < 1
+    val card = remember { LiveNeedle(WornNeedle(-(heading ?: 300f), 1.5f, quick = 3f, damping = .6f)) }; val needle = remember { LiveNeedle(WornNeedle(-60f)) }; val drum = remember { LiveNeedle(WornNeedle(along(520f * 5280), .012f, round = false, damping = .6f)) }
+    LaunchedEffect(Unit) { while (true) { delay(33)
+        val from = Legs[leg]; val to = Legs.getOrNull(leg + 1); var way = from.finish
+        if (jump >= 0 && to != null) { jump += .033f / 4; val p = minOf(1f, jump); val q = p * p * (3 - 2 * p)
+            miles = exp(ln(from.miles) + (ln(to.miles) - ln(from.miles)) * q); sec = from.clock + ((to.clock - from.clock) * q).toLong(); way = from.finish + (to.finish - from.finish) * q
+            if (p >= 1f) { leg++; jump = -1f; here = 0f }
+        } else { here += .033f; miles = maxOf(.05f, from.miles - from.mph * here / 3600); sec = from.clock + here.toLong() }
+        // Turning the phone is what moves the dials. Without a compass sensor, the sample makes one slow turn for you.
+        val facing = heading ?: (way + 40 * maxOf(0f, 1 - maxOf(0f, here - 3) / 3) * (if (jump >= 0) 0f else 1f))
+        card.step(-facing, .033f); needle.step(way - facing, .033f, if (near) 1f else 0f); drum.step(along(miles * 5280), .033f)
+        up = abs(((needle.at + 180) % 360 + 360) % 360 - 180) < 9 } }
+    val last = leg == Legs.lastIndex; val moving = jump >= 0
+    Box { Page("Red-Eye Run", back, { Row(Modifier.height(64.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        DialNote(if (moving) "Hours go by" else if (up) Legs[leg].aligned else Legs[leg].say, Modifier.weight(1f)); DialButton(if (last) "Finish" else "Fast Forward", { if (last) finish() else if (!moving) jump = 0f }, Modifier.width(122.dp)) } }, dials = true) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) { val w = maxWidth; val text = androidx.compose.ui.platform.LocalDensity.current.fontScale
             // The dials shrink to fit first, then the window goes, and only then does the page scroll.
             val fixed = w * 130 / 350 + 78.dp * text + 48.dp + 36.dp; val window = w * 80 / 350 + 12.dp; val full = w * 302 / 350
             val roomy = skin != null && maxHeight - fixed - window >= full * .76f; val dial = minOf(full, maxHeight - fixed - if (roomy) window else 0.dp).coerceAtLeast(190.dp); val scroll = fixed + dial > maxHeight
             Column(if (scroll) Modifier.fillMaxSize().verticalScroll(rememberScrollState()) else Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
                 RadioCompass({ needle.at }, { card.at }, "Radio compass. The finish is roughly west.", dial)
-                DrumGauge({ drum.at }, if (near) "Under a mile to the finish" else "About ${roughly(miles())} miles to the finish", w)
+                DrumGauge({ drum.at }, if (near) "Under a mile to the finish" else "About ${roughly(miles)} miles to the finish", w)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { DialStat("Elapsed", clock(sec), Modifier.weight(1f)); DialStat("Time left of 48 h", clock(172_800 - sec), Modifier.weight(1f), true) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Clue" to R.drawable.retro_wear_btn1, "Team" to R.drawable.retro_wear_btn2, "Safety" to R.drawable.retro_wear_btn3).forEach { (b, wear) -> DialButton(b, { show = b }, Modifier.weight(1f), b == "Safety", wear) } }
                 if (roomy) Window(skin!!, w)
             }
         }
     }
+        if (moving) Column(Modifier.align(Alignment.Center).clip(RoundedCornerShape(24.dp)).background(c.gold).padding(horizontal = 28.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            val beat = (jump * 12).toInt() % 3; Head("›".repeat(beat + 1).padEnd(3, ' ') + " Fast Forward", 34, c.ink) }
         if (show.isNotEmpty()) { BackHandler { show = "" }
             Box(Modifier.matchParentSize().background(Color(0x99000000)).clickable(androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { show = "" })
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(c.ground).clickable(androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}.windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(rememberScrollState()).padding(20.dp), Arrangement.spacedBy(14.dp)) { Head(show, 28)
