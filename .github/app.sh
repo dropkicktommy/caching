@@ -25,5 +25,6 @@ for mode in no yes; do
 done
 adb logcat -d -s AndroidRuntime:E | tail -20
 # The opening screen, caught frame by frame from a cold start
+for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 1; done
 adb shell am force-stop $P; sleep 2
 adb shell screenrecord --time-limit 4 /sdcard/o.mp4 & sleep 1; adb shell am start -n $P/caching.app.MainActivity >/dev/null; wait; adb pull /sdcard/o.mp4 app-shots/$API-opening.mp4 >/dev/null
