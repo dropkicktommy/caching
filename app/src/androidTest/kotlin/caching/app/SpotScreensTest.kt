@@ -30,7 +30,7 @@ class SpotScreensTest {
         ui.waitUntil(10_000) { ui.onAllNodesWithText("Location Locked").fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText("Save Spot").assertIsNotEnabled(); ui.onNodeWithText("Add a name to save").assertExists()
         ui.onNodeWithContentDescription("Private name").performScrollTo().performTextInput("Fire tower lot")
-        for (x in listOf("Remote", "Both", "Any hour")) ui.onNodeWithText(x).performScrollTo().performClick()
+        for (x in listOf("Remote", "Both", "Any hour")) { val chip = ui.onNode(hasText(x) and isSelectable()); ui.waitUntil(10_000) { chip.performScrollTo().performClick(); ui.waitForIdle(); chip.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Selected] } }
         ui.onNodeWithText("Save Spot").assertIsEnabled().performClick()
         ui.onNodeWithText("Fire tower lot").assertExists(); ui.onNodeWithText("Ready").assertExists()
         // A restart reads the same spot back, and a racer's phone would accept the visit.
