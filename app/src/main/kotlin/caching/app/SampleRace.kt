@@ -69,7 +69,7 @@ private val Legs = listOf(
         up = abs(((needle.at + 180) % 360 + 360) % 360 - 180) < 9 } }
     val last = leg == Legs.lastIndex; val moving = jump >= 0
     Box { Page("Red-Eye Run", back, { Row(Modifier.height(64.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        DialNote(if (moving) "Hours go by" else if (up) Legs[leg].aligned else Legs[leg].say, Modifier.weight(1f)); DialButton(if (last) "Finish" else "Fast Forward", { if (last) finish() else if (!moving) jump = 0f }, Modifier.width(122.dp)) } }, dials = true) {
+        DialNote(if (moving) "Hours go by" else if (up) Legs[leg].aligned else Legs[leg].say, Modifier.weight(1f)); DialButton(if (last) "Finish" else "Fast Forward", { if (last) finish() else if (!moving) jump = 0f }, Modifier.width(if (skin == null) 148.dp else 122.dp)) } }, dials = true) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) { val w = maxWidth; val text = androidx.compose.ui.platform.LocalDensity.current.fontScale
             // The dials shrink to fit first, then the window goes, and only then does the page scroll.
             val fixed = w * 130 / 350 + 78.dp * text + 48.dp + 36.dp; val window = w * 80 / 350 + 12.dp; val full = w * 302 / 350
