@@ -32,7 +32,7 @@ done
 # A built-in quest on real GPS: accept it, drive a little, arrive, read the story
 tap "Back"; tap "Explore"; shot friend-create; tap "The Flat Rock"; adb shell input text "Quarry"; adb shell input keyevent 4; tap "I’m allowed to send people here"; tap "Next: Send It"; sleep 1
 if find "Your Nickname" >/dev/null; then shot friend-name; adb shell input tap 540 $(find "Nickname" | cut -d' ' -f2); adb shell input text "Dana"; adb shell input keyevent 4; tap "Save and Continue"; fi
-shot friend-sent; tap "QR Code"; sleep 2; shot friend-code; tap "Back"; tap "Back"
+shot friend-sent; tap "QR Code"; sleep 2; shot friend-code; tap "Back"; tap "Remove from My List"; tap "Confirm Remove"
 tap "Race Now"; shot now-start; tap "Start a Group"; go -84.5120 39.1250 8; shot now-lobby; tap "Show Code"; sleep 1; shot now-code; tap "Back"; tap "Cancel Race"
 tap "Profile"; tap "Settings"; shot settings; tap "Accessibility"; shot settings-on; tap "Accessibility"; tap "Privacy"; shot privacy; tap "Back"; tap "Back"
 tap "Discover"; tap "Explore"; shot explore-list; tap "View One Lane Over"; shot explore-invite; tap "Humbly Accept"; go -84.2000 39.0200 6; shot explore-live; tap "Safety"; sleep 3; shot explore-safety; tap "Back"; tap "Stop"; shot explore-stop; set -- $(find "It waits for you on Quests."); adb shell input tap $1 $(($2+120)); sleep 2; shot explore-paused; tap "Resume"; go -84.2000 39.0200 3
