@@ -35,7 +35,7 @@ if find "Your Nickname" >/dev/null; then shot friend-name; adb shell input tap 5
 shot friend-sent; tap "QR Code"; sleep 2; shot friend-code; tap "Back"; tap "Back"
 tap "Race Now"; shot now-start; tap "Start a Group"; go -84.5120 39.1250 8; shot now-lobby; tap "Show Code"; sleep 1; shot now-code; tap "Back"; tap "Cancel Race"
 tap "Profile"; tap "Settings"; shot settings; tap "Accessibility"; shot settings-on; tap "Accessibility"; tap "Privacy"; shot privacy; tap "Back"; tap "Back"
-tap "Discover"; tap "Explore"; shot explore-list; tap "View One Lane Over"; shot explore-invite; tap "Humbly Accept"; go -84.2000 39.0200 6; shot explore-live; tap "Safety"; sleep 3; shot explore-safety; tap "Back"; tap "Stop"; shot explore-stop; tap "Pause"; sleep 1; shot explore-paused; tap "Resume"; go -84.2000 39.0200 3
+tap "Discover"; tap "Explore"; shot explore-list; tap "View One Lane Over"; shot explore-invite; tap "Humbly Accept"; go -84.2000 39.0200 6; shot explore-live; tap "Safety"; sleep 3; shot explore-safety; tap "Back"; tap "Stop"; shot explore-stop; set -- $(find "It waits for you on Quests."); adb shell input tap $1 $(($2+120)); sleep 2; shot explore-paused; tap "Resume"; go -84.2000 39.0200 3
 for i in $(seq 1 8); do adb emu geo fix -84.2000 $(python3 -c "print(39.02+$i*0.0004)") >/dev/null; sleep 1; done
 if find "I’m Driving" >/dev/null; then shot explore-check; tap "I’m Driving"; fi
 for i in $(seq 9 16); do adb emu geo fix -84.2000 $(python3 -c "print(39.02+$i*0.0004)") >/dev/null; sleep 1; done; shot explore-driving
