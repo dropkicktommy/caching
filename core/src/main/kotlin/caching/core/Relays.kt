@@ -13,9 +13,10 @@ import kotlin.math.min
  * re-asks each relay for anything missed, and hands each valid message to the listener exactly once.
  */
 class RelayPool(
-    urls: List<String>, private val client: OkHttpClient, private val topic: String, private val since: Long,
+    urls: List<String>, private val client: OkHttpClient, private val topics: List<String>, private val since: Long,
     private val retryMs: Long = 5_000, private val paceMs: Long = 250, private val onMessage: (SignedMessage) -> Unit,
 ) {
+    constructor(urls: List<String>, client: OkHttpClient, topic: String, since: Long, retryMs: Long = 5_000, paceMs: Long = 250, onMessage: (SignedMessage) -> Unit) : this(urls, client, listOf(topic), since, retryMs, paceMs, onMessage)
     private val timer = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "relay-pool").apply { isDaemon = true } }
     private val seen = ConcurrentHashMap.newKeySet<String>()
     private val relays = urls.map(::Relay)
@@ -33,6 +34,7 @@ class RelayPool(
     fun networkChanged() { if (running) timer.execute { relays.forEach { it.socket?.cancel() } } }
     fun status() = relays.map { RelayStatus(it.url, it.connected, it.accepted, it.refused, it.lastReason) }
 
+    private companion object { const val RECENT_S = 600L }
     private class Pending(val m: SignedMessage) { var tries = 0; var nextAt = 0L }
     private fun clock() = System.nanoTime() / 1_000_000
 
@@ -49,10 +51,14 @@ class RelayPool(
         fun connect() { if (running) socket = client.newWebSocket(Request.Builder().url(url).build(), this) }
         private fun onTimer(ws: WebSocket, f: () -> Unit) { if (running) try { timer.execute { if (ws === socket) f() } } catch (_: Exception) {} }
 
-        /** Asking again under the same name replaces the old request, and the relay resends what it has stored. */
-        fun ask() {
+        private var asks = 0
+        /** Asking again under the same name replaces the old request, and the relay resends what it has stored.
+         *  Everything is asked for on connecting and every 20th time after. In between, only the last few minutes, or a big race would resend itself to every phone twice a minute. */
+        fun ask(all: Boolean = false) {
+            if (all) asks = 0
+            val from = if (asks++ % 20 == 0) since else maxOf(since, System.currentTimeMillis() / 1000 - RECENT_S)
             if (connected) socket?.send(buildJsonArray {
-                add("REQ"); add("race"); add(buildJsonObject { putJsonArray("#t") { add(topic) }; put("since", since) })
+                add("REQ"); add("race"); add(buildJsonObject { putJsonArray("#t") { topics.forEach { add(it) } }; put("since", from) })
             }.toString())
         }
         private var pausedUntil = Long.MIN_VALUE
@@ -74,7 +80,7 @@ class RelayPool(
 
         override fun onOpen(webSocket: WebSocket, response: Response) = onTimer(webSocket) {
             connected = true; failures = 0
-            ask()
+            ask(all = true)
             outbox.values.forEach { it.tries = 0; it.nextAt = 0 }
         }
         override fun onMessage(webSocket: WebSocket, text: String) = onTimer(webSocket) {
@@ -83,7 +89,7 @@ class RelayPool(
                 when (a[0].jsonPrimitive.content) {
                     "EVENT" -> {
                         val m = SignedMessage.fromJson(a[2].jsonObject)
-                        if (m.tag("t") == topic && m.id !in seen && m.isValid() && seen.add(m.id)) this@RelayPool.onMessage(m)
+                        if (m.tag("t") in topics && m.id !in seen && m.isValid() && seen.add(m.id)) this@RelayPool.onMessage(m)
                     }
                     "OK" -> {
                         val id = a[1].jsonPrimitive.content

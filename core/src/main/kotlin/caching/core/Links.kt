@@ -10,7 +10,7 @@ enum class MessageType(val code: Int, val screen: Screen) {
     RACE_INVITE(1, Screen.RACE_DETAILS), TEAM_INVITE(2, Screen.JOIN_TEAM), JOIN_REPLY(3, Screen.TEAM_ROSTER),
     ENTRY(4, Screen.ENTRIES), START_KEY(5, Screen.LIVE_RACE), RESULT(6, Screen.ORGANIZER_STANDINGS),
     FINAL_STANDINGS(7, Screen.STANDINGS), SEASON_TABLE(8, Screen.SEASON), FOLLOW_REQUEST(9, Screen.FOLLOWERS),
-    ANNOUNCEMENT(10, Screen.RACE_DETAILS), QUICK_RACE(11, Screen.LIVE_RACE), INVITE_CODE(12, Screen.RACE_DETAILS);
+    ANNOUNCEMENT(10, Screen.RACE_DETAILS), QUICK_RACE(11, Screen.LIVE_RACE), INVITE_CODE(12, Screen.RACE_DETAILS), CREW(13, Screen.JOIN_TEAM);
     companion object { fun of(code: Int) = entries.firstOrNull { it.code == code } }
 }
 

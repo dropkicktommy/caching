@@ -47,15 +47,16 @@ import java.util.*
     if (more) Soft("Meeting point 14 mi, NE\nAbout 400 mi from there to the finish")
 }
 
-@Composable fun Races(go: (String) -> Unit, outings: List<Outing>, invites: List<Got>, sent: List<MyQuest>, racing: Boolean, take: (String) -> Unit, no: (String) -> Unit, near: () -> Unit, open: (String, String) -> Unit) = Page("Quests", big = "spotQuest", brand = true, tabs = go, action = { Btn("Create", { go("Create Quest") }, Modifier, small = true) }) {
+@Composable fun Races(go: (String) -> Unit, outings: List<Outing>, invites: List<Got>, sent: List<MyQuest>, racing: Boolean, teams: List<FromTeam>, take: (String) -> Unit, no: (String) -> Unit, near: () -> Unit, open: (String, String) -> Unit) = Page("Quests", big = "spotQuest", brand = true, tabs = go, action = { Btn("Create", { go("Create Quest") }, Modifier, small = true) }) {
     val ctx = LocalContext.current; val goals = remember(invites.map { it.id }) { invites.mapNotNull { it.goal() } }; val here = remember { lastPlace(ctx) }; val live = outings.filter { it.foundAt == 0L }.mapNotNull { o -> (BuiltIns.all(ctx) + goals).firstOrNull { it.id == o.id }?.let { o to it } }
     if (racing) Active("Race Now", "You’re in a race", "Tap for your dials") { go("Race Now") }
     for ((o, b) in live) if (!o.paused) Active(b.name, "Exploring, no clock", "Tap to pick it back up") { open("Explore", b.id) }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { Btn("Race Now", { go("Race Now") }, Modifier.weight(1f), Kind.LINE); Btn("Near Me Today", near, Modifier.weight(1f), Kind.LINE) }
     if (live.any { it.first.paused }) { Head("Paused"); for ((o, b) in live) if (o.paused) Card { Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Head(b.name, 26); Soft("Explore" + (here?.let { ", about ${roughly(miles(it, b))} mi to go" } ?: "")) }; Btn("Resume", { open("Explore", b.id) }, Modifier, Kind.LINE, small = true) } } }
     val waiting = invites.filter { g -> g.reply == Reply.NEW && goals.any { it.id == g.id } && g.invite.deadline > System.currentTimeMillis() }
-    Head("Invites"); for (g in waiting) Card { Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Head(g.invite.name, 26); Soft("Explore, from ${g.invite.by}") }; Btn("View", { open("Explore", g.id) }, Modifier.semantics { contentDescription = "View ${g.invite.name}" }, Kind.LINE, small = true) } }
-    if (waiting.isEmpty()) Card(gap = 4.dp) { Body("No invites yet"); Soft("When a friend texts you one, copy the whole message and paste it here.") }; InviteTools(take, no)
+    Head("Invites"); for (q in teams) Card { Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Head(q.title, 26); Soft("With ${q.crew.name}, from ${q.by}") }; Btn(if (q.race) "Join" else "View", { if (q.link.isNotEmpty()) take(q.link) else open("Explore", q.id) }, Modifier.semantics { contentDescription = (if (q.race) "Join " else "View ") + q.title }, Kind.LINE, small = true) } }
+    for (g in waiting) Card { Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Head(g.invite.name, 26); Soft("Explore, from ${g.invite.by}") }; Btn("View", { open("Explore", g.id) }, Modifier.semantics { contentDescription = "View ${g.invite.name}" }, Kind.LINE, small = true) } }
+    if (waiting.isEmpty() && teams.isEmpty()) Card(gap = 4.dp) { Body("No invites yet"); Soft("When a friend texts you one, copy the whole message and paste it here.") }; InviteTools(take, no)
     Head("Organized by You"); for (q in sent) Card { Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Head(q.invite.name, 26); Soft(if (q.entries.isEmpty()) "Explore, no answers yet" else "Explore, ${q.entries.count { it.yes }} accepted, ${q.entries.count { it.found }} found") }; Btn("View", { open("Your Quest", q.id) }, Modifier.semantics { contentDescription = "View ${q.invite.name}" }, Kind.LINE, small = true) } }
     if (sent.isEmpty()) Card(gap = 4.dp) { Body("No quests yet"); Soft("Creating one starts with a Spot you’ve stood at.") }
     Head("Sample Quest"); SampleCard({ go("Sample Quest") }, false)
@@ -92,6 +93,7 @@ import java.util.*
         if (done.isEmpty()) Soft("Quests you finish show up here. Each one is worth 1 point.")
         val goals = remember(invites.map { it.id }) { invites.mapNotNull { it.goal() } }; for (o in done) (BuiltIns.all(ctx) + goals).firstOrNull { it.id == o.id }?.let { b -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Body(b.name); Soft(b.place.ifEmpty { "From ${b.by}" }, size = 15) }; Soft(date(o.foundAt), size = 15) } }
         if (me.hasProfile && !editing) Open("Nickname", me.nickname) { editing = true }
+        Open("Teams", "Who you quest with") { go("Teams") }
         Info("Phone, Backup and Payment", "This phone. Backup and payment come in a later build."); Open("Settings", "Accessibility and privacy") { go("Settings") }
         Choices("Dials", Looks, me.look) { t -> store.update { it.copy(look = t) } }
         Head("Color"); Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {

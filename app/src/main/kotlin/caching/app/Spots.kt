@@ -40,7 +40,7 @@ object Gps {
     @SuppressLint("MissingPermission") // the screen asks first
     fun fixes(ctx: Context): Flow<Fix> = override ?: callbackFlow {
         val m = ctx.getSystemService(LocationManager::class.java)
-        val l = LocationListener { trySend(Fix(it.time, it.latitude, it.longitude, it.accuracy, it.isMock)) }
+        val l = LocationListener { trySend(Fix(it.time, it.latitude, it.longitude, it.accuracy, it.isMock, if (it.hasAltitude()) it.altitude.toFloat() else null, if (android.os.Build.VERSION.SDK_INT >= 34 && it.hasMslAltitude()) it.mslAltitudeMeters.toFloat() else null)) }
         m.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, l, Looper.getMainLooper())
         awaitClose { m.removeUpdates(l) }
     }

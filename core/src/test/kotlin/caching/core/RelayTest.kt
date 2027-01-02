@@ -35,6 +35,10 @@ class RelayTest {
         val r = List(3) { FaultyRelay(it, 0.0, .2, 200) }
         run("every relay offline for a while", r, 600) { if (it == 200) r.forEach { x -> x.goOffline() }; if (it == 400) r.forEach { x -> x.goOnline() } }.exactlyOnce(600)
     }
+    /** One phone follows all its teams over the same connections, and nobody else's. */
+    @Test fun oneConnectionCarriesSeveralTeams() { val relays = List(3) { FaultyRelay(it) }; val me = Identity.create(); val s = System.currentTimeMillis() / 1000; val got = ConcurrentLinkedQueue<String>()
+        val b = RelayPool(relays.map { it.url }, client, listOf("t1", "t2"), s - 60, 200, 2) { got += it.content }; b.start(); val pools = listOf("t1", "t2", "t3").map { t -> RelayPool(relays.map { it.url }, client, t, s - 60, 200, 2) {}.also { it.start(); it.publish(me.sign(4912, listOf(listOf("t", t)), t, s)) } }
+        assertTrue(waitFor(5000) { got.size == 2 }); Thread.sleep(400); assertEquals(setOf("t1", "t2"), got.toSet()); assertEquals(2, got.size); (pools + b).forEach { it.stop() }; relays.forEach { it.close() } }
     @Test fun receiverHearsMessagesSentWhileOffline() {
         val relays = List(3) { FaultyRelay(it) }; val me = Identity.create(); val since = System.currentTimeMillis() / 1000 - 60
         val a = RelayPool(relays.map { it.url }, client, topic, since, 200, 2) {}; a.start()

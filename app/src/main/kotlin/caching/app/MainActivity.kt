@@ -44,38 +44,48 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); take(intent) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState); enableEdgeToEdge(); if (savedInstanceState == null) take(intent); val kept = Kept.of(this)
-        setContent { App(kept.spots, kept.me, kept.outings, kept.got, kept.mine, kept.now, arriving.value) { arriving.value = null } }
+        setContent { App(kept.spots, kept.me, kept.outings, kept.got, kept.mine, kept.now, kept.crews, kept.hikes, arriving.value) { arriving.value = null } }
     }
 }
 /** The app's files, opened once however many times its window is rebuilt. */
-class Kept private constructor(dir: File) { val spots = SpotStore(File(dir, "spots.json")); val me = MeStore(File(dir, "me.json")); val outings = OutingStore(File(dir, "outings.json")); val got = GotStore(File(dir, "got.json")); val mine = MineStore(File(dir, "mine.json")); val now = NowStore(File(dir, "now.json"), me)
+class Kept private constructor(dir: File) { val spots = SpotStore(File(dir, "spots.json")); val me = MeStore(File(dir, "me.json")); val outings = OutingStore(File(dir, "outings.json")); val got = GotStore(File(dir, "got.json")); val mine = MineStore(File(dir, "mine.json")); val now = NowStore(File(dir, "now.json"), me); val crews = CrewStore(File(dir, "crews.json"), me); val hikes = HikeStore(File(dir, "hikes"))
     companion object { @Volatile private var it: Kept? = null; fun of(ctx: android.content.Context) = it ?: synchronized(this) { it ?: Kept(ctx.applicationContext.filesDir).also { k -> it = k } } } }
 
 private fun side(f: File?) = f ?: File.createTempFile("spare", ".json").also { it.delete() }
 
 /** [screen] is a name, plus the id of a spot or quest it's about. */
-@Composable fun App(store: SpotStore, me: MeStore, outings: OutingStore, got: GotStore = remember { GotStore(side(null)) }, mine: MineStore = remember { MineStore(side(null)) }, now: NowStore = remember { NowStore(side(null), me) }, arriving: String? = null, taken: () -> Unit = {}) {
+@Composable fun App(store: SpotStore, me: MeStore, outings: OutingStore, got: GotStore = remember { GotStore(side(null)) }, mine: MineStore = remember { MineStore(side(null)) }, now: NowStore = remember { NowStore(side(null), me) }, crews: CrewStore = remember { CrewStore(side(null), me) }, hikes: HikeStore = remember { HikeStore(File(side(null).path + ".hikes")) }, arriving: String? = null, taken: () -> Unit = {}) {
     val my by me.me.collectAsState(); val ctx = LocalContext.current
     var screen by rememberSaveable { mutableStateOf(if (my.welcomed) "Quests" else "Welcome") }; var again by rememberSaveable { mutableStateOf<String?>(null) }
     val spots by store.spots.collectAsState(); val out by outings.outings.collectAsState(); val invites by got.all.collectAsState(); val sent by mine.all.collectAsState(); val race by now.game.collectAsState()
-    var from by rememberSaveable { mutableStateOf("Quests") }; var kind by rememberSaveable { mutableStateOf("All") }; var filters by rememberSaveable { mutableStateOf(listOf<String>()) }; var wrong by rememberSaveable { mutableStateOf("") }; var join by remember { mutableStateOf<Room?>(null) }; var fetch by remember { mutableStateOf<caching.core.LinkMessage?>(null) }; val main = rememberCoroutineScope()
-    val parent = mapOf("Record a Spot" to "Saved Spots", "Saved Spots" to "Create Quest", "Create Explore" to "Create Quest", "Privacy" to "Settings", "Explore Privacy" to "Privacy", "Settings" to "Profile")
+    var from by rememberSaveable { mutableStateOf("Quests") }; var kind by rememberSaveable { mutableStateOf("All") }; var filters by rememberSaveable { mutableStateOf(listOf<String>()) }; var wrong by rememberSaveable { mutableStateOf("") }; var join by remember { mutableStateOf<Room?>(null) }; var fetch by remember { mutableStateOf<caching.core.LinkMessage?>(null) }; val main = rememberCoroutineScope(); val teams by crews.all.collectAsState(); var invited by remember { mutableStateOf<Arrived.Team?>(null) }; var with by rememberSaveable { mutableStateOf("" to "") }
+    androidx.lifecycle.compose.LifecycleStartEffect(Unit) { crews.open(); onStopOrDispose { crews.close() } }
+    val parent = mapOf("Record a Spot" to "Saved Spots", "Saved Spots" to "Create Quest", "Create Explore" to "Create Quest", "Privacy" to "Settings", "Explore Privacy" to "Privacy", "Settings" to "Profile", "Teams" to "Profile")
     fun go(s: String, id: String? = null) { if (s == "Explore" && screen != "Explore") from = screen; if (s == "Record a Spot") from = screen; if (s != "Race Now") join = null; again = id; screen = s }
     val back: String? = when (screen) { "Welcome" -> if (my.welcomed) "Settings" else null; "Quests" -> null; "Explore" -> from; "Record a Spot" -> if (from == "Explore") "Quests" else if (from in setOf("Create Explore", "Create Quest")) from else "Saved Spots"; else -> parent[screen] ?: "Quests" }
-    fun take(text: String) { when (val a = receive(text, my, got)) { is Arrived.No -> wrong = a.why; is Arrived.Quest -> { screen = "Quests"; go("Explore", a.id) }; is Arrived.Fetch -> fetch = a.code; is Arrived.Join -> if (race != null && race!!.room != a.room) wrong = "You’re already in a race. Leave it first." else { go("Race Now"); join = a.room } } }
+    /** Once someone is in the team, the quest in its link opens too. */
+    fun ready(a: Arrived.Team) { val b = BuiltIns.all(ctx).firstOrNull { it.id == a.link.quest }; screen = "Quests"; if (b == null) go("Teams") else { with = b.id to a.link.crew.id; go("Explore", b.id) } }
+    fun take(text: String) { when (val a = receive(text, my, got)) { is Arrived.No -> wrong = a.why; is Arrived.Quest -> { screen = "Quests"; go("Explore", a.id) }; is Arrived.Fetch -> fetch = a.code; is Arrived.Team -> if (crews.all.value.any { it.id == a.link.crew.id }) ready(a) else { invited = a; go("Join Team") }; is Arrived.Join -> if (race != null && race!!.room != a.room) wrong = "You’re already in a race. Leave it first." else { go("Race Now"); join = a.room } } }
     LaunchedEffect(arriving) { if (arriving != null) { if (!my.welcomed) { me.update { it.copy(welcomed = true) }; screen = "Quests" }; take(arriving); taken() } }
     fun answer(id: String, e: Entry) = got.update(id) { it.copy(entry = e.copy(name = me.me.value.nickname.ifBlank { "Someone" }, at = maxOf(System.currentTimeMillis() / 1000, (it.entry?.at ?: 0) + 1)), delivered = false, foundAt = if (e.found) System.currentTimeMillis() else it.foundAt, reply = if (e.yes) Reply.ACCEPTED else Reply.REJECTED) }
     Replies(got, me)
     remember { my.lamp.also { Lamp.level = it } }
-    AppTheme(my.theme, my.look, my.color) { CompositionLocalProvider(LocalMe provides my, LocalKeepLamp provides { l -> me.update { it.copy(lamp = l) } }) {
+    AppTheme(my.theme, my.look, my.color) { CompositionLocalProvider(LocalMe provides my, LocalKeepLamp provides { l -> me.update { it.copy(lamp = l) } }, LocalCrews provides crews, LocalHikes provides hikes) {
         BackHandler(back != null) { go(back!!) }
         Box { key(screen) {
             when (screen) {
                 "Welcome" -> Welcome({ me.update { it.copy(welcomed = true) }; go("Quests") }, { me.update { it.copy(welcomed = true) }; go("Sample Quest") })
                 "Discover" -> Discover(::go, kind, { kind = it }, out, filters.toSet(), { f -> filters = if (f in filters) filters - f else filters + f }, { go("Explore", it) }) { go("Sample Quest") }
                 "Explore" -> key(again) { val b = BuiltIns.all(ctx).firstOrNull { it.id == again }; val g = invites.firstOrNull { it.id == again }; val more = { kind = "Explore"; filters = emptyList(); go("Discover") }
-                    if (b == null && out.none { it.id == again }) FriendInvite(g, my, me, got, outings, { go("Quests") }) { e -> answer(again!!, e) }
-                    else ExploreQuest(b ?: remember(again) { g?.goal() }, outings, me, { go(from) }, more, { go("Record a Spot") }, { go("Quests") }) { e -> if (g != null) answer(g.id, e) } }
+                    val id = again.orEmpty(); val mineNow = out.firstOrNull { it.id == id }; val title = b?.name ?: g?.invite?.name.orEmpty(); val link = if (b == null) g?.link.orEmpty() else ""
+                    val crew = teams.firstOrNull { t -> t.id == mineNow?.crew } ?: teams.firstOrNull { with == id to it.id } ?: if (mineNow == null) teams.firstOrNull { t -> Crews.quests(t, my.blocked).any { it.id == id && it.by != my.pubkey } } else null
+                    fun along(t: Crew) { outings.update(id) { it.copy(crew = t.id) }; crews.go(t.id, id, title, link); crews.say(t.id, id, CrewType.GOING) }
+                    val accepted = { if (crew != null) along(crew) }; val reject = { if (crew != null && Crews.quests(crew).any { it.id == id }) crews.say(crew.id, id, CrewType.PASS) }
+                    val slot: (@Composable (() -> Unit) -> Unit)? = if (b == null && link.isEmpty()) null else { close -> TeamSlot(crew, me, id, title, mineNow != null, close) { t -> with = id to t.id; if (mineNow != null) along(t) } }
+                    if (b == null && mineNow == null) FriendInvite(g, my, me, got, outings, { go("Quests") }, crew, accepted, reject, slot) { e -> answer(id, e) }
+                    else ExploreQuest(b ?: remember(again) { g?.goal() }, outings, me, { go(from) }, more, { go("Record a Spot") }, { go("Quests") }, { e -> if (g != null) answer(g.id, e); if (crew != null) crews.say(crew.id, id, if (e.found) CrewType.FOUND else CrewType.STOPPED) }, crew, accepted, { reject(); go(from) }, slot) }
+                "Join Team" -> invited?.let { a -> JoinTeam(a.link, a.from, me, { go("Quests") }) { ready(a) } } ?: LaunchedEffect(Unit) { go("Quests") }
+                "Teams" -> TeamsPage(me) { go("Profile") }
                 "Profile" -> Profile(my, me, out, invites, ::go)
                 "Settings" -> SettingsPage(my, me, { go("Profile") }, ::go)
                 "Privacy" -> PrivacyPage({ go("Settings") }, ::go)
@@ -87,7 +97,7 @@ private fun side(f: File?) = f ?: File.createTempFile("spare", ".json").also { i
                 "Race Now" -> RaceNow(my, me, now, outings, join, { go("Quests") }, { kind = "Explore"; go("Discover") }, { wrong = it }, ::take)
                 "Saved Spots" -> SavedSpots(spots, store.damaged, { go("Create Quest") }, { go("Record a Spot", it) }, store::delete)
                 "Record a Spot" -> RecordSpot(spots.firstOrNull { it.id == again }, { go(back!!) }) { store.save(it); go(if (from == "Create Explore") from else "Saved Spots") }
-                else -> Races(::go, out, invites, sent, race != null, ::take, { wrong = it }, { kind = "Explore"; filters = listOf("Open Now"); go("Discover") }) { s, id -> go(s, id) }
+                else -> Races(::go, out, invites, sent, race != null, fromTeams(ctx, teams, my, out, invites, System.currentTimeMillis()), ::take, { wrong = it }, { kind = "Explore"; filters = listOf("Open Now"); go("Discover") }) { s, id -> go(s, id) }
             }
         }
         fetch?.let { f -> Fetching(f, { fetch = null }) { l -> main.launch { if (fetch === f) { fetch = null; take(l) } } } }

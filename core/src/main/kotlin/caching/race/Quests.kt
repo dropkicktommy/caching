@@ -38,7 +38,9 @@ import java.util.Base64
 
 enum class Reply { NEW, ACCEPTED, REJECTED }
 /** An invite on the racer's phone. */
-@Serializable data class Got(val id: String, val organizer: String, val invite: Invite, val at: Long, val reply: Reply = Reply.NEW, val entry: Entry? = null, val answer: String = "", val delivered: Boolean = false, val roster: List<Entry> = emptyList(), val foundAt: Long = 0)
+@Serializable data class Got(val id: String, val organizer: String, val invite: Invite, val at: Long, val reply: Reply = Reply.NEW, val entry: Entry? = null, val answer: String = "", val delivered: Boolean = false, val roster: List<Entry> = emptyList(), val foundAt: Long = 0,
+    /** The organizer's own signed link, so it can be passed to a team unchanged. */
+    val link: String = "")
 
 object Quests {
     private val json = Json { ignoreUnknownKeys = true }; private val random = SecureRandom()

@@ -63,7 +63,7 @@ object Mail {
     @Composable fun Listen(topic: String, since: Long, heard: (SignedMessage) -> Unit) { val hear by rememberUpdatedState(heard); DisposableEffect(topic) { val p = RelayPool(urls, http, topic, since) { hear(it) }; p.start(); onDispose { p.stop() } } }
 }
 
-sealed interface Arrived { class Quest(val id: String) : Arrived; class Join(val room: Room) : Arrived; class Fetch(val code: LinkMessage) : Arrived; class No(val why: String) : Arrived }
+sealed interface Arrived { class Quest(val id: String) : Arrived; class Join(val room: Room) : Arrived; class Team(val link: CrewLink, val from: String) : Arrived; class Fetch(val code: LinkMessage) : Arrived; class No(val why: String) : Arrived }
 /** Takes any text with a spotQuest link in it: pasted, shared, scanned or tapped. Treated as hostile until checked. */
 fun receive(text: String, me: Me, got: GotStore, now: Long = System.currentTimeMillis()): Arrived { val link = Links.find(text) ?: return Arrived.No("There’s no spotQuest invite in that. Copy the whole message and try again.")
     val m = when (val r = Links.read(link)) { is LinkResult.Bad -> return Arrived.No(r.reason + ". Ask for it again."); is LinkResult.Ok -> r.message }; val from = m.signed.pubkey
@@ -71,9 +71,10 @@ fun receive(text: String, me: Me, got: GotStore, now: Long = System.currentTimeM
     return when (m.type) {
         MessageType.QUICK_RACE -> Now.room(m, now)?.let { if (from == me.pubkey) Arrived.No("That’s your own code. Friends scan it.") else Arrived.Join(it) } ?: Arrived.No("That race code is too old. Ask for a new one.")
         MessageType.INVITE_CODE -> if (from == me.pubkey) Arrived.No("That’s your own quest. It’s under Organized by You.") else Arrived.Fetch(m)
+        MessageType.CREW -> Crews.open(m, now)?.let { Arrived.Team(it, from) } ?: Arrived.No("That team link is too old. Ask for a new one.")
         MessageType.RACE_INVITE -> { val i = Quests.invite(m) ?: return Arrived.No("That invite can’t be read. It may need a newer version of spotQuest."); if (from == me.pubkey) return Arrived.No("That’s your own quest. It’s under Organized by You.")
-            val g = Got(m.raceId, from, i, now); if (i.type != QuestType.EXPLORE) return Arrived.No("Races with a start time aren’t in this version yet."); if (i.deadline <= now) return Arrived.No("That quest is over. Its Spot expired on ${date(i.deadline)}."); if (g.goal() == null) return Arrived.No("That invite didn’t pass its checks, so it wasn’t opened.")
-            val old = got.all.value.firstOrNull { it.id == g.id }; if (old == null || old.organizer == from && old.reply == Reply.REJECTED) got.put(g) else if (old.organizer != from) return Arrived.No("That invite didn’t pass its checks, so it wasn’t opened."); Arrived.Quest(g.id) }
+            val g = Got(m.raceId, from, i, now, link = link); if (i.type != QuestType.EXPLORE) return Arrived.No("Races with a start time aren’t in this version yet."); if (i.deadline <= now) return Arrived.No("That quest is over. Its Spot expired on ${date(i.deadline)}."); if (g.goal() == null) return Arrived.No("That invite didn’t pass its checks, so it wasn’t opened.")
+            val old = got.all.value.firstOrNull { it.id == g.id }; if (old == null || old.organizer == from && old.reply == Reply.REJECTED) got.put(g) else if (old.organizer == from && old.link.isEmpty()) got.update(g.id) { it.copy(link = link) } else if (old.organizer != from) return Arrived.No("That invite didn’t pass its checks, so it wasn’t opened."); Arrived.Quest(g.id) }
         else -> Arrived.No("This version of spotQuest can’t open that.") }
 }
 fun clip(ctx: Context) = try { ctx.getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString().orEmpty() } catch (e: Exception) { "" }
@@ -95,15 +96,15 @@ object Scan { fun start(ctx: Context, no: (String) -> Unit, ok: (String) -> Unit
 @Composable fun InviteTools(open: (String) -> Unit, no: (String) -> Unit) { val ctx = LocalContext.current; Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Btn("Paste Invite", { open(clip(ctx)) }, Modifier.weight(1f), Kind.LINE, small = true); Btn("Scan a Code", { Scan.start(ctx, no, open) }, Modifier.weight(1f), Kind.LINE, small = true) } }
 
 /** Storyboards 8.2 and 7.3. A name in an invite is only what someone typed, so the first one from anybody asks who sent it. */
-@Composable fun FriendInvite(g: Got?, me: Me, store: MeStore, got: GotStore, outings: OutingStore, back: () -> Unit, reply: (Entry) -> Unit) { val b = remember(g?.id) { g?.goal() }; if (g == null || b == null) return Page("Quest Invite", back) { Body("This invite isn’t on this phone any more.") }
-    val ctx = LocalContext.current; var naming by rememberSaveable { mutableStateOf(false) }; val decline = { got.update(g.id) { it.copy(reply = Reply.REJECTED) }; back() }
-    fun accept() { outings.accept(b, System.currentTimeMillis(), g.decoys()); got.update(g.id) { it.copy(reply = Reply.ACCEPTED) }; reply(Entry(name = "", yes = true)) }
+@Composable fun FriendInvite(g: Got?, me: Me, store: MeStore, got: GotStore, outings: OutingStore, back: () -> Unit, crew: Crew? = null, accepted: () -> Unit = {}, rejected: () -> Unit = {}, team: (@Composable (() -> Unit) -> Unit)? = null, reply: (Entry) -> Unit) { var pick by rememberSaveable { mutableStateOf(false) }; if (pick && team != null) { androidx.activity.compose.BackHandler { pick = false }; return team { pick = false } }; val b = remember(g?.id) { g?.goal() }; if (g == null || b == null) return Page("Quest Invite", back) { Body("This invite isn’t on this phone any more.") }
+    val ctx = LocalContext.current; var naming by rememberSaveable { mutableStateOf(false) }; val decline = { got.update(g.id) { it.copy(reply = Reply.REJECTED) }; rejected(); back() }
+    fun accept() { outings.accept(b, System.currentTimeMillis(), g.decoys()); got.update(g.id) { it.copy(reply = Reply.ACCEPTED) }; reply(Entry(name = "", yes = true)); accepted() }
     if (g.organizer !in me.known) return Page("Quest Invite", back, { Btn("I Know Who Sent This", { store.update { it.copy(known = it.known + g.organizer) } }, kind = Kind.LINE); Btn("Decline", decline); Btn("Block", { store.update { it.copy(blocked = it.blocked + g.organizer) }; decline() }, kind = Kind.DARK) }) {
         Column { Head("First Invite from “${g.invite.by}”", 38, c.alert); Soft("That name is only what they typed.") }
         Card(gap = 14.dp) { Line(Glyph.WARN, "Check who sent it", "Look at the phone number or person you got it from. If you don’t know them, decline.", c.alert); Line(Glyph.LOCK, "They’re choosing a place for you to go", "You won’t see where until you get there or look at the map."); Line(Glyph.PERSON, "We don’t check anyone’s age or identity") } }
     val now = System.currentTimeMillis(); val over = g.invite.deadline <= now
     Box { Page("Quest Invite", back, { if (over) Body("This quest is over. Its Spot expired on ${date(g.invite.deadline)}.") else Btn(yes(), { if (me.hasProfile) accept() else naming = true }); Btn(no(), decline, kind = Kind.LINE) }) {
-        Column { Head(b.name, 44, c.accent); Soft("From ${b.by}, someone you know") }; ExploreFacts(b, remember { lastPlace(ctx) })
+        Column { Head(b.name, 44, c.accent); Soft("From ${b.by}, someone you know") }; ExploreFacts(b, remember { lastPlace(ctx) }); if (team != null && !over) TeamRow(crew) { pick = true }
         if (g.invite.clue.isNotBlank()) Card(gap = 4.dp) { Head("From ${b.by}"); Body(g.invite.clue) }
         Card(gap = 14.dp) { Line(Glyph.CLOCK, "Open until ${date(g.invite.deadline)}"); Line(Glyph.CHECK, "No race rules", "Stop, turn back or peek at the map any time"); Line(Glyph.WARN, "The needle points straight there", "It doesn’t know about roads, rivers or fences. Pick your own safe way.") } }
         if (naming) NameSheet("${b.by} sees this when you accept and when you find the Spot.", store, { naming = false }) { naming = false; accept() } }
@@ -136,10 +137,13 @@ fun message(q: MyQuest, link: String) = "New Spot just dropped. Ready for a Ques
 @Composable fun MyQuestPage(q: MyQuest?, me: MeStore, mine: MineStore, back: () -> Unit) { val key = remember { try { me.identity() } catch (e: Exception) { null } }; if (q == null || key == null) return Page("Your Quest", back) { Body("This quest isn’t on this phone any more.") }
     val ctx = LocalContext.current; val link = remember(q.id) { Quests.link(key, q, q.createdAt / 1000) }; var code by rememberSaveable { mutableStateOf(false) }; var sure by rememberSaveable { mutableStateOf(false) }
     Mail.Listen(q.id, q.createdAt / 1000 - 60) { m -> if (m.pubkey != key.pubkey) Quests.readEntry(m, q.invite.room)?.let { e -> mine.update(q.id) { it.copy(entries = Quests.merge(it.entries, e)) } } }
+    var bring by rememberSaveable { mutableStateOf(false) }; var asked by rememberSaveable { mutableStateOf("") }; val crews = LocalCrews.current
+    if (bring) { androidx.activity.compose.BackHandler { bring = false }; return TeamPicker(me, { bring = false }, "Send to Them", solo = false) { t -> crews?.go(t.id, q.id, q.invite.name, link); asked = t.name; bring = false } }
     if (code) { var up by remember { mutableStateOf<Boolean?>(null) }; LaunchedEffect(Unit) { while (up != true) up = withContext(Dispatchers.IO) { Mail.send(q.id, Quests.parked(key, q, System.currentTimeMillis() / 1000)) } }
         return CodePage("QR Code", remember { Quests.code(key, q, q.createdAt / 1000) }, q.invite.name, "Your friend opens spotQuest, taps Scan a Code, and points at this." + if (up == false) " You’re offline, so it won’t work yet." else "") { code = false } }
     Page("Your Quest", back, { Btn("Send by Text", { ctx.launch(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")).putExtra("sms_body", message(q, link))) }); Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Btn("QR Code", { code = true }, Modifier.weight(1f), Kind.DARK); Btn("Link", { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, message(q, link)), "Share Invite")) }, Modifier.weight(1f), Kind.DARK) } }) {
         Column { Head(q.invite.name, 44, c.accent); Soft("Explore, open until ${date(q.invite.deadline)}") }
+        Btn("Send to a Team", { bring = true }, kind = Kind.LINE, small = true); if (asked.isNotEmpty()) Soft("Sent to $asked. They see it when they open spotQuest.", size = 15)
         Head("Answers"); if (q.entries.isEmpty()) Card(gap = 4.dp) { Body("None yet"); Soft("They show up here while this screen is open.") }
         for (e in q.entries.sortedByDescending { it.at }) Card(gap = 2.dp) { Head(e.name); Soft(if (e.found) "Found it, ${date(e.at * 1000)}" else if (e.yes) "Accepted" else if (e.why.isEmpty()) "Quit" else "Quit: ${e.why}") }
         Card { Line(Glyph.LOCK, "You never see where they are", "Only that they accepted, found it, or quit"); Line(Glyph.PIN, "Your Spot: ${q.spot}", "They see its name only if you tell them") }

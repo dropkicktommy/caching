@@ -5,7 +5,9 @@ import java.util.Base64
 import kotlin.math.*
 
 @kotlinx.serialization.Serializable
-data class Fix(val time: Long, val lat: Double, val lon: Double, val accuracy: Float, val mock: Boolean = false)
+data class Fix(val time: Long, val lat: Double, val lon: Double, val accuracy: Float, val mock: Boolean = false,
+    /** Height by GPS, and above sea level if the phone can tell. Only the hike chart uses them, and they are never saved. */
+    @kotlinx.serialization.Transient val high: Float? = null, @kotlinx.serialization.Transient val sea: Float? = null)
 
 object Geo {
     private const val R = 6_371_008.8

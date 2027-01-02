@@ -11,7 +11,7 @@ import kotlin.math.abs
     override fun toString() = "BuiltIn($id)"
 }
 /** One person's Explore quest, kept on their phone. */
-@Serializable data class Outing(val id: String, val decoys: List<Decoy>, val startedAt: Long, val stage: Int = 0, val foundAt: Long = 0, val revealed: Boolean = false, val paused: Boolean = false, val from: List<Double> = emptyList())
+@Serializable data class Outing(val id: String, val decoys: List<Decoy>, val startedAt: Long, val stage: Int = 0, val foundAt: Long = 0, val revealed: Boolean = false, val paused: Boolean = false, val from: List<Double> = emptyList(), val crew: String = "")
 
 /** The direction of travel, from GPS alone. Magnets, metal and car mounts fool a phone's compass, so this takes over at driving speed. */
 class Course {

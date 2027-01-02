@@ -35,11 +35,17 @@ if find "Your Nickname" >/dev/null; then shot friend-name; adb shell input tap 5
 shot friend-sent; tap "QR Code"; sleep 2; shot friend-code; tap "Back"; tap "Remove from My List"; tap "Confirm Remove"
 tap "Race Now"; shot now-start; tap "Start a Group"; go -84.5120 39.1250 8; shot now-lobby; tap "Show Code"; sleep 1; shot now-code; tap "Back"; tap "Cancel Race"
 tap "Profile"; tap "Settings"; shot settings; tap "Accessibility"; shot settings-on; tap "Accessibility"; tap "Privacy"; shot privacy; tap "Back"; tap "Back"
-tap "Discover"; tap "Explore"; shot explore-list; tap "View One Lane Over"; shot explore-invite; tap "Tap for words"; shot explore-words; tap "Humbly Accept"; go -84.2000 39.0200 6; shot explore-live; tap "Safety"; sleep 3; shot explore-safety; tap "Back"; tap "Stop"; shot explore-stop; set -- $(find "It waits for you on Quests."); adb shell input tap $1 $(($2+120)); sleep 2; shot explore-paused; tap "Resume"; go -84.2000 39.0200 3
+tap "Retro"
+tap "Discover"; tap "Explore"; shot explore-list; tap "View One Lane Over"; shot explore-invite; tap "Tap for words"; shot explore-words
+tap "Go as a Team"; shot team-pick; adb shell input tap 540 $(find "Team name" | cut -d' ' -f2); adb shell input text "Trailmix"; adb shell input keyevent 4; tap "Create Team"; sleep 1; if find "Your Nickname" >/dev/null; then adb shell input tap 540 $(find "Nickname" | cut -d' ' -f2); adb shell input text "Dana"; adb shell input keyevent 4; tap "Save and Continue"; fi; shot team-new; tap "Back"; shot team-invite
+python3 .github/hike.py > /tmp/h.json; adb push /tmp/h.json /data/local/tmp/h.json >/dev/null; adb shell chmod 644 /data/local/tmp/h.json; adb shell run-as $P mkdir -p files/hikes; adb shell run-as $P cp /data/local/tmp/h.json files/hikes/cin-bridge.json
+tap "Humbly Accept"; go -84.2000 39.0200 6; shot explore-live; tap "Team"; shot team-live; tap "Back";
+if find "Show the climb chart" >/dev/null; then tap "Show the climb chart"; sleep 1; shot explore-chart; tap "Show the dial light"; else shot explore-chart; fi
+ tap "Safety"; sleep 3; shot explore-safety; tap "Back"; tap "Stop"; shot explore-stop; set -- $(find "It waits for you on Quests."); adb shell input tap $1 $(($2+120)); sleep 2; shot explore-paused; tap "Resume"; go -84.2000 39.0200 3
 for i in $(seq 1 8); do adb emu geo fix -84.2000 $(python3 -c "print(39.02+$i*0.0004)") >/dev/null; sleep 1; done
 if find "I’m Driving" >/dev/null; then shot explore-check; tap "I’m Driving"; fi
 for i in $(seq 9 16); do adb emu geo fix -84.2000 $(python3 -c "print(39.02+$i*0.0004)") >/dev/null; sleep 1; done; shot explore-driving
-go -84.18722 39.13111 12; shot explore-found; find "Spot Found" >/dev/null && echo "EXPLORE FOUND" || echo "EXPLORE NOT FOUND"
+go -84.18722 39.13111 12; shot explore-found; adb shell input swipe 500 1700 500 700; sleep 1; shot explore-trip; adb shell input swipe 500 1700 500 700; sleep 1; shot explore-trip2; find "Spot Found" >/dev/null && echo "EXPLORE FOUND" || echo "EXPLORE NOT FOUND"
 tap "Find Another"; shot explore-after; tap "Profile"; shot explore-profile
 for x in "Navy Retro" "Forest Modern" "Oxblood Standard" "Graphite Retro"; do set -- $x; tap "Profile"; tap "$2"; tap "$1"; shot color-$1-profile; tap "Quests"; shot color-$1-home; tap "View"; tap "Humbly Accept"; sleep 2; shot color-$1-dials; tap "Back"; tap "Back"; done
 adb logcat -d -s AndroidRuntime:E | tail -20
