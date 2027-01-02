@@ -16,7 +16,17 @@
   ],
   "sources": [
    "https://en.wikipedia.org/wiki/Cincinnati_Observatory"
-  ]
+  ],
+  "details": {
+   "stretch": "A short walk from the street",
+   "ground": "EVEN",
+   "parking": "YES",
+   "kids": "YES",
+   "free": "YES",
+   "hazard": "The lawn can be soft after rain."
+  },
+  "open": "day",
+  "look": "A star, a porch light, an old tree"
  },
  {
   "id": "cin-castle",
@@ -35,7 +45,17 @@
   ],
   "sources": [
    "https://en.wikipedia.org/wiki/Chateau_Laroche"
-  ]
+  ],
+  "details": {
+   "stretch": "A short walk from the lot",
+   "parking": "YES",
+   "kids": "YES",
+   "free": "NO",
+   "steps": "UNSURE",
+   "hazard": "There are steep drops near the walls."
+  },
+  "open": "6,7@11-17",
+  "look": "A canoe, a stone wall, a flag"
  },
  {
   "id": "cin-bridge",
@@ -54,7 +74,17 @@
   ],
   "sources": [
    "https://en.wikipedia.org/wiki/Stonelick_Covered_Bridge"
-  ]
+  ],
+  "details": {
+   "stretch": "Right beside the road",
+   "ground": "UNSURE",
+   "kids": "UNSURE",
+   "free": "YES",
+   "rv": "NO",
+   "hazard": "Cars use it, one at a time. Stay out of the lane."
+  },
+  "open": "day",
+  "look": "A barn, a horse, a bend in a creek"
  },
  {
   "id": "cin-terminal",
@@ -73,7 +103,19 @@
   ],
   "sources": [
    "https://en.wikipedia.org/wiki/Cincinnati_Union_Terminal"
-  ]
+  ],
+  "details": {
+   "stretch": "About 0.1 mi from the lot",
+   "ground": "PAVED",
+   "parking": "YES",
+   "toilets": "YES",
+   "bus": "YES",
+   "kids": "YES",
+   "free": "YES",
+   "hazard": "Parking there costs about $6."
+  },
+  "open": "day",
+  "look": "A train, something round, a clock"
  },
  {
   "id": "cin-wolf",
@@ -93,7 +135,19 @@
   "sources": [
    "https://en.wikipedia.org/wiki/Capitoline_Wolf_Statue,_Cincinnati",
    "https://www.aol.com/she-wolf-returns-eden-park-023128860.html"
-  ]
+  ],
+  "details": {
+   "stretch": "A short path from parking",
+   "ground": "PAVED",
+   "parking": "YES",
+   "toilets": "YES",
+   "kids": "YES",
+   "free": "YES",
+   "firm": "YES",
+   "hazard": "There is water close by."
+  },
+  "open": "day",
+  "look": "A duck, a dog, a hill you can see over"
  },
  {
   "id": "cin-cottage",
@@ -114,7 +168,15 @@
    "https://en.wikipedia.org/wiki/Grant_Birthplace",
    "https://www.hmdb.org/m.asp?m=45032",
    "https://clui.org/projects/executive-decisions/presidential-gallery/ulysses-s-grant"
-  ]
+  ],
+  "details": {
+   "stretch": "Right beside the road",
+   "kids": "YES",
+   "free": "YES",
+   "hazard": "The road has traffic."
+  },
+  "open": "day",
+  "look": "A boat, a flag, a porch swing"
  },
  {
   "id": "cin-fountain",
@@ -133,7 +195,20 @@
   ],
   "sources": [
    "https://en.wikipedia.org/wiki/Tyler_Davidson_Fountain"
-  ]
+  ],
+  "details": {
+   "stretch": "On an open square",
+   "ground": "PAVED",
+   "parking": "YES",
+   "toilets": "YES",
+   "bus": "YES",
+   "kids": "YES",
+   "free": "YES",
+   "firm": "YES",
+   "hazard": "Parking there costs money."
+  },
+  "open": "any",
+  "look": "Something green, a pigeon, a street musician"
  },
  {
   "id": "cin-span",
@@ -152,6 +227,16 @@
   ],
   "sources": [
    "https://en.wikipedia.org/wiki/John_A._Roebling_Suspension_Bridge"
-  ]
+  ],
+  "details": {
+   "stretch": "Up to 0.3 mi from either side",
+   "ground": "PAVED",
+   "bus": "UNSURE",
+   "free": "YES",
+   "rv": "NO",
+   "hazard": "Stay on the walkway. Traffic runs beside it."
+  },
+  "open": "any",
+  "look": "Something blue, a lion, a boat"
  }
 ]

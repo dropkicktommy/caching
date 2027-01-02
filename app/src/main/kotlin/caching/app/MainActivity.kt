@@ -35,37 +35,62 @@ import java.text.DateFormat
 import java.util.Date
 import java.util.UUID
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val arriving = mutableStateOf<String?>(null)
+    /** A tapped link, or a message shared from a texting app. */
+    private fun take(i: Intent?) { val t = when (i?.action) { Intent.ACTION_VIEW -> i.dataString; Intent.ACTION_SEND -> i.getStringExtra(Intent.EXTRA_TEXT); else -> null }; if (t != null && i!!.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) arriving.value = t }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); take(intent) }
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState); enableEdgeToEdge()
-        val store = SpotStore(File(filesDir, "spots.json")); val me = MeStore(File(filesDir, "me.json")); val outings = OutingStore(File(filesDir, "outings.json"))
-        setContent { App(store, me, outings) }
+        super.onCreate(savedInstanceState); enableEdgeToEdge(); if (savedInstanceState == null) take(intent); val kept = Kept.of(this)
+        setContent { App(kept.spots, kept.me, kept.outings, kept.got, kept.mine, kept.now, arriving.value) { arriving.value = null } }
     }
 }
+/** The app's files, opened once however many times its window is rebuilt. */
+class Kept private constructor(dir: File) { val spots = SpotStore(File(dir, "spots.json")); val me = MeStore(File(dir, "me.json")); val outings = OutingStore(File(dir, "outings.json")); val got = GotStore(File(dir, "got.json")); val mine = MineStore(File(dir, "mine.json")); val now = NowStore(File(dir, "now.json"), me)
+    companion object { @Volatile private var it: Kept? = null; fun of(ctx: android.content.Context) = it ?: synchronized(this) { it ?: Kept(ctx.applicationContext.filesDir).also { k -> it = k } } } }
 
-/** [screen] is a name, plus a spot id when recording that spot again. */
-@Composable fun App(store: SpotStore, me: MeStore, outings: OutingStore) {
-    val my by me.me.collectAsState()
+private fun side(f: File?) = f ?: File.createTempFile("t", ".json").also { it.delete() }
+
+/** [screen] is a name, plus the id of a spot or quest it's about. */
+@Composable fun App(store: SpotStore, me: MeStore, outings: OutingStore, got: GotStore = remember { GotStore(side(null)) }, mine: MineStore = remember { MineStore(side(null)) }, now: NowStore = remember { NowStore(side(null), me) }, arriving: String? = null, taken: () -> Unit = {}) {
+    val my by me.me.collectAsState(); val ctx = LocalContext.current
     var screen by rememberSaveable { mutableStateOf(if (my.welcomed) "Quests" else "Welcome") }; var again by rememberSaveable { mutableStateOf<String?>(null) }
-    val spots by store.spots.collectAsState()
-    val out by outings.outings.collectAsState(); var from by rememberSaveable { mutableStateOf("Quests") }; var kind by rememberSaveable { mutableStateOf("All") }
-    fun go(s: String, id: String? = null) { if (s == "Explore") from = screen; again = id; screen = s }
-    val back = when (screen) { "Record a Spot" -> "Create Quest"; "Welcome", "Quests" -> null; "Explore" -> from; else -> "Quests" }
-    AppTheme(my.theme, my.look, my.color) {
+    val spots by store.spots.collectAsState(); val out by outings.outings.collectAsState(); val invites by got.all.collectAsState(); val sent by mine.all.collectAsState(); val race by now.game.collectAsState()
+    var from by rememberSaveable { mutableStateOf("Quests") }; var kind by rememberSaveable { mutableStateOf("All") }; var filters by rememberSaveable { mutableStateOf(listOf<String>()) }; var wrong by rememberSaveable { mutableStateOf("") }; var join by remember { mutableStateOf<Room?>(null) }; var fetch by remember { mutableStateOf<caching.core.LinkMessage?>(null) }; val main = rememberCoroutineScope()
+    val parent = mapOf("Record a Spot" to "Saved Spots", "Saved Spots" to "Create Quest", "Create Explore" to "Create Quest", "Privacy" to "Settings", "Explore Privacy" to "Privacy", "Settings" to "Profile")
+    fun go(s: String, id: String? = null) { if (s == "Explore" && screen != "Explore") from = screen; if (s == "Record a Spot") from = screen; if (s != "Race Now") join = null; again = id; screen = s }
+    val back: String? = when (screen) { "Welcome" -> if (my.welcomed) "Settings" else null; "Quests" -> null; "Explore" -> from; "Record a Spot" -> if (from == "Explore") "Quests" else if (from in setOf("Create Explore", "Create Quest")) from else "Saved Spots"; else -> parent[screen] ?: "Quests" }
+    fun take(text: String) { when (val a = receive(text, my, got)) { is Arrived.No -> wrong = a.why; is Arrived.Quest -> { screen = "Quests"; go("Explore", a.id) }; is Arrived.Fetch -> fetch = a.code; is Arrived.Join -> if (race != null && race!!.room != a.room) wrong = "You’re already in a race. Leave it first." else { go("Race Now"); join = a.room } } }
+    LaunchedEffect(arriving) { if (arriving != null) { if (!my.welcomed) { me.update { it.copy(welcomed = true) }; screen = "Quests" }; take(arriving); taken() } }
+    fun answer(id: String, e: Entry) = got.update(id) { it.copy(entry = e.copy(name = me.me.value.nickname.ifBlank { "Someone" }, at = maxOf(System.currentTimeMillis() / 1000, (it.entry?.at ?: 0) + 1)), delivered = false, foundAt = if (e.found) System.currentTimeMillis() else it.foundAt, reply = if (e.yes) Reply.ACCEPTED else Reply.REJECTED) }
+    Replies(got, me)
+    AppTheme(my.theme, my.look, my.color) { CompositionLocalProvider(LocalMe provides my) {
         BackHandler(back != null) { go(back!!) }
-        key(screen) {
+        Box { key(screen) {
             when (screen) {
                 "Welcome" -> Welcome({ me.update { it.copy(welcomed = true) }; go("Quests") }, { me.update { it.copy(welcomed = true) }; go("Sample Quest") })
-                "Discover" -> Discover(::go, kind, { kind = it }, out, { go("Explore", it) }) { go("Sample Quest") }
-                "Explore" -> key(again) { ExploreQuest(again ?: "", outings, { go(from) }) { kind = "Explore"; go("Discover") } }
-                "Profile" -> Profile(my, me, out, ::go)
+                "Discover" -> Discover(::go, kind, { kind = it }, out, filters.toSet(), { f -> filters = if (f in filters) filters - f else filters + f }, { go("Explore", it) }) { go("Sample Quest") }
+                "Explore" -> key(again) { val b = BuiltIns.all(ctx).firstOrNull { it.id == again }; val g = invites.firstOrNull { it.id == again }; val more = { kind = "Explore"; filters = emptyList(); go("Discover") }
+                    if (b == null && out.none { it.id == again }) FriendInvite(g, my, me, got, outings, { go("Quests") }) { e -> answer(again!!, e) }
+                    else ExploreQuest(b ?: remember(again) { g?.goal() }, outings, me, { go(from) }, more, { go("Record a Spot") }, { go("Quests") }) { e -> if (g != null) answer(g.id, e) } }
+                "Profile" -> Profile(my, me, out, invites, ::go)
+                "Settings" -> SettingsPage(my, me, { go("Profile") }, ::go)
+                "Privacy" -> PrivacyPage({ go("Settings") }, ::go)
+                "Explore Privacy" -> ExplorePrivacy({ go("Privacy") })
                 "Sample Quest" -> SampleRace { go("Quests") }
-                "Create Quest" -> SavedSpots(spots, store.damaged, { go("Quests") }, { go("Record a Spot", it) }, store::delete)
-                "Record a Spot" -> RecordSpot(spots.firstOrNull { it.id == again }, { go("Create Quest") }) { store.save(it); go("Create Quest") }
-                else -> Races(::go, out) { go("Explore", it) }
+                "Create Quest" -> QuestTypes(::go) { go("Quests") }
+                "Create Explore" -> CreateExplore(spots, my, me, mine, { go("Create Quest") }, { go("Record a Spot") }) { go("Your Quest", it) }
+                "Your Quest" -> MyQuestPage(sent.firstOrNull { it.id == again }, me, mine) { go("Quests") }
+                "Race Now" -> RaceNow(my, me, now, outings, join, { go("Quests") }, { kind = "Explore"; go("Discover") }, { wrong = it }, ::take)
+                "Saved Spots" -> SavedSpots(spots, store.damaged, { go("Create Quest") }, { go("Record a Spot", it) }, store::delete)
+                "Record a Spot" -> RecordSpot(spots.firstOrNull { it.id == again }, { go(back!!) }) { store.save(it); go(if (from == "Create Explore") from else "Saved Spots") }
+                else -> Races(::go, out, invites, sent, race != null, ::take, { wrong = it }, { kind = "Explore"; filters = listOf("Open Now"); go("Discover") }) { s, id -> go(s, id) }
             }
         }
+        fetch?.let { f -> Fetching(f, { fetch = null }) { l -> main.launch { if (fetch === f) { fetch = null; take(l) } } } }
+        if (wrong.isNotEmpty()) Sheet("Invite Not Opened", { wrong = "" }) { Body(wrong); Btn("OK", { wrong = "" }) } } }
     }
 }
 
@@ -78,7 +103,7 @@ class MainActivity : ComponentActivity() {
             if (back != null) Round(Glyph.BACK, "Back", skin = skin, onClick = back)
             if (brand) Brand(38, Modifier.weight(1f)) else if (skin != null) Box(Modifier.weight(1f)) { Plate(skin, Modifier, 24.dp, "title", skin.ground) { Head(title, 25, c.text, Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) } } else Head(big ?: title, if (big == null) 28 else if (title == "Profile" && big != title) 44 else 38, c.text, Modifier.weight(1f))
             action()
-            Round(Glyph.NOTE, "Feedback", outlined = true, skin = skin) { sendFeedback(ctx, title) }
+            Beta(skin) { sendFeedback(ctx, title) }
         }
         Column(Modifier.weight(1f).then(if (dials) Modifier else Modifier.verticalScroll(rememberScrollState())).padding(bottom = if (dials) 0.dp else 16.dp), Arrangement.spacedBy(14.dp), content = content)
         Column(Modifier.padding(top = 10.dp, bottom = 16.dp), Arrangement.spacedBy(10.dp), content = bottom)
@@ -101,32 +126,23 @@ private fun sendFeedback(ctx: android.content.Context, screen: String) {
 
 internal fun date(t: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(t))
 
-/** Storyboard 3.2. The map, the meeting point and steps 2 and 3 come with race creation. */
-@Composable private fun SavedSpots(spots: List<Spot>, damaged: Boolean, back: () -> Unit, record: (String?) -> Unit, delete: (String) -> Unit) {
-    val now = System.currentTimeMillis(); var race by rememberSaveable { mutableStateOf("") }
-    var open by rememberSaveable { mutableStateOf(spots.firstOrNull { it.usableAt(now) }?.id) }; var sure by remember(open) { mutableStateOf(false) }
-    Page("Create Quest", back, { Soft("This build stops here. Quest rules, prizes and invites come next."); Btn("Use This Spot", {}, enabled = false) }) {
-        Soft("Step 1 of 3: Race finish")
-        Field("Quest name", race, { race = it })
-        Row(verticalAlignment = Alignment.CenterVertically) { Head("Saved Spots", modifier = Modifier.weight(1f)); Btn("Record a Spot", { record(null) }, Modifier, Kind.LINE, small = true) }
+/** A Spot to choose from, with what's known about it once it's chosen. */
+@Composable fun Pick(s: Spot, on: Boolean, now: Long, more: @Composable ColumnScope.() -> Unit = {}, pick: () -> Unit) { val ready = s.usableAt(now); val shape = RoundedCornerShape(16.dp); val ends = Visits.expiresAt(s.visit.at)
+    Column(Modifier.fillMaxWidth().clip(shape).background(c.card).border(2.dp, if (on) c.accent else c.line, shape).clickable { pick() }.semantics { selected = on; role = Role.RadioButton }.padding(14.dp), Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.heightIn(min = 40.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Box(Modifier.size(22.dp).border(if (on) 7.dp else 2.dp, if (on) c.accent else c.line, CircleShape))
+            Column(Modifier.weight(1f)) { Body(s.name); Soft(if (ready) "Good until ${date(ends)}" else "Recorded ${date(s.visit.at)}", size = 15) }
+            androidx.compose.material3.Text(if (ready) "Ready" else "Expired", color = if (ready) c.accent else c.alert, fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold) }
+        if (on) more() } }
+
+/** Storyboard 3.5's list of Spots. */
+@Composable private fun SavedSpots(spots: List<Spot>, damaged: Boolean, back: () -> Unit, record: (String?) -> Unit, delete: (String) -> Unit) { val now = System.currentTimeMillis(); var open by rememberSaveable { mutableStateOf(spots.firstOrNull { it.usableAt(now) }?.id) }; var sure by remember(open) { mutableStateOf(false) }
+    Page("Saved Spots", back, { Btn("Record a Spot", { record(null) }) }) {
         if (damaged) Line(Glyph.WARN, "Your saved spots couldn’t be read", "A copy was kept on this phone", c.alert)
         if (spots.isEmpty()) Body("A finish has to be a spot you’ve stood at, so racers are never sent somewhere a person can’t reach.")
-        for (s in spots) { val ready = s.usableAt(now); val on = open == s.id; val shape = RoundedCornerShape(16.dp)
-            Column(Modifier.fillMaxWidth().clip(shape).background(c.card).border(2.dp, if (on) c.accent else c.line, shape).clickable { open = s.id }.semantics { selected = on; role = Role.RadioButton }.padding(14.dp), Arrangement.spacedBy(10.dp)) {
-                Row(Modifier.heightIn(min = 40.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                    Box(Modifier.size(22.dp).border(if (on) 7.dp else 2.dp, if (on) c.accent else c.line, CircleShape))
-                    Column(Modifier.weight(1f)) { Body(s.name); Soft("Recorded ${date(s.visit.at)}", size = 15) }
-                    androidx.compose.material3.Text(if (ready) "Ready" else "Visit again", color = if (ready) c.accent else c.alert, fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                }
-                if (on) {
-                    Soft((listOf(s.place.text, s.wayIn, s.lastStretch, s.safeHours).filter { it.isNotBlank() } + "Good until ${date(Visits.expiresAt(s.visit.at))}").joinToString("\n"), size = 15)
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Btn("Record Again", { record(s.id) }, Modifier.weight(1f), Kind.LINE, small = true); Btn(if (sure) "Confirm Delete" else "Delete", { if (sure) delete(s.id) else sure = true }, Modifier.weight(1f), Kind.LINE, small = true)
-                    }
-                }
-            }
-        }
-        Line(Glyph.LOCK, "Only you can see these", "Racers get bearing and distance, never a map")
+        for (s in spots) Pick(s, open == s.id, now, {
+            Soft((listOf(s.place.text, if (s.wayIn.isEmpty()) "" else "Way in: ${s.wayIn.lowercase()}", s.details.copy(stretch = s.lastStretch).way, s.details.sums, s.details.wheels, s.details.hazard, s.safeHours).filter { it.isNotBlank() } + if (s.usableAt(now)) "Recorded ${date(s.visit.at)}" else "Go stand there again to use it").joinToString("\n"), size = 15)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Btn("Record Again", { record(s.id) }, Modifier.weight(1f), Kind.LINE, small = true); Btn(if (sure) "Confirm Delete" else "Delete", { if (sure) delete(s.id) else sure = true }, Modifier.weight(1f), Kind.LINE, small = true) } }) { open = s.id }
+        Line(Glyph.LOCK, "Only you can see these", "Friends get direction and distance. They see a map only if they ask for one.")
     }
 }
 
@@ -139,23 +155,36 @@ internal fun date(t: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).forma
     var step by remember { mutableStateOf(recorder.step) }; var progress by remember { mutableFloatStateOf(0f) }
     var name by rememberSaveable { mutableStateOf(old?.name ?: "") }; var place by rememberSaveable { mutableStateOf(if (old?.place == Place.REMOTE) "Remote" else if (old != null) "Public" else "") }
     var way by rememberSaveable { mutableStateOf(old?.wayIn ?: "") }; var last by rememberSaveable { mutableStateOf(old?.lastStretch ?: "") }; var hours by rememberSaveable { mutableStateOf(old?.safeHours ?: "") }
+    var d by remember { mutableStateOf(old?.details ?: Details()) }; var step2 by rememberSaveable { mutableStateOf("") }
     // Coming back from the phone's settings
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { if (Gps.override == null) ok = allowed(); onPauseOrDispose {} }
     if (ok) LaunchedEffect(Unit) { Gps.fixes(ctx).collect { step = recorder.add(it); progress = recorder.progress } }
     val done = step == RecordStep.DONE
-    val missing = when { !done -> null; name.isBlank() -> "Add a name to save"; place.isEmpty() -> "Choose public or remote to save"; way.isEmpty() -> "Choose a way in to save"; hours.removePrefix("Open ").isBlank() -> "Choose safe hours to save"; else -> "" }
+    val missing = when { !done -> null; name.isBlank() -> "Add a name to go on"; place.isEmpty() -> "Choose public or remote to go on"; way.isEmpty() -> "Choose a way in to go on"; hours.removePrefix("Open ").isBlank() -> "Choose safe hours to go on"; else -> "" }
 
     // Leaving would lose a location the organizer may have hiked to, so it takes a second step.
     var leaving by rememberSaveable { mutableStateOf(false) }
     val leave = { if (done) leaving = true else back() }
-    BackHandler(done) { leaving = !leaving }
+    BackHandler(done) { if (step2 == "Access") step2 = "Details" else if (step2 == "Details") step2 = "" else leaving = !leaving }
+    val keep = { more: Details -> save(Spot(old?.id ?: UUID.randomUUID().toString(), name.trim(), recorder.stop!!, recorder.accuracy, recorder.visit!!, if (place == "Remote") Place.REMOTE else Place.PUBLIC, way, last.trim(), hours, more.copy(hazard = more.hazard.trim(), access = more.access.trim()))) }
+    if (step2 == "Details") return Page("Spot Details", { step2 = "" }, { Btn("Save Spot", { keep(d) }); Btn("Skip", { keep(old?.details ?: Details()) }, kind = Kind.LINE) }) {
+        Soft("Helps people decide. “Not sure” is a fine answer, and nothing here says where it is."); val a = Answer.entries
+        Ask("Parking", a, d.parking, Answer::text) { d = d.copy(parking = it) }; Ask("Bathrooms", a, d.toilets, Answer::text) { d = d.copy(toilets = it) }; Ask("Bus or train", a, d.bus, Answer::text) { d = d.copy(bus = it) }; Ask("Room for an RV", a, d.rv, Answer::text) { d = d.copy(rv = it) }; Ask("Kids OK", a, d.kids, Answer::text) { d = d.copy(kids = it) }; Ask("Free to visit", a, d.free, Answer::text) { d = d.copy(free = it) }
+        Choices("Ground", Ground.entries.map { it.text }, d.ground.text) { g -> d = d.copy(ground = Ground.entries.first { it.text == g }) }
+        Field("Hazards, shown before anyone accepts", d.hazard, { d = d.copy(hazard = it) }, "Stay back from the edge", 120, 2)
+        Open("Wheels and Access", "Steps, surface, slope, gates, van parking") { step2 = "Access" } }
+    if (step2 == "Access") return Page("Wheels and Access", { step2 = "Details" }, { Btn("Save", { step2 = "Details" }) }) { val a = Answer.entries
+        Soft("For wheelchairs, strollers and carts. If you skip it, people see “access unknown.”")
+        Ask("Firm surface", a, d.firm, Answer::text) { d = d.copy(firm = it) }; Ask("Step-free", a, when (d.steps) { Answer.YES -> Answer.NO; Answer.NO -> Answer.YES; else -> Answer.UNSURE }, Answer::text) { d = d.copy(steps = when (it) { Answer.YES -> Answer.NO; Answer.NO -> Answer.YES; else -> Answer.UNSURE }) }; Ask("32 in gate or none", a, d.gate, Answer::text) { d = d.copy(gate = it) }; Ask("Van parking", a, d.van, Answer::text) { d = d.copy(van = it) }; Ask("Accessible toilet", a, d.fitted, Answer::text) { d = d.copy(fitted = it) }
+        Choices("Steepest Part", Slope.entries.map { it.text }, d.slope.text) { s -> d = d.copy(slope = Slope.entries.first { it.text == s }) }
+        Field("Anything else", d.access, { d = d.copy(access = it) }, "Gravel for the last 50 ft", 120, 2); Card { Line(Glyph.WARN, "Nobody sees an “accessible” badge", "They see your answers, and decide", c.alert) } }
     Page("Record a Spot", leave, {
         if (leaving) { Head("Unsaved Spot", color = c.alert); Soft("You’d have to come back here to record it again.")
             Btn("Keep Editing", { leaving = false }); Btn("Discard Spot", back, kind = Kind.LINE)
         } else if (!ok) Btn(if (refused) "Open Phone Settings" else "Allow Precise Location", {
             if (refused) ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:${ctx.packageName}"))) else ask.launch(arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION))
         }) else { if (!missing.isNullOrEmpty()) Soft(missing)
-            Btn("Save Spot", { save(Spot(old?.id ?: UUID.randomUUID().toString(), name.trim(), recorder.stop!!, recorder.accuracy, recorder.visit!!, if (place == "Remote") Place.REMOTE else Place.PUBLIC, way, last.trim(), hours)) }, enabled = missing == "") }
+            Btn("Next: Spot Details", { step2 = "Details" }, enabled = missing == "") }
     }) {
         Card {
             when {
@@ -178,6 +207,6 @@ internal fun date(t: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).forma
         Field("Last stretch, shown to racers", last, { last = it }, "0.4 mi walk on a gravel path")
         Choices("Safe Hours", listOf("Any hour", "Daylight only", "Set hours"), if (hours.startsWith("Open ")) "Set hours" else hours) { hours = if (it == "Set hours") "Open " else it }
         if (hours.startsWith("Open ")) Field("Open hours", hours.removePrefix("Open "), { hours = "Open $it" }, "6 AM to 10 PM")
-        Line(Glyph.LOCK, "Post your quest once you’re somewhere safe", "Saved on this phone for 6 months")
+        Line(Glyph.LOCK, "Send your quest once you’re somewhere safe", "Saved on this phone for 6 months")
     }
 }

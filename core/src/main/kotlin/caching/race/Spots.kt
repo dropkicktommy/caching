@@ -18,7 +18,7 @@ import java.time.ZoneOffset
 /** A finish the organizer recorded in person. It stays on the organizer's phone. */
 @Serializable data class Spot(
     val id: String, val name: String, val stop: Stop, val accuracy: Float, val visit: Visit,
-    val place: Place, val wayIn: String = "", val lastStretch: String = "", val safeHours: String = "Any hour",
+    val place: Place, val wayIn: String = "", val lastStretch: String = "", val safeHours: String = "Any hour", val details: Details = Details(),
 ) {
     override fun toString() = "Spot($id)"
     fun usableAt(time: Long) = !Visits.expired(visit.at, time)

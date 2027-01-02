@@ -6,12 +6,12 @@ import kotlinx.serialization.Serializable
 import kotlin.math.abs
 
 /** A quest that comes with the app. Nobody from spotQuest has stood there, so [radius] is generous and the story carries its sources. */
-@Serializable data class BuiltIn(val id: String, val name: String, val kind: String, val lat: Double, val lon: Double, val radius: Double, val hours: String, val access: String, val place: String, val story: List<String>, val sources: List<String>, val remote: String = "") {
+@Serializable data class BuiltIn(val id: String, val name: String, val kind: String, val lat: Double, val lon: Double, val radius: Double, val hours: String, val access: String, val place: String, val story: List<String>, val sources: List<String>, val remote: String = "", val details: Details = Details(), val open: String = "day", val look: String = "", val by: String = "") {
     val stop get() = Stop(lat, lon)
     override fun toString() = "BuiltIn($id)"
 }
 /** One person's Explore quest, kept on their phone. */
-@Serializable data class Outing(val id: String, val decoys: List<Decoy>, val startedAt: Long, val stage: Int = 0, val foundAt: Long = 0, val revealed: Boolean = false)
+@Serializable data class Outing(val id: String, val decoys: List<Decoy>, val startedAt: Long, val stage: Int = 0, val foundAt: Long = 0, val revealed: Boolean = false, val paused: Boolean = false, val from: List<Double> = emptyList())
 
 /** The direction of travel, from GPS alone. Magnets, metal and car mounts fool a phone's compass, so this takes over at driving speed. */
 class Course {
@@ -29,6 +29,8 @@ class Course {
 /** Words for a driver, who should be listening and not looking. */
 object Spoken {
     fun turn(relative: Double): String { val r = (relative + 540) % 360 - 180; val side = if (r < 0) "left" else "right"
-        return when { abs(r) < 20 -> "Straight ahead"; abs(r) < 60 -> "Bear $side"; abs(r) < 130 -> "To your $side"; else -> "Behind you" } }
+        return when { abs(r) < 20 -> "Straight ahead"; abs(r) < 60 -> "Ahead and $side"; abs(r) < 130 -> "To your $side"; else -> "Behind you" } }
+    /** Where to turn, as a clock face: 12 is straight ahead. */
+    fun clock(relative: Double): String { val h = (((relative % 360 + 360) % 360 + 15) / 30).toInt() % 12; return "${if (h == 0) 12 else h} o’clock" }
     fun compass(bearing: Double) = listOf("north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest")[(((bearing + 22.5) % 360) / 45).toInt()]
 }

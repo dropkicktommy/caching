@@ -13,7 +13,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import caching.race.Outing
+import caching.race.*
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -47,17 +47,24 @@ import java.util.*
     if (more) Soft("Meeting point 14 mi, NE\nAbout 400 mi from there to the finish")
 }
 
-@Composable fun Races(go: (String) -> Unit, outings: List<Outing>, explore: (String) -> Unit) = Page("Quests", big = "spotQuest", brand = true, tabs = go, action = { Btn("Create", { go("Create Quest") }, Modifier, small = true) }) {
-    val ctx = LocalContext.current; for (o in outings.filter { it.foundAt == 0L }) BuiltIns.all(ctx).firstOrNull { it.id == o.id }?.let { b ->
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.gold).clickable { explore(b.id) }.semantics { role = Role.Button }.padding(18.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Head(b.name, 30, c.ink); Text("Exploring, no clock", color = c.ink, fontWeight = FontWeight.SemiBold); Text("Tap to pick it back up", color = c.ink) }; Icon(Glyph.CHEVRON, c.ink, 28.dp) } }
-    Head("Invites"); Card(gap = 4.dp) { Body("No invites yet"); Soft("To join one, tap the link a friend texts you. It opens here.") }
-    Head("Organized by You"); Card(gap = 4.dp) { Body("No quests yet"); Soft("Creating one starts with a Spot you’ve stood at.") }
+@Composable fun Races(go: (String) -> Unit, outings: List<Outing>, invites: List<Got>, sent: List<MyQuest>, racing: Boolean, take: (String) -> Unit, no: (String) -> Unit, near: () -> Unit, open: (String, String) -> Unit) = Page("Quests", big = "spotQuest", brand = true, tabs = go, action = { Btn("Create", { go("Create Quest") }, Modifier, small = true) }) {
+    val ctx = LocalContext.current; val goals = remember(invites.map { it.id }) { invites.mapNotNull { it.goal() } }; val here = remember { lastPlace(ctx) }; val live = outings.filter { it.foundAt == 0L }.mapNotNull { o -> (BuiltIns.all(ctx) + goals).firstOrNull { it.id == o.id }?.let { o to it } }
+    if (racing) Active("Race Now", "You’re in a race", "Tap for your dials") { go("Race Now") }
+    for ((o, b) in live) if (!o.paused) Active(b.name, "Exploring, no clock", "Tap to pick it back up") { open("Explore", b.id) }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { Btn("Race Now", { go("Race Now") }, Modifier.weight(1f), Kind.LINE); Btn("Near Me Today", near, Modifier.weight(1f), Kind.LINE) }
+    if (live.any { it.first.paused }) { Head("Paused"); for ((o, b) in live) if (o.paused) Card { Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Head(b.name, 26); Soft("Explore" + (here?.let { ", about ${roughly(miles(it, b))} mi to go" } ?: "")) }; Btn("Resume", { open("Explore", b.id) }, Modifier, Kind.LINE, small = true) } } }
+    val waiting = invites.filter { g -> g.reply == Reply.NEW && goals.any { it.id == g.id } && g.invite.deadline > System.currentTimeMillis() }
+    Head("Invites"); for (g in waiting) Card { Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Head(g.invite.name, 26); Soft("Explore, from ${g.invite.by}") }; Btn("View", { open("Explore", g.id) }, Modifier.semantics { contentDescription = "View ${g.invite.name}" }, Kind.LINE, small = true) } }
+    if (waiting.isEmpty()) Card(gap = 4.dp) { Body("No invites yet"); Soft("When a friend texts you one, copy the whole message and paste it here.") }; InviteTools(take, no)
+    Head("Organized by You"); for (q in sent) Card { Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Head(q.invite.name, 26); Soft(if (q.entries.isEmpty()) "Explore, no answers yet" else "Explore, ${q.entries.count { it.yes }} accepted, ${q.entries.count { it.found }} found") }; Btn("View", { open("Your Quest", q.id) }, Modifier.semantics { contentDescription = "View ${q.invite.name}" }, Kind.LINE, small = true) } }
+    if (sent.isEmpty()) Card(gap = 4.dp) { Body("No quests yet"); Soft("Creating one starts with a Spot you’ve stood at.") }
     Head("Sample Quest"); SampleCard({ go("Sample Quest") }, false)
 }
+@Composable private fun Active(t: String, a: String, b: String, open: () -> Unit) = Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.gold).clickable(onClick = open).semantics { role = Role.Button }.padding(18.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Head(t, 30, c.ink); Text(a, color = c.ink, fontWeight = FontWeight.SemiBold); Text(b, color = c.ink) }; Icon(Glyph.CHEVRON, c.ink, 28.dp) }
 
-@Composable fun Discover(go: (String) -> Unit, kind: String, pick: (String) -> Unit, outings: List<Outing>, explore: (String) -> Unit, sample: () -> Unit) = Page("Discover", big = "Discover", tabs = go) {
+@Composable fun Discover(go: (String) -> Unit, kind: String, pick: (String) -> Unit, outings: List<Outing>, filters: Set<String>, flip: (String) -> Unit, explore: (String) -> Unit, sample: () -> Unit) = Page("Discover", big = "Discover", tabs = go) {
     Toggle(listOf("All", "Races", "Explore"), kind, pick)
-    if (kind != "Races") { if (kind == "All") Head("Built-In Quests"); BuiltInList(outings, explore) }
+    if (kind != "Races") { if (kind == "All") Head("Built-In Quests"); BuiltInList(outings, kind == "Explore", filters, flip, explore) }
     if (kind == "Explore") return@Page
     if (kind == "All") Head("Public Races")
     Card(gap = 4.dp) { Body("No open races yet"); Soft("Public races open after private ones have been tested with friends. You’ll be able to search here by name, distance and date.") }
@@ -68,9 +75,8 @@ import java.util.*
 
 @Composable fun Stat(label: String, value: String, modifier: Modifier, accent: Boolean = false) = Column(modifier.clip(RoundedCornerShape(16.dp)).background(c.card).padding(14.dp)) { Soft(label, size = 15); Head(value, 28, if (accent) c.accent else c.text) }
 @Composable private fun Info(t: String, sub: String) = Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card).padding(horizontal = 16.dp, vertical = 14.dp)) { Body(t); Soft(sub, size = 15) }
-@Composable private fun Open(t: String, sub: String, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Body(t); Soft(sub, size = 15) }; Icon(Glyph.CHEVRON) }
 
-@Composable fun Profile(me: Me, store: MeStore, outings: List<Outing>, go: (String) -> Unit) {
+@Composable fun Profile(me: Me, store: MeStore, outings: List<Outing>, invites: List<Got>, go: (String) -> Unit) {
     var editing by rememberSaveable { mutableStateOf(!me.hasProfile) }; var name by rememberSaveable { mutableStateOf(me.nickname) }; var failed by remember { mutableStateOf(false) }
     Page("Profile", big = me.nickname.ifEmpty { "Profile" }, tabs = go) {
         if (me.hasProfile) Soft("Racing since ${SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date(me.since))}")
@@ -84,10 +90,9 @@ import java.util.*
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Stat("Points", "${outings.count { it.foundAt > 0 }}", Modifier.weight(1f)); Stat("Wins", "0", Modifier.weight(1f), true); Stat("Miles", "0", Modifier.weight(1f)) }
         Head("Quest History"); val done = outings.filter { it.foundAt > 0 }.sortedByDescending { it.foundAt }; val ctx = LocalContext.current
         if (done.isEmpty()) Soft("Quests you finish show up here. Each one is worth 1 point.")
-        for (o in done) BuiltIns.all(ctx).firstOrNull { it.id == o.id }?.let { b -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Body(b.name); Soft(b.place, size = 15) }; Soft(date(o.foundAt), size = 15) } }
+        val goals = remember(invites.map { it.id }) { invites.mapNotNull { it.goal() } }; for (o in done) (BuiltIns.all(ctx) + goals).firstOrNull { it.id == o.id }?.let { b -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Body(b.name); Soft(b.place.ifEmpty { "From ${b.by}" }, size = 15) }; Soft(date(o.foundAt), size = 15) } }
         if (me.hasProfile && !editing) Open("Nickname", me.nickname) { editing = true }
-        Info("Quest Phone", "This phone"); Info("Identity Backup", "Coming in a later build"); Info("Payment Handle", "Coming in a later build"); Info("Following", "Nobody yet")
-        Open("About spotQuest", "How a quest works") { go("Welcome") }
+        Info("Phone, Backup and Payment", "This phone. Backup and payment come in a later build."); Open("Settings", "Accessibility and privacy") { go("Settings") }
         Choices("Dials", Looks, me.look) { t -> store.update { it.copy(look = t) } }
         Head("Color"); Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             for ((n, h) in Hues) { val on = me.color == n

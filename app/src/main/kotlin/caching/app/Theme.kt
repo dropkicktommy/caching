@@ -76,9 +76,9 @@ enum class Kind { GOLD, DARK, LINE }
 @Composable fun Card(modifier: Modifier = Modifier, gap: Dp = 8.dp, content: @Composable ColumnScope.() -> Unit) =
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card).padding(16.dp), Arrangement.spacedBy(gap), content = content)
 
-@Composable fun Field(label: String, value: String, onChange: (String) -> Unit, hint: String = "") = Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+@Composable fun Field(label: String, value: String, onChange: (String) -> Unit, hint: String = "", max: Int = 60, lines: Int = 1) = Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
     Soft(label, Modifier.clearAndSetSemantics {}) // the field already says it
-    BasicTextField(value, { if (it.length <= 60) onChange(it) }, Modifier.fillMaxWidth().semantics { contentDescription = label }, singleLine = true,
+    BasicTextField(value, { onChange(it.take(max)) }, Modifier.fillMaxWidth().semantics { contentDescription = label }, singleLine = lines == 1, maxLines = lines,
         textStyle = LocalTextStyle.current, cursorBrush = SolidColor(c.accent), keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         decorationBox = { inner -> Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).border(2.dp, c.line, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp), Alignment.CenterStart) { if (value.isEmpty() && hint.isNotEmpty()) Soft(hint); inner() } })
 }
@@ -95,7 +95,7 @@ enum class Kind { GOLD, DARK, LINE }
 }
 private fun Modifier.selectableGroup() = semantics { isTraversalGroup = true }
 
-enum class Glyph { BACK, NOTE, CHECK, LOCK, WARN, CHEVRON, FLAG, SEARCH, PERSON, CALENDAR, CLOCK, PIN }
+enum class Glyph { BACK, NOTE, CHECK, LOCK, WARN, CHEVRON, FLAG, SEARCH, PERSON, CALENDAR, CLOCK, PIN, WAY, AIM, TOUR }
 @Composable fun Icon(g: Glyph, color: Color = c.text, size: Dp = 20.dp) = Canvas(Modifier.size(size)) {
     val u = this.size.width / 20; val s = Stroke(2.2f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
     fun line(vararg p: Float, close: Boolean = false) = drawPath(Path().apply { moveTo(p[0] * u, p[1] * u); for (i in 2 until p.size step 2) lineTo(p[i] * u, p[i + 1] * u); if (close) close() }, color, style = s)
@@ -108,6 +108,9 @@ enum class Glyph { BACK, NOTE, CHECK, LOCK, WARN, CHEVRON, FLAG, SEARCH, PERSON,
         Glyph.CALENDAR -> { line(3f, 4f, 17f, 4f, 17f, 17f, 3f, 17f, close = true); line(3f, 8.5f, 17f, 8.5f); line(7f, 2f, 7f, 5f); line(13f, 2f, 13f, 5f) }
         Glyph.CLOCK -> { drawCircle(color, 7 * u, center, style = s); line(10f, 6f, 10f, 10f, 12f, 12f) }
         Glyph.PIN -> drawPath(Path().apply { moveTo(10 * u, 18 * u); cubicTo(4 * u, 11 * u, 4 * u, 3 * u, 10 * u, 3 * u); cubicTo(16 * u, 3 * u, 16 * u, 11 * u, 10 * u, 18 * u) }, color, style = s)
+        Glyph.WAY -> line(3f, 16f, 17f, 16f, 17f, 12f, 11f, 10f, 9f, 4f, 3f, 4f, close = true)
+        Glyph.AIM -> line(10f, 2.5f, 15f, 17f, 10f, 13.5f, 5f, 17f, close = true)
+        Glyph.TOUR -> { line(3f, 10f, 17f, 10f); line(3f, 6f, 3f, 14f); line(17f, 6f, 17f, 14f) }
         Glyph.CHECK -> line(4f, 10.5f, 8.5f, 15f, 16f, 6f)
         Glyph.NOTE -> line(3f, 4f, 17f, 4f, 17f, 14f, 9f, 14f, 5f, 17.5f, 5f, 14f, 3f, 14f, close = true)
         Glyph.WARN -> { line(10f, 3f, 18f, 17f, 2f, 17f, close = true); line(10f, 8f, 10f, 12f) }
@@ -120,3 +123,23 @@ enum class Glyph { BACK, NOTE, CHECK, LOCK, WARN, CHEVRON, FLAG, SEARCH, PERSON,
 }
 @Composable fun Round(g: Glyph, label: String, outlined: Boolean = false, skin: Skin? = null, onClick: () -> Unit) =
     Box(Modifier.size(48.dp).clip(CircleShape).then(if (skin != null) Modifier.background(skin.plate).border(skin.edgeWidth, skin.edge, CircleShape) else if (outlined) Modifier.border(2.dp, c.line, CircleShape) else Modifier.background(c.card)).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }, Alignment.Center) { Icon(g, if (outlined) c.accent else c.text) }
+
+/** The corner button that sends feedback while the app is being tested. */
+@Composable fun Beta(skin: Skin? = null, onClick: () -> Unit) = Box(Modifier.size(48.dp).clip(CircleShape).then(if (skin != null) Modifier.background(skin.plate).border(skin.edgeWidth, skin.edge, CircleShape) else Modifier.border(2.dp, c.line, CircleShape)).clickable(role = Role.Button, onClick = onClick).clearAndSetSemantics { contentDescription = "Beta feedback to the app’s maker"; role = Role.Button; onClick { onClick(); true } }, Alignment.Center) { Text("Beta", color = c.accent, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, softWrap = false) }
+
+@Composable fun Switch(t: String, sub: String, on: Boolean, set: (Boolean) -> Unit) = Row(Modifier.fillMaxWidth().clickable { set(!on) }.semantics(mergeDescendants = true) { role = Role.Switch; toggleableState = androidx.compose.ui.state.ToggleableState(on) }.heightIn(min = 52.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+    Column(Modifier.weight(1f)) { Body(t); if (sub.isNotEmpty()) Soft(sub, size = 15) }
+    Box(Modifier.size(52.dp, 32.dp).clip(CircleShape).background(if (on) c.gold else c.ground).border(2.dp, if (on) c.gold else c.line, CircleShape).padding(6.dp), if (on) Alignment.CenterEnd else Alignment.CenterStart) { Box(Modifier.size(20.dp).clip(CircleShape).background(if (on) c.ink else c.soft)) } }
+
+/** A label with its answers beside it, or below it when the text is large. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable fun <T> Ask(label: String, options: List<T>, selected: T, name: (T) -> String, pick: (T) -> Unit) = FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) { Body(label, Modifier.padding(vertical = 4.dp)); Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    for (o in options) { val on = o == selected; Box(Modifier.clip(CircleShape).background(if (on) c.gold else c.card).clickable { pick(o) }.semantics(mergeDescendants = true) { this.selected = on; role = Role.RadioButton; contentDescription = "$label: ${name(o)}" }.heightIn(min = 48.dp).padding(horizontal = 14.dp), Alignment.Center) { Text(name(o), Modifier.clearAndSetSemantics {}, color = if (on) c.ink else c.text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp) } } } }
+
+/** Filters that can each be on or off. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable fun Chips(options: List<String>, on: Set<String>, flip: (String) -> Unit) = FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    for (o in options) { val it = o in on; Box(Modifier.clip(CircleShape).background(if (it) c.gold else c.card).clickable { flip(o) }.semantics { selected = it; role = Role.Checkbox }.heightIn(min = 48.dp).padding(horizontal = 16.dp), Alignment.Center) { Text(o, color = if (it) c.ink else c.text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp) } } }
+
+/** A row that opens another screen. */
+@Composable fun Open(t: String, sub: String, g: Glyph? = null, big: Boolean = false, onClick: () -> Unit) = Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card).clickable(role = Role.Button, onClick = onClick).padding(16.dp, 14.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { if (g != null) Icon(g, c.accent, 26.dp); Column(Modifier.weight(1f)) { if (big) Head(t, 28) else Body(t); Soft(sub, size = if (big) 17 else 15) }; Icon(Glyph.CHEVRON) }

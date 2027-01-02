@@ -15,6 +15,7 @@ import java.util.Base64
     val clue: String = "", val place: Place = Place.PUBLIC, val last: String = "", val hours: String = "Any hour",
     /** A decoy far too loose to hunt by. It only feeds "about 1,000 mi away". */
     val near: List<Double> = emptyList(),
+    val details: Details = Details(), val look: String = "",
     /** Opens entries. For Explore it opens the Spot too, since there is no start to wait for. */
     val room: String, val sealed: String, val format: Int = FORMAT,
 ) {
@@ -33,7 +34,7 @@ import java.util.Base64
 }
 
 /** A racer's answer. The organizer keeps the newest from each person. */
-@Serializable data class Entry(val racer: String = "", val name: String, val yes: Boolean, val team: String = "", val signed: String = "", val at: Long = 0)
+@Serializable data class Entry(val racer: String = "", val name: String, val yes: Boolean, val team: String = "", val signed: String = "", val at: Long = 0, val found: Boolean = false, val why: String = "")
 
 enum class Reply { NEW, ACCEPTED, REJECTED }
 /** An invite on the racer's phone. */
@@ -62,10 +63,10 @@ object Quests {
     }
     fun goodLink(u: String): Boolean = try { val x = java.net.URI(u.trim()); x.scheme == "https" && !x.host.isNullOrBlank() && '.' in x.host && x.userInfo == null } catch (e: Exception) { false }
 
-    fun create(type: QuestType, name: String, by: String, spot: Spot, message: String, now: Long, startAt: Long = now, maxMs: Long = Visits.expiresAt(spot.visit.at) - now, team: Int = 1, must: Int? = null, prizes: List<Long> = emptyList(), prizeLink: String = "", clue: String = ""): MyQuest {
+    fun create(type: QuestType, name: String, by: String, spot: Spot, message: String, now: Long, startAt: Long = now, maxMs: Long = Visits.expiresAt(spot.visit.at) - now, team: Int = 1, must: Int? = null, prizes: List<Long> = emptyList(), prizeLink: String = "", clue: String = "", look: String = ""): MyQuest {
         val decoys = Decoys.plan(spot.stop); val secret = Secret(spot.stop, decoys, spot.visit, message.trim()); val room = key(); val lock = if (type == QuestType.EXPLORE) room else key(); val hint = decoys.first { it.reach == HINT_REACH }
         return MyQuest(newId(), Invite(name.trim(), by.trim(), type, startAt, maxMs, team, must, prizes, prizeLink.isNotBlank(), clue.trim(), spot.place, spot.lastStretch, spot.safeHours,
-            if (type == QuestType.RACE) listOf(round2(hint.lat), round2(hint.lon)) else emptyList(), room.hex(), b64e.encodeToString(RaceCipher(lock).seal(pack(secret).toByteArray()))), secret, lock.hex(), spot.name, prizeLink.trim(), now)
+            if (type == QuestType.RACE) listOf(round2(hint.lat), round2(hint.lon)) else emptyList(), spot.details, look.trim(), room.hex(), b64e.encodeToString(RaceCipher(lock).seal(pack(secret).toByteArray()))), secret, lock.hex(), spot.name, prizeLink.trim(), now)
     }
     private fun round2(d: Double) = Math.round(d * 100) / 100.0
 
@@ -79,9 +80,15 @@ object Quests {
     } catch (e: Exception) { null }
 
     fun link(me: Identity, q: MyQuest, nowSeconds: Long) = Links.create(me, MessageType.RACE_INVITE, q.id, null, json.encodeToString(Invite.serializer(), q.invite), nowSeconds)
+    private const val CODE_KIND = 4905
+    /** A whole invite makes a code too dense for most cameras, so the code holds only a key and the invite waits on the relays, sealed. */
+    fun code(me: Identity, q: MyQuest, nowSeconds: Long) = Links.create(me, MessageType.INVITE_CODE, q.id, null, q.invite.room, nowSeconds)
+    fun parked(me: Identity, q: MyQuest, nowSeconds: Long) = me.sign(CODE_KIND, listOf(listOf("t", q.id)), b64e.encodeToString(RaceCipher(q.invite.room.unhex()).seal(link(me, q, q.createdAt / 1000).toByteArray())), nowSeconds)
+    /** The full invite link, if this is the message the code points at and the same person signed both. */
+    fun unpark(s: SignedMessage, code: LinkMessage): String? = if (s.kind != CODE_KIND || s.tag("t") != code.raceId || s.pubkey != code.signed.pubkey || !s.isValid()) null else try { String(RaceCipher(code.signed.content.unhex()).open(b64d.decode(s.content))) } catch (e: Exception) { null }
     /** Checks an invite as strictly as if it came from someone hostile. */
     fun invite(m: LinkMessage): Invite? = try { json.decodeFromString(Invite.serializer(), m.signed.content).takeIf {
-        m.type == MessageType.RACE_INVITE && it.format <= Invite.FORMAT && it.name.isNotBlank() && it.name.length <= 60 && it.by.length <= 24 && it.clue.length <= 300 && it.last.length <= 60 && it.hours.length <= 60 && it.team in 1..50 && it.maxMs > 0 && it.prizes.size <= 3 && it.prizes.all { p -> p > 0 } && it.room.unhex().size == 32 } } catch (e: Exception) { null }
+        m.type == MessageType.RACE_INVITE && it.format <= Invite.FORMAT && it.name.isNotBlank() && it.name.length <= 60 && it.by.length <= 24 && it.clue.length <= 300 && it.last.length <= 60 && it.look.length <= 120 && it.details.access.length <= 120 && it.details.hazard.length <= 120 && it.details.stretch.length <= 60 && it.hours.length <= 60 && it.team in 1..50 && it.maxMs > 0 && it.prizes.size <= 3 && it.prizes.all { p -> p > 0 } && it.room.unhex().size == 32 } } catch (e: Exception) { null }
 
     /** Entries cross public relays, so only people holding the invite can read them. */
     private fun sealEntry(room: String, e: Entry) = b64e.encodeToString(RaceCipher(room.unhex()).seal(json.encodeToString(Entry.serializer(), e).toByteArray()))
@@ -90,7 +97,7 @@ object Quests {
     fun entryLink(me: Identity, id: String, organizer: String, room: String, e: Entry, nowSeconds: Long) = Links.create(me, MessageType.ENTRY, id, organizer, sealEntry(room, e), nowSeconds)
     /** The signature says who sent it, whatever the entry itself claims. */
     fun readEntry(s: SignedMessage, room: String): Entry? = if (s.kind != ENTRY_KIND || !s.isValid()) null else try {
-        json.decodeFromString(Entry.serializer(), String(RaceCipher(room.unhex()).open(b64d.decode(s.content)))).copy(racer = s.pubkey, at = s.createdAt).takeIf { it.name.isNotBlank() && it.name.length <= 24 && it.team.length <= 30 } } catch (e: Exception) { null }
+        json.decodeFromString(Entry.serializer(), String(RaceCipher(room.unhex()).open(b64d.decode(s.content)))).copy(racer = s.pubkey, at = s.createdAt).takeIf { it.name.isNotBlank() && it.name.length <= 24 && it.team.length <= 30 && it.why.length <= 60 } } catch (e: Exception) { null }
     fun merge(old: List<Entry>, e: Entry) = if (old.any { it.racer == e.racer && it.at >= e.at }) old else old.filter { it.racer != e.racer } + e
 
     /** The same rules on every phone: earlier entries get the last open places. Racers without a team name race solo. */

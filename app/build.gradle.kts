@@ -7,7 +7,7 @@ apply(plugin = "org.jetbrains.kotlin.plugin.serialization")
 configure<BaseAppModuleExtension> {
     namespace = "caching.app"
     compileSdk = 36
-    defaultConfig { applicationId = "io.github.dropkicktommy.spotquest"; minSdk = 31; targetSdk = 36; versionCode = 6; versionName = "phase2-6"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
+    defaultConfig { applicationId = "io.github.dropkicktommy.spotquest"; minSdk = 31; targetSdk = 36; versionCode = 7; versionName = "phase3-1"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
     buildFeatures { compose = true; buildConfig = true }
     sourceSets.getByName("main").res.srcDirs("src/main/res", "../design/icon/res")
     compileOptions { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }
@@ -27,3 +27,4 @@ dependencies {
     "androidTestImplementation"("androidx.test:runner:1.6.2")
     "debugImplementation"("androidx.compose.ui:ui-test-manifest")
 }
+dependencies { "implementation"("com.google.android.gms:play-services-code-scanner:16.1.0") }

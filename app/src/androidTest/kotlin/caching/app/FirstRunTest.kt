@@ -34,7 +34,7 @@ class FirstRunTest {
     @Test fun everyLookIsRememberedAndRuns() {
         val m = open(); ui.onNodeWithText("Look Around").performClick()
         for (look in Looks.reversed()) { tab("Profile"); ui.onNodeWithText(look).performScrollTo().performClick(); assertEquals(look, MeStore(mine).me.value.look)
-            tab("Quests"); ui.onNodeWithText("View").performClick(); ui.onNodeWithText("Humbly Accept").performClick(); ui.onNodeWithText("Elapsed").assertExists(); ui.onNodeWithContentDescription("Radio compass. The finish is roughly west.").assertExists()
+            tab("Quests"); ui.onNodeWithText("View").performScrollTo().performClick(); ui.onNodeWithText("Humbly Accept").performClick(); ui.onNodeWithText("Elapsed").assertExists(); ui.onNodeWithContentDescription("Radio compass. The finish is roughly west.").assertExists()
             ui.onNodeWithContentDescription("Back").performClick(); ui.onNodeWithContentDescription("Back").performClick() }
         assertEquals("Standard", m.me.value.look)
     }

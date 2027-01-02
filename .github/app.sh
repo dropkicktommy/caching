@@ -11,6 +11,7 @@ import re,sys
 m=re.search(r'(?:text|content-desc)=\"'+re.escape(sys.argv[1])+r'\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',sys.stdin.read())
 print((int(m[1])+int(m[3]))//2,(int(m[2])+int(m[4]))//2) if m else sys.exit(1)" "$1"; }
 tap() { for i in 1 2 3 4 5 6; do if xy=$(find "$1"); then adb shell input tap $xy; sleep 1; return; fi; [ $i -gt 2 ] && adb shell input swipe 500 1400 500 900; sleep 1; done; echo "NOT FOUND: $1"; shot missing; return 1; }
+go() { for i in $(seq 1 $3); do adb emu geo fix $1 $2 >/dev/null; sleep 1; done; }
 adb emu geo fix -101.9871 35.1872
 adb shell cmd uimode night yes; adb shell am start -n $P/caching.app.MainActivity >/dev/null; sleep 5; shot welcome; tap "Look Around"
 adb shell input keyevent 3
@@ -20,17 +21,21 @@ for mode in no yes; do
   tap "Discover"; shot discover-$mode; tap "Profile"; shot profile-$mode; tap "Quests"
   for look in Retro Modern Standard; do tap "Profile"; tap "$look"; tap "Quests"; tap "View"; tap "Humbly Accept"; shot look-$look-$mode; tap "Back"; tap "Back"; done
   tap "View"; shot invite-$mode; tap "Humbly Accept"; shot live-$mode; sleep 2; shot leg1-$mode; tap "Fast Forward"; shot jump-$mode; sleep 6; shot leg2-$mode; tap "Fast Forward"; sleep 7; shot leg3-$mode; tap "Finish"; shot finished-$mode; tap "View Standings"; shot standings-$mode; tap "Back to Quests"
-  tap "Create"; tap "Record a Spot"
+  tap "Create"; shot create-$mode; tap "Record a Spot"
   for i in $(seq 1 60); do adb emu geo fix -101.9871 35.1872 >/dev/null; if find "Location Locked" >/dev/null; then break; fi; sleep 1; done
   find "Location Locked" >/dev/null && echo "REAL GPS LOCKED api=$API tries=$i" || { shot nolock; echo "GPS NEVER LOCKED"; exit 1; }
   shot record-$mode; tap "Only you see this"; adb shell input text "Tower-$mode"; adb shell input keyevent 4; sleep 1
   if find "Keep Editing" >/dev/null; then shot unsaved-$mode; tap "Keep Editing"; fi
-  tap "Remote"; tap "Walk"; tap "Any hour"; shot filled-$mode; tap "Save Spot"; sleep 1
+  tap "Remote"; tap "Walk"; tap "Any hour"; shot filled-$mode; tap "Next: Spot Details"; tap "Parking: Yes"; shot details-$mode; tap "Wheels and Access"; tap "Step-free: Yes"; shot access-$mode; tap "Save"; tap "Save Spot"; sleep 1
   find "Tower-$mode" >/dev/null && echo "SAVED $mode"; tap "Tower-$mode"; shot saved-$mode
 done
 # A built-in quest on real GPS: accept it, drive a little, arrive, read the story
-go() { for i in $(seq 1 $3); do adb emu geo fix $1 $2 >/dev/null; sleep 1; done; }
-tap "Back"; tap "Discover"; tap "Explore"; shot explore-list; tap "View One Lane Over"; shot explore-invite; tap "Humbly Accept"; go -84.2000 39.0200 6; shot explore-live
+tap "Back"; tap "Explore"; shot friend-create; tap "The Flat Rock"; adb shell input text "Quarry"; adb shell input keyevent 4; tap "I’m allowed to send people here"; tap "Next: Send It"; sleep 1
+if find "Your Nickname" >/dev/null; then shot friend-name; adb shell input tap 540 $(find "Nickname" | cut -d' ' -f2); adb shell input text "Dana"; adb shell input keyevent 4; tap "Save and Continue"; fi
+shot friend-sent; tap "QR Code"; sleep 2; shot friend-code; tap "Back"; tap "Back"
+tap "Race Now"; shot now-start; tap "Start a Group"; go -84.5120 39.1250 8; shot now-lobby; tap "Show Code"; sleep 1; shot now-code; tap "Back"; tap "Cancel Race"
+tap "Profile"; tap "Settings"; shot settings; tap "Accessibility"; shot settings-on; tap "Accessibility"; tap "Privacy"; shot privacy; tap "Back"; tap "Back"
+tap "Discover"; tap "Explore"; shot explore-list; tap "View One Lane Over"; shot explore-invite; tap "Humbly Accept"; go -84.2000 39.0200 6; shot explore-live; tap "Safety"; sleep 3; shot explore-safety; tap "Back"; tap "Stop"; shot explore-stop; tap "Pause"; sleep 1; shot explore-paused; tap "Resume"; go -84.2000 39.0200 3
 for i in $(seq 1 8); do adb emu geo fix -84.2000 $(python3 -c "print(39.02+$i*0.0004)") >/dev/null; sleep 1; done
 if find "I’m Driving" >/dev/null; then shot explore-check; tap "I’m Driving"; fi
 for i in $(seq 9 16); do adb emu geo fix -84.2000 $(python3 -c "print(39.02+$i*0.0004)") >/dev/null; sleep 1; done; shot explore-driving

@@ -36,5 +36,5 @@ class QuestsTest {
     @Test fun courseFollowsTheRoadAndIgnoresJitter() { val c = Course(); var (la, lo) = 39.0 to -84.0; val r = java.util.Random(2)
         repeat(60) { c.add(Fix(it * 1000L, la + r.nextGaussian() * 2e-5, lo + r.nextGaussian() * 2e-5, 5f)) }; assertFalse(c.driving); assertNull(c.degrees)
         repeat(30) { val p = Geo.away(la, lo, 90.0, 25.0); la = p.first; lo = p.second; c.add(Fix((60 + it) * 1000L, la, lo, 5f)) }; assertTrue(c.driving); assertEquals(90.0, c.degrees!!, 5.0) }
-    @Test fun spokenDirections() { assertEquals("Straight ahead", Spoken.turn(355.0)); assertEquals("Bear left", Spoken.turn(-40.0)); assertEquals("To your right", Spoken.turn(90.0)); assertEquals("Behind you", Spoken.turn(180.0)); assertEquals("north", Spoken.compass(350.0)); assertEquals("west", Spoken.compass(268.0)) }
+    @Test fun spokenDirections() { assertEquals("Straight ahead", Spoken.turn(355.0)); assertEquals("Ahead and left", Spoken.turn(-40.0)); assertEquals("To your right", Spoken.turn(90.0)); assertEquals("Behind you", Spoken.turn(180.0)); assertEquals("north", Spoken.compass(350.0)); assertEquals("west", Spoken.compass(268.0)) }
 }

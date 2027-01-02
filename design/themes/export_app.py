@@ -28,6 +28,7 @@ src=src.replace("W,HH=390,844; cx,cy=195,230","W,HH=390,870; cx,cy=195,230")
 ns=dict(__name__='x',__file__=os.path.join(H,'round4.py'),LIT=False); exec(src,ns)
 BOX=dict(panel=(0,0,390,870),compass=(0,35,390,390),glass=(41,76,308,308),drum=(0,366,390,190),drumglass=(20,396,350,130),window=(0,664,390,136),windowlit=(20,692,350,80))
 from recolor import COLORS,recolor
+from deepen import deepen
 from playwright.sync_api import sync_playwright
 from PIL import Image
 out=sys.argv[1]; os.makedirs(out,exist_ok=True); tot=0
@@ -37,6 +38,7 @@ with sync_playwright() as p:
         global tot
         g.set_content(f'<style>html,body{{margin:0;background:transparent}}svg{{display:block}}</style><svg width="390" height="870" viewBox="0 0 390 870"><defs>{defs}</defs>{body}</svg>'); x,y,w,h=box
         im=Image.open(io.BytesIO(g.screenshot(omit_background=True,clip=dict(x=x,y=y,width=w,height=h)))); op=name.endswith('_panel'); im=im.convert('RGB' if op else 'RGBA')
+        if name.endswith('_dark_panel'): im=deepen(im,.6 if 'retro' in name else .68)
         os.makedirs(os.path.dirname(f'{out}/{name}'),exist_ok=True); f=f'{out}/{name}.webp'; im.save(f,quality=82 if op else 90,method=6); tot+=os.path.getsize(f)
     T=ns['T']
     for col in COLORS:
