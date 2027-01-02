@@ -21,11 +21,12 @@ import kotlin.math.*
     val way get() = listOf(stretch, if (ground == Ground.UNSURE) "" else ground.text.lowercase() + if (ground == Ground.PAVED) "" else " ground").filter { it.isNotBlank() }.joinToString(", ").ifEmpty { "Way in: not sure" }
     private fun list(a: Answer) = listOf(parking to "parking", toilets to "toilets", bus to "bus or train", kids to "kids OK", free to "free", rv to "RV space").filter { it.first == a }.map { it.second }
     /** Yes, no and not sure are told apart, because a missing answer isn't a no. */
-    val sums get() = listOfNotNull(list(Answer.YES).join().ifEmpty { null }, list(Answer.NO).map { "no $it".replace("no kids OK", "not for kids").replace("no free", "costs money") }.join().ifEmpty { null }, list(Answer.UNSURE).join().ifEmpty { null }?.let { "Not sure: " + it.replaceFirstChar(Char::lowercase) }).joinToString(". ")
+    val sums get() = listOfNotNull(list(Answer.YES).join().ifEmpty { null }, list(Answer.NO).map { "no $it".replace("no kids OK", "not for kids").replace("no free", "costs money") }.join().ifEmpty { null }, list(Answer.UNSURE).ifEmpty { null }?.let { "Not sure: " + it.joinToString(", ") }).joinToString(". ")
     /** Never a badge, only what was answered. */
     val wheels: String get() { if (listOf(firm, steps, gate, van, fitted).all { it == Answer.UNSURE } && slope == Slope.UNSURE && access.isBlank()) return "Wheels: access unknown"
-        fun say(a: Answer, yes: String, no: String, what: String) = when (a) { Answer.YES -> yes; Answer.NO -> no; else -> "$what not sure" }
-        return "Wheels: " + listOf(say(firm, "firm", "not firm", "surface"), say(steps, "has steps", "no steps", "steps"), say(gate, "gate fits", "narrow gate", "gate"), say(van, "van parking", "no van parking", "van parking"), say(fitted, "accessible toilet", "no accessible toilet", "accessible toilet"), if (slope == Slope.UNSURE) "slope not sure" else "${slope.text.lowercase()} slope").joinToString(", ") + if (access.isBlank()) "" else ". $access" }
+        val said = listOf(Triple(firm, "firm", "not firm"), Triple(steps, "has steps", "no steps"), Triple(gate, "gate fits", "narrow gate"), Triple(van, "van parking", "no van parking"), Triple(fitted, "accessible toilet", "no accessible toilet")).filter { it.first != Answer.UNSURE }.map { if (it.first == Answer.YES) it.second else it.third } + if (slope == Slope.UNSURE) emptyList() else listOf("${slope.text.lowercase()} slope")
+        val open = listOf(firm to "surface", steps to "steps", gate to "gate", van to "van parking", fitted to "accessible toilet").filter { it.first == Answer.UNSURE }.map { it.second } + if (slope == Slope.UNSURE) listOf("slope") else emptyList()
+        return "Wheels: " + listOf(said.joinToString(", "), if (open.isEmpty()) "" else (if (said.isEmpty()) "not sure: " else "Not sure: ") + open.joinToString(", "), access.trim().trimEnd('.')).filter { it.isNotEmpty() }.joinToString(". ") }
     /** Unknowns are left out of the filter, since silence reads as fine. */
     val rolls get() = firm == Answer.YES && steps == Answer.NO
     private fun List<String>.join() = joinToString(", ").replaceFirstChar(Char::uppercase)

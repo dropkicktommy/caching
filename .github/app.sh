@@ -10,7 +10,7 @@ find() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb s
 import re,sys
 m=re.search(r'(?:text|content-desc)=\"'+re.escape(sys.argv[1])+r'\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',sys.stdin.read())
 print((int(m[1])+int(m[3]))//2,(int(m[2])+int(m[4]))//2) if m else sys.exit(1)" "$1"; }
-tap() { for i in 1 2 3 4 5 6; do if xy=$(find "$1"); then adb shell input tap $xy; sleep 1; return; fi; [ $i -gt 2 ] && adb shell input swipe 500 1400 500 900; sleep 1; done; echo "NOT FOUND: $1"; shot missing; return 1; }
+tap() { for i in $(seq 1 16); do if xy=$(find "$1"); then adb shell input tap $xy; sleep 1; return; fi; [ $i -gt 2 ] && adb shell input swipe 500 1400 500 900; sleep 1; done; echo "NOT FOUND: $1"; shot missing; return 1; }
 go() { for i in $(seq 1 $3); do adb emu geo fix $1 $2 >/dev/null; sleep 1; done; }
 adb emu geo fix -101.9871 35.1872
 adb shell cmd uimode night yes; adb shell am start -n $P/caching.app.MainActivity >/dev/null; sleep 5; shot welcome; tap "Look Around"

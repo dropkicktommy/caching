@@ -140,7 +140,7 @@ internal fun date(t: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).forma
         if (damaged) Line(Glyph.WARN, "Your saved spots couldn’t be read", "A copy was kept on this phone", c.alert)
         if (spots.isEmpty()) Body("A finish has to be a spot you’ve stood at, so racers are never sent somewhere a person can’t reach.")
         for (s in spots) Pick(s, open == s.id, now, {
-            Soft((listOf(s.place.text, if (s.wayIn.isEmpty()) "" else "Way in: ${s.wayIn.lowercase()}", s.details.copy(stretch = s.lastStretch).way, s.details.sums, s.details.wheels, s.details.hazard, s.safeHours).filter { it.isNotBlank() } + if (s.usableAt(now)) "Recorded ${date(s.visit.at)}" else "Go stand there again to use it").joinToString("\n"), size = 15)
+            Soft((listOf(s.place.text, if (s.wayIn.isEmpty()) "" else "Way in: ${s.wayIn.lowercase()}", s.details.copy(stretch = s.lastStretch).way.takeIf { !it.startsWith("Way in") }.orEmpty(), s.details.sums, s.details.wheels, s.details.hazard, s.safeHours).filter { it.isNotBlank() } + if (s.usableAt(now)) "Recorded ${date(s.visit.at)}" else "Go stand there again to use it").joinToString("\n"), size = 15)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Btn("Record Again", { record(s.id) }, Modifier.weight(1f), Kind.LINE, small = true); Btn(if (sure) "Confirm Delete" else "Delete", { if (sure) delete(s.id) else sure = true }, Modifier.weight(1f), Kind.LINE, small = true) } }) { open = s.id }
         Line(Glyph.LOCK, "Only you can see these", "Friends get direction and distance. They see a map only if they ask for one.")
     }

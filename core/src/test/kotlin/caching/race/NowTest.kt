@@ -41,7 +41,7 @@ class NowTest {
 }
 class DetailsTest {
     @Test fun notSureIsNeverANo() { val d = Details("0.4 mi on gravel", Ground.EVEN, Answer.YES, Answer.NO, free = Answer.NO, kids = Answer.YES); assertEquals("0.4 mi on gravel, even ground", d.way); assertEquals("Parking, kids OK. No toilets, costs money. Not sure: bus or train, RV space", d.sums); assertEquals("Wheels: access unknown", d.wheels); assertFalse(d.rolls)
-        assertEquals("Wheels: firm, no steps, gate not sure, van parking, accessible toilet not sure, slope not sure", Details(firm = Answer.YES, steps = Answer.NO, van = Answer.YES).wheels); assertEquals("Way in: not sure", Details().way) }
+        assertEquals("Wheels: firm, no steps, van parking. Not sure: gate, accessible toilet, slope", Details(firm = Answer.YES, steps = Answer.NO, van = Answer.YES).wheels); assertEquals("Way in: not sure", Details().way) }
     @Test fun clockPositions() { assertEquals("12 o’clock", Spoken.clock(-14.0)); assertEquals("11 o’clock", Spoken.clock(330.0)); assertEquals("3 o’clock", Spoken.clock(91.0)); assertEquals("6 o’clock", Spoken.clock(180.0)) }
     @Test fun aLinkIsFoundInsideAMessage() { val k = Identity.create(); val l = Now.link(k, Now.room(k, "Theo"), 5); assertEquals(l, Links.find("New Spot just dropped. Ready for a Quest?\n$l\nSent from my phone")); assertNull(Links.find("https://example.com/#abc")) }
     @Test fun inviteCodesAreSmallEnoughToScan() { val k = Identity.create(); val s = Spot("a", "x", Stop(39.1234, -84.5678), 5f, Visit(List(31) { Fix(1_798_800_000_000 + it * 1000L, 39.1234 + it * 1e-6, -84.5678, 5f) }), Place.REMOTE, "Walk", "0.4 mi on gravel", "Daylight only", Details("", Ground.EVEN, Answer.YES, Answer.NO, kids = Answer.YES, hazard = "Stay back from the edge on the left."))
