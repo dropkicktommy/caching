@@ -94,7 +94,7 @@ F['TextInvite']=('Text Invite',row(num('Tess',26),mut('Text message'),x='padding
  f'<a href="RaceDetails.dc.html" style="align-self: flex-start; width: 290px; box-sizing: border-box; background: {S}; border-radius: 20px; overflow: hidden; text-decoration: none; color: {T}; display: flex; flex-direction: column"><div style="background: {GF}; height: 150px; display: flex; align-items: center; justify-content: center">{needle(126,35)}</div><div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">{num("Red-Eye Run",24)}{when("Fri, Jan 8, 9:00 PM","Max 48 h")}<span style="color: {G}; font-weight: 600">Tap to open the quest</span></div></a>',
  mut('9:41 AM',15),x='margin-top: auto')+f'<div style="height: 52px; border-radius: 26px; background: {S}; color: {M}; display: flex; align-items: center; padding: 0 20px">Text message</div>')
 F['RaceDetails']=('Race Details',top('Quest Invite','TextInvite')+col(num('Red-Eye Run',46,G),mut('Organized by Tess R., in your contacts'),g=2)+
- card(line(CAL,'Fri, Jan 8, 9:00 PM','Max 48 hours, ends Sunday at 9:00 PM'),line(LOCK,'Secret finish','Tess says it’s public. We haven’t checked.'),line(SHOE,'Last stretch 0.2 mi, flat grass, no steps','Parking. Soft for wheels. Bus: not sure.'),'<a href="MeetingPoint.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: '+T+'">'+line(PINP,'Sawyer Point Park, 7:30 PM','Optional meeting point, see map')+ic(CHEV)+'</a>',g=8)+
+ card(line(CAL,'Fri, Jan 8, 9:00 PM','Max 48 hours, ends Sunday at 9:00 PM'),line(LOCK,'Secret finish','Tess says it’s public. We haven’t checked.'),line(SHOE,'Last stretch 0.2 mi, flat grass, no steps','Parking. Soft for wheels. Bus: not sure.'),'<a href="MeetingPoint.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: '+T+'">'+line(PINP,'Sawyer Point Park, 7:30 PM','Optional meeting point, see map')+ic(CHEV)+'</a>',btn('Add to Calendar',None,'line','min-height: 48px; font-size: 16px'),g=8)+
  grid(2,stat('Distance, about','1,000 mi',G),stat('1st, 2nd, 3rd','$100/50/25'),g=8)+
  card(line(CHECK,'Free to enter, any transport','Teams of up to 4, all must finish'),grid(2,btn('Race Rules','RaceRules','line','min-height: 48px; font-size: 16px; padding: 0 8px'),btn('Text Tess',None,'line','min-height: 48px; font-size: 16px; padding: 0 8px')),g=10)+
  
@@ -109,8 +109,8 @@ F['Agreement']=('Racer Agreement',top('Racer Agreement','RaceDetails')+
  card(h2('Tess’s Rules'),p('Bring a warm coat. Stay out of the field after dark.'),p('Waiver: https://example.com/gym-waiver'),sw('I’ve Read These','',0),g=2,x='padding: 10px 16px')+field('Type your full name to accept','Dana Whitlock','nm')+
  mut('Next time it’s one tap. Full terms are in Settings.',15)+bottom(btn('Agree and Enter','WhoSees')))
 F['Countdown']=('Countdown',top('Red-Eye Run','Home')+col(num('2 days 4:12:09',52,G),mut('until direction and distance unlock'),when('Fri, Jan 8, 9:00 PM','Max 48 h'),g=6,x='align-items: center; padding: 4px 0')+
- card(num('Entry Confirmed',28),mut('Finish the list before Friday’s start.',15),g=0)+
- card(linkrow('TeamChoice',line('<circle cx="10" cy="7" r="4"/><path d="M3 18 c1-5 13-5 14 0"/>','Midnight Oil, 3 of 4 in','Team and passengers')),linkrow('SafetyContact',line(WARN,'No safety contact yet','They must agree before Friday at 9:00 PM',C)),linkrow('MeetingPoint',line(PINP,'Meeting point, 7:30 PM','Sawyer Point Park')),linkrow('WhoSees',line(LOCK,'Race privacy')),g=8)+
+ num('Entry Confirmed',28)+
+ card(linkrow('TeamChoice',line('<circle cx="10" cy="7" r="4"/><path d="M3 18 c1-5 13-5 14 0"/>','Midnight Oil, 3 of 4 in','Team and passengers')),linkrow('SafetyContact',line(WARN,'No safety contact yet','They must agree before Friday at 9:00 PM',C)),linkrow('MeetingPoint',line(PINP,'Meeting point, 7:30 PM','Sawyer Point Park')),linkrow('WhoSees',line(LOCK,'Race privacy')),btn('Add to Calendar',None,'line','min-height: 48px; font-size: 16px'),g=8)+
  card(row(line(WARN,'About 25 h on this charge','Battery saver may stop your trail',C),small('Fix',None,'line')),g=8)+
  bottom(btn('Try a Quick One Now','QuickRace'),row(mut('We’ll remind you the day before.',15),small('Leave Race',None,'line'))))
 # 2 race
@@ -162,7 +162,7 @@ F['MeetingPoint']=('Meeting Point',top('Meeting Point','RaceDetails')+bigmap(250
  col(num('Sawyer Point Park',34,G),p('705 E Pete Rose Way, Cincinnati, OH 45202'),row(when('Fri, Jan 8, 7:30 PM','Race at 9:00 PM')),g=4)+
  card(h2('Directions from Tess'),p('Lot at the east end. Look for the orange flag by the main steps.'),g=4)+
  card(row(mut('From you'),p('14 mi, NE')),row(mut('From here to the finish'),p('About 1,000 mi')),g=6)+
- bottom(btn('Open in Maps'),grid(2,btn('Copy Address',None,'dark','padding: 0 8px'),btn('Share',None,'dark'))))
+ bottom(btn('Open in Maps'),grid(2,btn('Add to Calendar',None,'dark','padding: 0 8px'),btn('Copy Address',None,'dark','padding: 0 8px'))))
 F['SetMeeting']=('Set Meeting Point',top('Set Meeting Point','CreateFinish')+field('Place','','mp','Search an address or move the map')+bigmap(210,'Riverside Lot B')+
  grid(2,field('Name','Riverside Lot B','mn'),field('Meet at','Jan 16, 7:30 PM','mt'))+field('Directions','Enter from 2nd St, far left corner','md')+
  row(col(p('Photo of the spot'),mut('Helps people find you',15),g=0),small('Add',None,'line'))+
