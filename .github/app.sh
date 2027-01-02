@@ -19,7 +19,7 @@ for mode in no yes; do
   adb shell cmd uimode night $mode; adb shell am force-stop $P; sleep 1
   adb shell am start -n $P/caching.app.MainActivity >/dev/null; sleep 4; shot races-$mode
   tap "Discover"; shot discover-$mode; tap "Profile"; shot profile-$mode; tap "Quests"
-  for look in Retro Modern Standard; do tap "Profile"; tap "$look"; tap "Quests"; tap "View"; tap "Humbly Accept"; shot look-$look-$mode; tap "Back"; tap "Back"; done
+  for look in Retro Modern Standard; do tap "Profile"; tap "$look"; tap "Quests"; tap "View"; tap "Humbly Accept"; shot look-$look-$mode; if [ $look != Standard ] && xy=$(find "Dial light"); then y=${xy#* }; adb shell input swipe 540 $y 1000 $y 300; sleep 1; shot full-$look-$mode; adb shell input swipe 540 $y 80 $y 300; sleep 1; shot dark-$look-$mode; adb shell input tap 500 $y; sleep 1; fi; tap "Back"; tap "Back"; done
   tap "View"; shot invite-$mode; tap "Humbly Accept"; shot live-$mode; sleep 2; shot leg1-$mode; tap "Fast Forward"; shot jump-$mode; sleep 6; shot leg2-$mode; tap "Fast Forward"; sleep 7; shot leg3-$mode; tap "Finish"; shot finished-$mode; tap "View Standings"; shot standings-$mode; tap "Back to Quests"
   tap "Create"; shot create-$mode; tap "Record a Spot"
   for i in $(seq 1 60); do adb emu geo fix -101.9871 35.1872 >/dev/null; if find "Location Locked" >/dev/null; then break; fi; sleep 1; done

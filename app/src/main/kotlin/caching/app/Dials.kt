@@ -49,9 +49,10 @@ private fun DrawScope.shape(u: Float, color: Color, vararg p: Float) = drawPath(
 /** The radio compass. [needle] points at the finish and [north] turns the card, both in degrees clockwise from the top of the phone. */
 @Composable fun RadioCompass(needle: () -> Float, north: () -> Float, label: String, size: Dp) { val m = rememberTextMeasurer(32); val d0 = LocalDial.current; val Tail = d0.line; val Ink = d0.ground; val Dial = d0.card; val skin = LocalSkin.current; val v = size / 302
     Box(Modifier.size(size).semantics { contentDescription = label }) {
-        if (skin != null) Lit(skin, "compass", v, -44f, -44f, 390f, 390f)
+        if (skin != null) Layer(skin.art("compass"), v, -44f, -44f, 390f, 390f)
         Canvas(Modifier.fillMaxSize()) { val u = this.size.width / 302; val o = 151 * u; val face = if (skin == null) 139.6f else 151 - skin.rim; val print = skin?.print ?: Lume
             if (skin == null) { drawCircle(Tail); drawCircle(Ink, 143.4f * u); drawCircle(Dial, face * u) }
+            else { val k = Lamp.level * skin.glowStrength; drawCircle(Brush.radialGradient(0f to skin.glow.copy(alpha = .20f * k), .55f to skin.glow.copy(alpha = .30f * k), 1f to skin.glow.copy(alpha = .58f * k), center = center, radius = face * u), face * u) }
             rotate(north()) {
                 val out = 151 - face + 4
                 for (d in 0 until 360 step 5) rotate(d.toFloat()) { drawLine(print.copy(alpha = if (skin?.retro == true) .72f + .28f * ((d * 37 % 101) / 101f) else 1f), Offset(o, out * u), Offset(o, (out + if (d % 30 == 0) 17 else if (d % 10 == 0) 12 else 7) * u), (if (d % 30 == 0) 3f else 1.8f) * u) }
@@ -70,10 +71,12 @@ private fun DrawScope.shape(u: Float, color: Color, vararg p: Float) = drawPath(
 /** A tape on a drum that slides behind a fixed line. [at] is a place on the tape from [along]. Nobody sees how far it runs. */
 @Composable fun DrumGauge(at: () -> Float, label: String, width: Dp) { val m = rememberTextMeasurer(64); val d0 = LocalDial.current; val Tail = d0.line; val Ink = d0.ground; val Dial = d0.card; val Mist = d0.soft; val skin = LocalSkin.current; val v = width / 350
     Box(Modifier.size(width, v * 130).semantics { contentDescription = label }) {
-        if (skin != null) Lit(skin, "drum", v, -20f, -30f, 390f, 190f)
+        if (skin != null) Layer(skin.art("drum"), v, -20f, -30f, 390f, 190f)
         Canvas(Modifier.fillMaxSize()) { val u = size.width / 350; val rim = (skin?.rim ?: 10.4f) * u; val w = size.width - 2 * rim; val h = size.height - 2 * rim; val print = skin?.print ?: Lume; val units = if (skin == null) Mist else print
             if (skin == null) { drawRoundRect(Tail, cornerRadius = CornerRadius(22 * u)); drawRoundRect(Ink, Offset(6.6f * u, 6.6f * u), Size(336.8f * u, 116.8f * u), CornerRadius(16 * u)); drawRoundRect(Dial, Offset(rim, rim), Size(w, h), CornerRadius(10 * u)) }
-            clipRect(rim, rim, size.width - rim, size.height - rim) { val r = w * .56f; val here = at()
+            clipRect(rim, rim, size.width - rim, size.height - rim) {
+                if (skin != null) { val k = Lamp.level * skin.glowStrength; fun lamp(a: Float) = skin.glow.copy(alpha = a * k); drawRect(Brush.verticalGradient(0f to lamp(.34f), .45f to lamp(.22f), 1f to lamp(.58f), startY = rim, endY = size.height - rim)) }
+                val r = w * .56f; val here = at()
                 fun turn(p: Float, draw: (Float, Float) -> Unit) { val a = (p - here) * 170 * u / r; if (abs(a) < 1.07f) draw(size.width / 2 + r * sin(a), cos(a)) }
                 fun squeezed(s: String, x: Float, y: Float, px: Float, color: Color, k: Float, space: Float = 0f) = scale(maxOf(k, .3f), 1f, Offset(x, y)) { word(m, s, x, y, px, color, 0f, space) }
                 for (k in Tape) turn(k.at) { x, z -> val ink = print.copy(alpha = minOf(1f, .35f + z)); val top = rim + h * .1f

@@ -10,6 +10,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.ContentScale
@@ -41,6 +43,9 @@ class Skin(val retro: Boolean, val dark: Boolean, private val color: String) { p
     fun corner(round: Dp) = RoundedCornerShape(if (retro) 9.dp else round)
     /** The dial's bezel and lip in the art's own units, out of a 151 radius. */
     val rim = if (retro) 12f else 10f
+    /** The lamps behind the faces. Retro's are amber. Modern's match the chosen color. Their light stays inside the rings. */
+    val glow = if (retro) Color(0xFFF0781E) else Color(0xFF8A6BFF).turned(hue)
+    val glowStrength = if (retro) 1f else .8f
 }
 val Looks = listOf("Standard", "Retro", "Modern")
 fun skinFor(look: String, dark: Boolean, color: String = "Purple"): Skin? = if (look == "Retro" || look == "Modern") Skin(look == "Retro", dark, if (color in Hues) color else "Purple") else null
@@ -53,9 +58,6 @@ val LocalSkin = staticCompositionLocalOf<Skin?> { null }
 /** One layer of art, [x] to [w] in units where the dials are 350 wide. It may spill past its box, which is how the glow reaches the panel. */
 @Composable fun Layer(id: String, unit: Dp, x: Float, y: Float, w: Float, h: Float, alpha: () -> Float = { 1f }) =
     Image(art(id), null, Modifier.layout { m, _ -> val p = m.measure(Constraints.fixed((unit * w).roundToPx(), (unit * h).roundToPx())); layout(0, 0) { p.place((unit * x).roundToPx(), (unit * y).roundToPx()) } }.graphicsLayer { this.alpha = alpha() }, contentScale = ContentScale.FillBounds)
-
-/** A part as it looks with the lamps out, with the lit version laid over it as strongly as the dimmer says. Only Retro has lamps behind its dials. */
-@Composable fun Lit(skin: Skin, layer: String, unit: Dp, x: Float, y: Float, w: Float, h: Float) { if (skin.retro) Layer(skin.art(layer + "off"), unit, x, y, w, h); Layer(skin.art(layer), unit, x, y, w, h) { if (skin.retro) Lamp.level else 1f } }
 
 /** A plate the text sits on, with the edge wear that Retro gets. */
 @Composable fun Plate(skin: Skin, modifier: Modifier, round: Dp = 18.dp, wear: String? = null, color: Color = skin.plate, edge: Color = skin.edge, edgeWidth: Dp = skin.edgeWidth, content: @Composable BoxScope.() -> Unit) = Box(modifier.clip(skin.corner(round)).background(color).border(edgeWidth, edge, skin.corner(round))) {
@@ -86,7 +88,8 @@ val LocalSkin = staticCompositionLocalOf<Skin?> { null }
         if (skin.retro) while (true) { lit = 0f; delay(Random.nextLong(1800, 6500)); repeat(Random.nextInt(2, 6)) { lit = Random.nextFloat() * .8f + .2f; delay(Random.nextLong(30, 140)); lit = Random.nextFloat() * .25f; delay(Random.nextLong(30, 110)) }; if (Random.nextInt(3) == 0) { lit = 1f; delay(Random.nextLong(400, 1600)) } }
         else { var t = 0f; while (true) { lit = (.5f - .5f * sin(t * 2 * PI.toFloat() / 4.5f + PI.toFloat() / 2)); delay(50); t += .05f } }
     }
-    Box(Modifier.zIndex(-1f).size(width, u * 80)) { Lit(skin, "window", u, -20f, -28f, 390f, 136f); Layer(skin.art("windowlit"), u, 0f, 0f, 350f, 80f) { if (skin.retro) lit * Lamp.level else lit }
+    Box(Modifier.zIndex(-1f).size(width, u * 80)) { Layer(skin.art("window"), u, -20f, -28f, 390f, 136f)
+        Box(Modifier.matchParentSize().drawWithContent { val k = size.width / 350; clipRect(12 * k, 12 * k, 338 * k, 68 * k) { this@drawWithContent.drawContent() } }) { if (skin.retro) Layer(skin.art("windowglow"), u, 0f, 0f, 350f, 80f) { Lamp.level }; Layer(skin.art("windowlit"), u, 0f, 0f, 350f, 80f) { if (skin.retro) lit * Lamp.level else lit } }
         if (!skin.retro) Canvas(Modifier.fillMaxSize()) { val k = size.width / 350; drawRoundRect(Color.Black.copy(alpha = .85f * (1 - Lamp.level)), Offset(10 * k, 10 * k), androidx.compose.ui.geometry.Size(330 * k, 60 * k), androidx.compose.ui.geometry.CornerRadius(12 * k)) }
         val gold = c.gold; val dark = Color(0xFF120D14); Canvas(Modifier.fillMaxSize().lampControl(.13f, .87f)) { val k = size.width / 350; val y = 40 * k; val x = (45.5f + 259 * Lamp.level) * k; val r = 13 * k
             if (!skin.retro) drawLine(dark.copy(alpha = .7f), Offset(45.5f * k, y), Offset(304.5f * k, y), 5 * k, StrokeCap.Round); drawLine(gold, Offset(45.5f * k, y), Offset(x, y), 4 * k, StrokeCap.Round)
