@@ -10,7 +10,7 @@ find() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb s
 import re,sys
 m=re.search(r'(?:text|content-desc)=\"'+re.escape(sys.argv[1])+r'\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"',sys.stdin.read())
 print((int(m[1])+int(m[3]))//2,(int(m[2])+int(m[4]))//2) if m else sys.exit(1)" "$1"; }
-tap() { for i in $(seq 1 16); do if xy=$(find "$1"); then adb shell input tap $xy; sleep 1; return; fi; [ $i -gt 2 ] && adb shell input swipe 500 1400 500 900; sleep 1; done; echo "NOT FOUND: $1"; shot missing; return 1; }
+tap() { for i in $(seq 1 24); do if xy=$(find "$1"); then adb shell input tap $xy; sleep 1; return; fi; [ $i -gt 2 ] && adb shell input swipe 500 1500 500 750; sleep 1; done; echo "NOT FOUND: $1"; shot missing; return 1; }
 go() { for i in $(seq 1 $3); do adb emu geo fix $1 $2 >/dev/null; sleep 1; done; }
 adb emu geo fix -101.9871 35.1872
 adb shell cmd uimode night yes; adb shell am start -n $P/caching.app.MainActivity >/dev/null; sleep 5; shot welcome; tap "Look Around"
@@ -35,7 +35,7 @@ if find "Your Nickname" >/dev/null; then shot friend-name; adb shell input tap 5
 shot friend-sent; tap "QR Code"; sleep 2; shot friend-code; tap "Back"; tap "Remove from My List"; tap "Confirm Remove"
 tap "Race Now"; shot now-start; tap "Start a Group"; go -84.5120 39.1250 8; shot now-lobby; tap "Show Code"; sleep 1; shot now-code; tap "Back"; tap "Cancel Race"
 tap "Profile"; tap "Settings"; shot settings; tap "Accessibility"; shot settings-on; tap "Accessibility"; tap "Privacy"; shot privacy; tap "Back"; tap "Back"
-tap "Discover"; tap "Explore"; shot explore-list; tap "View One Lane Over"; shot explore-invite; tap "Humbly Accept"; go -84.2000 39.0200 6; shot explore-live; tap "Safety"; sleep 3; shot explore-safety; tap "Back"; tap "Stop"; shot explore-stop; set -- $(find "It waits for you on Quests."); adb shell input tap $1 $(($2+120)); sleep 2; shot explore-paused; tap "Resume"; go -84.2000 39.0200 3
+tap "Discover"; tap "Explore"; shot explore-list; tap "View One Lane Over"; shot explore-invite; tap "Tap for words"; shot explore-words; tap "Humbly Accept"; go -84.2000 39.0200 6; shot explore-live; tap "Safety"; sleep 3; shot explore-safety; tap "Back"; tap "Stop"; shot explore-stop; set -- $(find "It waits for you on Quests."); adb shell input tap $1 $(($2+120)); sleep 2; shot explore-paused; tap "Resume"; go -84.2000 39.0200 3
 for i in $(seq 1 8); do adb emu geo fix -84.2000 $(python3 -c "print(39.02+$i*0.0004)") >/dev/null; sleep 1; done
 if find "I’m Driving" >/dev/null; then shot explore-check; tap "I’m Driving"; fi
 for i in $(seq 9 16); do adb emu geo fix -84.2000 $(python3 -c "print(39.02+$i*0.0004)") >/dev/null; sleep 1; done; shot explore-driving

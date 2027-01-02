@@ -238,5 +238,407 @@
   },
   "open": "any",
   "look": "Something blue, a lion, a boat"
+ },
+ {
+  "id": "east-bethel",
+  "name": "Nobody Left to Sing",
+  "kind": "History",
+  "lat": 39.00745,
+  "lon": -84.13838,
+  "radius": 100,
+  "hours": "Daylight only",
+  "access": "It’s inside a state park. Parking is beside it.",
+  "place": "Old Bethel Church, East Fork State Park",
+  "story": [
+   "The heart of this church has stood since 1818, and its congregation started in 1805.",
+   "In 1968 the government bought the land all around it for a flood-control lake and park. Everyone had to move, and the church closed because no members were left.",
+   "It still opens twice a year, for Memorial Day and a fall homecoming."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Bethel_Methodist_Church_(Bantam,_Ohio)",
+   "https://sites.rootsweb.com/~ohclecgs/cemeteries/oldbethel/index.html"
+  ],
+  "details": {
+   "stretch": "Beside the park road",
+   "parking": "YES",
+   "free": "YES",
+   "hazard": "There’s a cemetery here. Stay on the paths and off the graves."
+  },
+  "open": "day",
+  "look": "A deer, water through the trees, an old fence"
+ },
+ {
+  "id": "east-lucy",
+  "name": "School of One Room",
+  "kind": "History",
+  "lat": 39.043384,
+  "lon": -84.192232,
+  "radius": 90,
+  "hours": "Daylight only",
+  "access": "The sign is on the loop road beside the cemetery.",
+  "place": "Lucy Run Cemetery",
+  "story": [
+   "The creek was “Lucy’s Run” first, after Lucy Robinson. Hers was the second family to settle around here.",
+   "The school nearby, from 1885, had one room. The county had 143 township schools in 1879.",
+   "By 1936 only 16 of the one-room schools were left."
+  ],
+  "sources": [
+   "https://www.hmdb.org/m.asp?m=99693",
+   "https://www.clermontsun.com/2013/12/09/spots-still-available-for-batavia-township-historical-tour/"
+  ],
+  "details": {
+   "stretch": "Beside a cemetery road",
+   "free": "YES",
+   "hazard": "This is a cemetery. If there’s a service, come back later."
+  },
+  "open": "day",
+  "look": "A creek, a schoolhouse, a flag"
+ },
+ {
+  "id": "east-huey",
+  "name": "Grounded for Good",
+  "kind": "Landmark",
+  "lat": 39.084233,
+  "lon": -84.273285,
+  "radius": 110,
+  "hours": "Daylight only",
+  "access": "A township park, open dawn to dusk.",
+  "place": "Union Township Veterans Memorial Park",
+  "story": [
+   "The helicopter here is a Huey, set up to remember township residents killed or missing in Vietnam.",
+   "In September 2026 the county added a granite monument nearby for its veterans of the Revolutionary War. Researchers have found more than 150 of their graves in the county."
+  ],
+  "sources": [
+   "https://tracesofwar.com/sights/86626/Vietnam-War-Memorial-Union-Township.htm",
+   "https://clermontcountyohio.gov/posts/america-250-tribute-to-revolutionary-war-veterans-buried-in-clermont-county"
+  ],
+  "details": {
+   "stretch": "A short walk from the lot",
+   "parking": "YES",
+   "toilets": "YES",
+   "kids": "YES",
+   "free": "YES",
+   "hazard": "Don’t climb on it."
+  },
+  "open": "day",
+  "look": "A goose, a fountain, a ball game"
+ },
+ {
+  "id": "east-field",
+  "name": "Fourth and Long",
+  "kind": "Oddity",
+  "lat": 39.06778,
+  "lon": -84.18961,
+  "radius": 130,
+  "hours": "Daylight only",
+  "access": "A county park.",
+  "place": "Sycamore Park, Batavia",
+  "story": [
+   "In the 1950s this was a high school football field. Batavia’s team played here when it was called Kahle Field.",
+   "Later it was Rotary Club Park, and then it became the first park in the county’s park system, which started in 1970."
+  ],
+  "sources": [
+   "https://www.clermontparks.org/media/user/news/anniversary-booklet.pdf",
+   "https://bataviatownship.org/sycamore.html"
+  ],
+  "details": {
+   "stretch": "A short walk from the lot",
+   "ground": "PAVED",
+   "parking": "YES",
+   "toilets": "YES",
+   "kids": "YES",
+   "free": "YES",
+   "firm": "YES",
+   "hazard": "The river runs beside it. Stay back after heavy rain."
+  },
+  "open": "day",
+  "look": "A river, a slide, a tall pale tree"
+ },
+ {
+  "id": "east-court",
+  "name": "Carved in Limestone",
+  "kind": "History",
+  "lat": 39.07655,
+  "lon": -84.1765,
+  "radius": 70,
+  "hours": "Daylight only",
+  "access": "Stay outside. You don’t need to go in.",
+  "place": "Clermont County Courthouse, Batavia",
+  "story": [
+   "The county’s first courthouse in town opened in the 1820s. This one was built by a Depression jobs program and opened in 1936.",
+   "Inside are limestone carvings of two local men: a U.S. senator who fought slavery, and Ulysses S. Grant.",
+   "Presidential candidates used to give speeches at the railroad station down the street. It was torn down in 1989."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Clermont_County_Courthouse",
+   "https://discoverclermont.com/do/historical-attractions/",
+   "https://bataviatownship.org/history.html"
+  ],
+  "details": {
+   "stretch": "On a town sidewalk",
+   "ground": "PAVED",
+   "free": "YES",
+   "hazard": "Main Street has traffic. Use the crosswalks."
+  },
+  "open": "day",
+  "look": "A clock, a steeple, a river below"
+ },
+ {
+  "id": "east-crowd",
+  "name": "Let Him Go",
+  "kind": "History",
+  "lat": 38.950919,
+  "lon": -84.283746,
+  "radius": 80,
+  "hours": "Daylight only",
+  "access": "A village park by the water.",
+  "place": "New Richmond riverfront",
+  "story": [
+   "In 1862, armed slave catchers marched LeRoy Lee down this street in chains, toward the ferry.",
+   "A crowd from the village blocked the way and demanded they let him go. The armed men were outnumbered, and they gave up.",
+   "Two weeks later, Lee joined the Union army."
+  ],
+  "sources": [
+   "https://www.hmdb.org/m.asp?m=99706"
+  ],
+  "details": {
+   "stretch": "Beside the street",
+   "parking": "UNSURE",
+   "free": "YES",
+   "hazard": "The river can flood. Stay away if the water is up."
+  },
+  "open": "day",
+  "look": "A barge, a flag, another state"
+ },
+ {
+  "id": "east-hunter",
+  "name": "The Unknown Hunter",
+  "kind": "Oddity",
+  "lat": 38.968383,
+  "lon": -84.080601,
+  "radius": 70,
+  "hours": "Daylight only",
+  "access": "You can see it from the street. Go in only if it’s open.",
+  "place": "Early Settlers Burial Ground, Bethel",
+  "story": [
+   "The first person buried here was a hunter nobody could name. The town’s founder, Obed Denham, had befriended him.",
+   "Denham founded the town in 1798, gave this land, and opposed slavery from the start.",
+   "Thomas Morris is here too. He was a U.S. senator, and he ran for vice president in 1844 for an antislavery party."
+  ],
+  "sources": [
+   "https://www.hmdb.org/m.asp?m=224989"
+  ],
+  "details": {
+   "stretch": "Beside the street",
+   "free": "YES",
+   "hazard": "The stones are old and fragile. Don’t lean on them."
+  },
+  "open": "day",
+  "look": "A mural, a church bell, a porch"
+ },
+ {
+  "id": "east-tank",
+  "name": "Napoleon’s Old Soldiers",
+  "kind": "Oddity",
+  "lat": 38.855892,
+  "lon": -84.231439,
+  "radius": 80,
+  "hours": "Daylight only",
+  "access": "A small village park.",
+  "place": "Village of Moscow, Ohio",
+  "story": [
+   "This village was laid out in 1816. The story goes that French veterans named it for the city where Napoleon’s army came to grief.",
+   "A tornado hit on March 2, 2012, and damaged 80 percent of the buildings. Neighbors started over by planting trees.",
+   "The tank in the park weighs 57 tons and needed a crew of four."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Moscow,_Ohio",
+   "https://illumination.duke-energy.com/articles/tornado-devastated-ohio-village-but-not-its-spirit",
+   "https://www.waymarking.com/waymarks/wmB2BF_M60A3_Battle_Tank_Moscow_OH"
+  ],
+  "details": {
+   "stretch": "Beside the street",
+   "free": "YES",
+   "hazard": "Don’t climb on it."
+  },
+  "open": "day",
+  "look": "A smokestack, a towboat, a young tree"
+ },
+ {
+  "id": "east-lock",
+  "name": "The Haunted Boat’s Heart",
+  "kind": "Oddity",
+  "lat": 38.790396,
+  "lon": -84.131817,
+  "radius": 140,
+  "hours": "Daylight only",
+  "access": "The park closes at dusk. The museum keeps its own hours.",
+  "place": "Chilo Lock 34 Park",
+  "story": [
+   "A dam crossed the Ohio here from 1925 to 1964. The lock’s old operations building is now a river museum.",
+   "The steam engines nearby came out of the Wakerobin, built in 1926 to tend lights on the river. She ended her days as a Halloween haunted house called the USS Nightmare.",
+   "She sank in 2005, and the engines were saved."
+  ],
+  "sources": [
+   "https://www.hmdb.org/m.asp?m=166881",
+   "https://www.clermontparks.org/chilo-lock-34-park-and-river-museum-and-crooked-run-nature-preserve/",
+   "https://ohiobirds.org/?p=1139"
+  ],
+  "details": {
+   "stretch": "A short walk from the lot",
+   "parking": "YES",
+   "toilets": "YES",
+   "kids": "YES",
+   "free": "YES",
+   "hazard": "The river is close. Keep kids back from the edge."
+  },
+  "open": "day",
+  "look": "A water tower, a heron, a long boat"
+ },
+ {
+  "id": "east-train",
+  "name": "Ties on the Track",
+  "kind": "History",
+  "lat": 39.212945,
+  "lon": -84.2961,
+  "radius": 80,
+  "hours": "Daylight only",
+  "access": "It’s on a public trail beside the road.",
+  "place": "Little Miami Scenic Trail, Miamiville",
+  "story": [
+   "On July 14, 1863, Confederate raiders jammed ties into the railroad here and cut the telegraph wires.",
+   "A train carrying 115 Union recruits came around a blind curve and hit them at full speed. The fireman was killed and the engineer was badly hurt.",
+   "The raiders burned the cars, then let the recruits go and told them to walk to camp."
+  ],
+  "sources": [
+   "https://www.hmdb.org/m.asp?m=108242"
+  ],
+  "details": {
+   "stretch": "Just off the road, on a paved trail",
+   "ground": "PAVED",
+   "free": "YES",
+   "kids": "YES",
+   "firm": "YES",
+   "hazard": "Bikes come through fast. Stand off the trail."
+  },
+  "open": "day",
+  "look": "A bike bell, a bridge, a canoe"
+ },
+ {
+  "id": "east-dealer",
+  "name": "Aces and Eights",
+  "kind": "Oddity",
+  "lat": 39.211504,
+  "lon": -84.309789,
+  "radius": 70,
+  "hours": "Daylight only",
+  "access": "The sign stands at the corner by the cemetery.",
+  "place": "Evergreen Cemetery, near Miamiville",
+  "story": [
+   "Wild Bill Hickok was shot at a poker table in Deadwood on August 2, 1876. People say he held black aces and eights, the “dead man’s hand.”",
+   "Charlie Rich, buried here, is said to have dealt it. Historians argue about that.",
+   "The state put up this sign in 1989 and later withdrew it. The people who paid for it had it recast and put it back."
+  ],
+  "sources": [
+   "https://www.hmdb.org/m.asp?m=99467"
+  ],
+  "details": {
+   "stretch": "Beside the road",
+   "free": "YES",
+   "hazard": "The road has traffic, and this is a cemetery. Park well off the road."
+  },
+  "open": "day",
+  "look": "A playing card, a hill, a stone gate"
+ },
+ {
+  "id": "east-bells",
+  "name": "Forty-Nine in the Air",
+  "kind": "Landmark",
+  "lat": 39.144444,
+  "lon": -84.381389,
+  "radius": 100,
+  "hours": "Daylight only",
+  "access": "A village park.",
+  "place": "Mariemont bell tower, Dogwood Park",
+  "story": [
+   "This 100-foot tower holds 49 bells, played by hand from a wooden keyboard partway up.",
+   "It went up in 1929 with 23 bells, a gift in memory of Mary Emery, who founded the village.",
+   "On summer Sundays you can sit on the grass and hear a concert."
+  ],
+  "sources": [
+   "https://www.cincinnatimagazine.com/article/bells-are-ringing-at-the-mary-m-emery-memorial-carillon/",
+   "https://mariemont.org/lifestyle/village-parks/"
+  ],
+  "details": {
+   "stretch": "A short walk through a park",
+   "kids": "YES",
+   "free": "YES",
+   "hazard": "The tower is private. Listen from outside."
+  },
+  "open": "day",
+  "look": "A Tudor house, a dog, something that chimes"
+ },
+ {
+  "id": "east-foster",
+  "name": "Somebody Else’s River",
+  "kind": "Oddity",
+  "lat": 39.1115,
+  "lon": -84.4293,
+  "radius": 220,
+  "hours": "Daylight only",
+  "access": "A city park, open 6 AM to 10 PM.",
+  "place": "Stephen Foster statue, Alms Park",
+  "story": [
+   "The man in the chair is songwriter Stephen Foster. A drug company’s owner paid for the statue and came to see it dedicated in 1937.",
+   "Legend says Foster was standing here when he thought of “My Old Kentucky Home.” Trees hide Kentucky from him now.",
+   "Before it was a park, a winemaker grew grapes on this hill. The door to his cellar is still here."
+  ],
+  "sources": [
+   "https://www.wvxu.org/local-news/2026-06-24/stephen-foster-statue-alms-park-cincinnati",
+   "https://maps.campendium.com/us/cincinnati-oh/nature/alms-park"
+  ],
+  "details": {
+   "stretch": "A short walk from parking",
+   "parking": "YES",
+   "toilets": "YES",
+   "kids": "YES",
+   "free": "YES",
+   "hazard": "The hillsides are steep."
+  },
+  "open": "day",
+  "look": "A small plane, a stone arch, a river bend"
+ },
+ {
+  "id": "east-frog",
+  "name": "Four Feet Tall and Green",
+  "kind": "Oddity",
+  "lat": 39.2693,
+  "lon": -84.257953,
+  "radius": 90,
+  "hours": "Daylight only",
+  "access": "It’s on a public trail downtown.",
+  "place": "Loveland, by the Little Miami River",
+  "story": [
+   "In March 1972 a police officer here reported a frog the size of a child, on the road by the river.",
+   "Another officer shot something a few weeks later. In 2016 he said it was a big iguana with no tail.",
+   "The city made the Frogman its official mascot anyway."
+  ],
+  "sources": [
+   "https://en.wikipedia.org/wiki/Loveland_frog",
+   "https://www.citybeat.com/?p=253668",
+   "https://www.hmdb.org/m.asp?m=120866"
+  ],
+  "details": {
+   "stretch": "Right on a paved trail",
+   "ground": "PAVED",
+   "parking": "YES",
+   "toilets": "YES",
+   "kids": "YES",
+   "free": "YES",
+   "firm": "YES",
+   "hazard": "Bikes come through fast. Stand off the trail."
+  },
+  "open": "day",
+  "look": "A frog, an ice cream, an old train car"
  }
 ]

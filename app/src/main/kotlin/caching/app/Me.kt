@@ -16,7 +16,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-@Serializable data class Me(val welcomed: Boolean = false, val nickname: String = "", val pubkey: String = "", val sealedKey: String = "", val since: Long = 0, val theme: String = "Match phone", val look: String = "Standard", val color: String = "Purple",
+@Serializable data class Me(val welcomed: Boolean = false, val nickname: String = "", val pubkey: String = "", val sealedKey: String = "", val since: Long = 0, val theme: String = "Match phone", val look: String = "Standard", val color: String = "Purple", val lamp: Float = .45f,
     /** Extra help reading the dials. Everything under it stays off until the owner turns this on. */
     val access: Boolean = false, val words: Boolean = true, val speak: Boolean = false, val plain: Boolean = false,
     val privacySeen: Boolean = false, val agreed: Boolean = false, val known: Set<String> = emptySet(), val blocked: Set<String> = emptySet()) {

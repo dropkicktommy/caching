@@ -85,8 +85,8 @@ private val Filters: List<Pair<String, (BuiltIn) -> Boolean>> = listOf("Open Now
     if (list.isEmpty()) Card(gap = 4.dp) { Body("No built-in quests match"); Soft(if ("Firm, No Steps" in on) "We only list a Spot there when public records confirm both. None of these do yet." else "Turn a filter off to see more.") }
     for (b in list) { val o = outings.firstOrNull { it.id == b.id }
         Card(gap = 6.dp) { Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Head(b.name, 26); Soft("${b.kind}, by spotQuest") }; Btn(if (o == null) "View" else if (o.foundAt > 0) "Found" else "Resume", { open(b.id) }, Modifier.semantics { contentDescription = "View ${b.name}" }, Kind.LINE, small = true) }
-            if (place != null) Small(Glyph.AIM, "About ${roughly(miles(place, b))} mi, straight line")
-            Small(Glyph.WAY, "${b.details.way}. ${b.details.sums}")
+            if (place != null) Small(Glyph.AIM, "About ${roughly(miles(place, b))} mi")
+            SignRow(facts(b.details, b.hours))
             if (b.remote.isNotEmpty()) Small(Glyph.WARN, b.remote, c.alert) } }
     Soft("No clock, no standings. Go whenever you like.", size = 15)
 }
@@ -103,10 +103,9 @@ private val Filters: List<Pair<String, (BuiltIn) -> Boolean>> = listOf("Open Now
 /** What a person should know before saying yes. Every answer nobody gave says so. */
 @Composable fun ExploreFacts(b: BuiltIn, here: Fix?) { val d = b.details
     Card(gap = 14.dp) { if (b.remote.isNotEmpty()) Line(Glyph.WARN, "Remote Spot", b.remote, c.alert)
-        Line(Glyph.LOCK, "Secret Spot" + (here?.let { ", about ${roughly(miles(it, b))} mi away" } ?: ""), "Straight line")
-        Line(Glyph.WAY, if (d.way.startsWith("Way in")) d.way else "Last stretch: " + d.way.replaceFirstChar(Char::lowercase), d.wheels)
-        Line(Glyph.CHECK, d.sums); if (d.hazard.isNotBlank()) Line(Glyph.WARN, d.hazard, color = c.alert)
-        Line(Glyph.CLOCK, b.hours, if (b.by.isEmpty()) b.access else "Go whenever you like") }
+        Line(Glyph.LOCK, "Secret Spot" + (here?.let { ", about ${roughly(miles(it, b))} mi away" } ?: ""))
+        SignGrid(facts(d, b.hours), listOf(b.access, d.wheels).filter { it.isNotBlank() }.joinToString("\n")); if (d.hazard.isNotBlank()) Line(Glyph.WARN, d.hazard, color = c.alert)
+        if ('@' in b.open || b.hours.startsWith("Open ")) Line(Glyph.CLOCK, b.hours) }
     if (b.look.isNotBlank()) Card(gap = 4.dp) { Head("Look For"); Body(b.look) }
 }
 /** Storyboard 8.9. */
@@ -134,7 +133,8 @@ class Track(val stop: Stop, decoys: List<Decoy>, stage: Int, radius: Double, sta
 }
 @Composable fun rememberTrack(key: Any, stop: Stop, decoys: List<Decoy>, stage: Int, radius: Double, startAt: Long = 0, seen: (Track, Fix) -> Unit = { _, _ -> }, arrived: (Long) -> Unit): Track { val ctx = LocalContext.current; val t = remember(key) { Track(stop, decoys, stage, radius, startAt) }
     val view = LocalView.current; DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }; val see by rememberUpdatedState(seen); val done by rememberUpdatedState(arrived)
-    LaunchedEffect(t) { Gps.fixes(ctx).collect { f -> val at = t.add(f); see(t, f); if (at != null) done(at) } }
+    // Indoors a first reading can take minutes, so the dials start from where the phone last was, if that was recent.
+    LaunchedEffect(t) { if (Gps.override == null) lastPlace(ctx)?.let { if (!it.mock && System.currentTimeMillis() - it.time in 0..1_800_000 && t.aim == null) t.aim = t.pointer.aim(it) }; Gps.fixes(ctx).collect { f -> val at = t.add(f); see(t, f); if (at != null) done(at) } }
     LaunchedEffect(t, t.moving) { if (!t.moving) { delay(45_000); t.role = "" } } // stopped for a while, so ask again next trip
     return t
 }
@@ -170,7 +170,7 @@ class Track(val stop: Stop, decoys: List<Decoy>, stage: Int, radius: Double, sta
 @Composable fun LiveDials(title: String, t: Track, back: () -> Unit, look: String, hint: String, buttons: List<Pair<String, () -> Unit>>, stats: (@Composable () -> Unit)? = null, over: @Composable BoxScope.() -> Unit) { val me = LocalMe.current; val touch = LocalHapticFeedback.current
     val heading by rememberHeading(); val fix = t.fix; val aim = t.aim; var late by remember { mutableStateOf(false) }; var facing by remember { mutableFloatStateOf(0f) }
     val north = fix?.let { remember(it.lat.roundToInt(), it.lon.roundToInt()) { android.hardware.GeomagneticField(it.lat.toFloat(), it.lon.toFloat(), 0f, System.currentTimeMillis()).declination } } ?: 0f
-    val card = remember { LiveNeedle(WornNeedle(0f, 1.5f, quick = 3f, damping = .6f)) }; val needle = remember { LiveNeedle(WornNeedle(0f)) }; val drum = remember { LiveNeedle(WornNeedle(along(6000f * 5280), .012f, round = false, damping = .6f)) }
+    val card = remember { LiveNeedle(WornNeedle(0f, 1.5f, quick = 3f, damping = .6f)) }; val needle = remember { LiveNeedle(WornNeedle(0f)) }; val drum = remember { LiveNeedle(WornNeedle(along(60_000f * 5280), .012f, round = false, damping = .6f)) }
     LaunchedEffect(Unit) { var up = true; while (true) { delay(33); late = t.heard == 0L || android.os.SystemClock.elapsedRealtime() - t.heard > 15_000; val a = t.aim
         facing = (if (t.course.driving) t.course.degrees?.toFloat() else null) ?: heading?.let { it + north } ?: t.course.degrees?.toFloat() ?: facing
         card.step(-facing, .033f); if (a != null && t.fix?.mock != true) { needle.step(a.bearing.toFloat() - facing, .033f, if (t.pointer.close) 1f else 0f); drum.step(along((a.meters * 3.28084).toFloat()), .033f)
@@ -182,7 +182,7 @@ class Track(val stop: Stop, decoys: List<Decoy>, stage: Int, radius: Double, sta
 
     Box { Page(if (driver) "Driving Mode" else title, back, { if (driver) DialButton("I’m a Passenger", { t.role = "passenger" }, Modifier.fillMaxWidth()) else DialNote(say, Modifier.fillMaxWidth()) }, dials = true) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) { val w = maxWidth; val skin = LocalSkin.current; val scale = LocalDensity.current.fontScale
-            val fixed = w * 130 / 350 + (if (driver) 90.dp * scale else 48.dp) + 24.dp + (if (stats != null && !driver) 78.dp * scale + 12.dp else 0.dp) + if (words) 76.dp * scale else 0.dp; val window = w * 80 / 350 + 12.dp; val full = w * 302 / 350
+            val fixed = w * 130 / 350 + (if (driver) 90.dp * scale else 48.dp) + 24.dp + (if (stats != null && !driver) 78.dp * scale + 12.dp else 0.dp) + (if (skin != null && !driver) 56.dp else 0.dp) + if (words) 76.dp * scale else 0.dp; val window = w * 80 / 350 + 12.dp; val full = w * 302 / 350
             val lookHigh = 82.dp * scale + 12.dp; val looking = look.isNotBlank() && !driver && maxHeight - fixed - lookHigh >= full * .8f; val rest = maxHeight - fixed - if (looking) lookHigh else 0.dp
             val roomy = skin != null && rest - window >= full * .76f; val dial = minOf(full, rest - if (roomy) window else 0.dp).coerceAtLeast(190.dp)
             Column(if (fixed + dial > maxHeight) Modifier.fillMaxSize().verticalScroll(rememberScrollState()) else Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
@@ -191,7 +191,7 @@ class Track(val stop: Stop, decoys: List<Decoy>, stage: Int, radius: Double, sta
                 else { if (words) Plain(aim?.let { a -> Spoken.compass(a.bearing).replaceFirstChar(Char::uppercase) + ", " + if (near) "under a mile" else "about ${roughly(t.miles!!)} mi" } ?: "Waiting for GPS")
                     if (stats != null) stats(); if (looking) LookFor(look)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { buttons.forEachIndexed { i, (n, go) -> DialButton(n, go, Modifier.weight(if (n.length > 8) 1.35f else 1f), n == "Safety", "btn${i % 3 + 1}") } } }
-                if (roomy) Window(skin!!, w) } } }
+                if (skin != null && !driver) Dimmer(skin, w); if (roomy) Window(skin!!, w) } } }
         if (t.moving && t.role.isEmpty()) Sheet("Driver Check", {}) { Body("You’re moving at ${(t.course.metersPerSecond * 2.23694).roundToInt()} mph. Drivers get spoken directions, so nobody has to look at the phone."); Btn("I’m Driving", { t.role = "driver" }); Btn("I’m a Passenger", { t.role = "passenger" }, kind = Kind.LINE) }
         else over()
     }

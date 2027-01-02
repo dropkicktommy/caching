@@ -46,13 +46,16 @@ val Looks = listOf("Standard", "Retro", "Modern")
 fun skinFor(look: String, dark: Boolean, color: String = "Purple"): Skin? = if (look == "Retro" || look == "Modern") Skin(look == "Retro", dark, if (color in Hues) color else "Purple") else null
 
 /** Art from assets/skins. A few big pictures, so the newest handful stay in memory and the rest are let go. */
-private val pictures = android.util.LruCache<String, ImageBitmap>(18)
+private val pictures = android.util.LruCache<String, ImageBitmap>(21)
 @Composable fun art(name: String): ImageBitmap { val ctx = LocalContext.current; return remember(name) { pictures[name] ?: ctx.assets.open("skins/$name.webp").use { android.graphics.BitmapFactory.decodeStream(it) }.asImageBitmap().also { pictures.put(name, it) } } }
 val LocalSkin = staticCompositionLocalOf<Skin?> { null }
 
 /** One layer of art, [x] to [w] in units where the dials are 350 wide. It may spill past its box, which is how the glow reaches the panel. */
 @Composable fun Layer(id: String, unit: Dp, x: Float, y: Float, w: Float, h: Float, alpha: () -> Float = { 1f }) =
     Image(art(id), null, Modifier.layout { m, _ -> val p = m.measure(Constraints.fixed((unit * w).roundToPx(), (unit * h).roundToPx())); layout(0, 0) { p.place((unit * x).roundToPx(), (unit * y).roundToPx()) } }.graphicsLayer { this.alpha = alpha() }, contentScale = ContentScale.FillBounds)
+
+/** A part as it looks with the lamps out, with the lit version laid over it as strongly as the dimmer says. Only Retro has lamps behind its dials. */
+@Composable fun Lit(skin: Skin, layer: String, unit: Dp, x: Float, y: Float, w: Float, h: Float) { if (skin.retro) Layer(skin.art(layer + "off"), unit, x, y, w, h); Layer(skin.art(layer), unit, x, y, w, h) { if (skin.retro) Lamp.level else 1f } }
 
 /** A plate the text sits on, with the edge wear that Retro gets. */
 @Composable fun Plate(skin: Skin, modifier: Modifier, round: Dp = 18.dp, wear: String? = null, color: Color = skin.plate, edge: Color = skin.edge, edgeWidth: Dp = skin.edgeWidth, content: @Composable BoxScope.() -> Unit) = Box(modifier.clip(skin.corner(round)).background(color).border(edgeWidth, edge, skin.corner(round))) {
@@ -61,7 +64,7 @@ val LocalSkin = staticCompositionLocalOf<Skin?> { null }
 @Composable fun DialStat(label: String, value: String, modifier: Modifier, second: Boolean = false) { val skin = LocalSkin.current ?: return Stat(label, value, modifier)
     Plate(skin, modifier, wear = if (second) "stat2" else "stat1") { Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
         Soft(label, size = 15); val lit = skin.retro && skin.dark
-        Text(value, color = if (lit) Color(0xFFFFD08A) else c.text, style = TextStyle(fontFamily = Condensed, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 31.sp, shadow = if (lit) Shadow(Color(0xBFFF9A3C), Offset.Zero, 24f) else null))
+        Text(value, color = if (lit) Color(0xFFFFD08A) else c.text, style = TextStyle(fontFamily = Condensed, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 31.sp, shadow = if (lit) Shadow(Color(0xFFFF9A3C).copy(alpha = .75f * Lamp.level), Offset.Zero, 24f) else null))
     } }
 }
 @Composable fun DialButton(t: String, onClick: () -> Unit, modifier: Modifier, alert: Boolean = false, wear: String = "btn1") { val skin = LocalSkin.current ?: return Btn(t, onClick, modifier, if (alert) Kind.LINE else Kind.DARK, small = true, edge = c.alert)
@@ -83,5 +86,6 @@ val LocalSkin = staticCompositionLocalOf<Skin?> { null }
         if (skin.retro) while (true) { lit = 0f; delay(Random.nextLong(1800, 6500)); repeat(Random.nextInt(2, 6)) { lit = Random.nextFloat() * .8f + .2f; delay(Random.nextLong(30, 140)); lit = Random.nextFloat() * .25f; delay(Random.nextLong(30, 110)) }; if (Random.nextInt(3) == 0) { lit = 1f; delay(Random.nextLong(400, 1600)) } }
         else { var t = 0f; while (true) { lit = (.5f - .5f * sin(t * 2 * PI.toFloat() / 4.5f + PI.toFloat() / 2)); delay(50); t += .05f } }
     }
-    Box(Modifier.zIndex(-1f).size(width, u * 80)) { Layer(skin.art("window"), u, -20f, -28f, 390f, 136f); Layer(skin.art("windowlit"), u, 0f, 0f, 350f, 80f) { lit } }
+    Box(Modifier.zIndex(-1f).size(width, u * 80)) { Lit(skin, "window", u, -20f, -28f, 390f, 136f); Layer(skin.art("windowlit"), u, 0f, 0f, 350f, 80f) { if (skin.retro) lit * Lamp.level else lit }
+        if (!skin.retro) Canvas(Modifier.fillMaxSize()) { val k = size.width / 350; drawRoundRect(Color.Black.copy(alpha = .85f * (1 - Lamp.level)), Offset(10 * k, 10 * k), androidx.compose.ui.geometry.Size(330 * k, 60 * k), androidx.compose.ui.geometry.CornerRadius(12 * k)) } }
 }

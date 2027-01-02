@@ -20,12 +20,12 @@ src=src[:a]+"""    op=f'<g transform="translate({20+B+L} {G+B+L})"><g clip-path=
     o+='\\x01drum\\x01'+dglow+frame(G,130)+op+f'<rect width="{ww}" height="{wh}" fill="url(#fc)"/>'+(f'<rect width="{ww}" height="{wh}" fill="url(#tg)"/>' if glow else '')+cl
     o+='\\x01drumglass\\x01'+op+f'<rect width="{ww}" height="{wh}" fill="url(#dr)"/><g filter="url(#ns)" fill="{nd}"><path d="M{ww/2-1.5} 0h3V{wh}h-3Z"/><path d="M{ww/2-9} 0h18l-9 12Z"/><path d="M{ww/2-9} {wh}h18l-9 -12Z"/></g>'+cl+'\\x01window\\x01'
 """+src[e:]
-r("dim=.35 if wear and i==3 else 1","dim=.35 if wear and i==3 and not LIT else 1")
+r("dim=.35 if wear and i==3 else 1","dim=.1 if OFF else .35 if wear and i==3 and not LIT else 1")
 r("hh=(h-18)*(1-.62*q)","hh=(h-18)*(1-(.3 if LIT else .62)*q)"); r("min(1,q*1.15))","min(1,q*(.75 if LIT else 1.15)))")
 r("    if wear: o+=brasswear(rnd,wear,'c',cx=cx,cy=cy,R=151,B=B)+brasswear(rnd,wear,'r',x=20,y=G,w=350,h=130,rx=rx,B=B)+brasswear(rnd,wear,'r',x=20,y=692,w=350,h=80,rx=rx,B=B)+glasswear(rnd,wear,cx,cy,Rf,Rf)+glasswear(rnd,wear,195,G+65,155,48)","    if wear:\n        w1,w2,w3=brasswear(rnd,wear,'c',cx=cx,cy=cy,R=151,B=B),brasswear(rnd,wear,'r',x=20,y=G,w=350,h=130,rx=rx,B=B),brasswear(rnd,wear,'r',x=20,y=692,w=350,h=80,rx=rx,B=B)\n        o+=w3+'\\x01compass\\x01'+w1+'\\x01glass\\x01'+glasswear(rnd,wear,cx,cy,Rf,Rf)+'\\x01drumglass\\x01'+w2+glasswear(rnd,wear,195,G+65,155,48)")
 a=src.index("    br=f'1.5px solid {mix(m[0]"); e=src.index("    return body",a); src=src[:a]+"    return d,o\n"+src[e+len("    return body"):]
 src=src.replace("W,HH=390,844; cx,cy=195,230","W,HH=390,870; cx,cy=195,230")
-ns=dict(__name__='x',__file__=os.path.join(H,'round4.py'),LIT=False); exec(src,ns)
+ns=dict(__name__='x',__file__=os.path.join(H,'round4.py'),LIT=False,OFF=False); exec(src,ns)
 BOX=dict(panel=(0,0,390,870),compass=(0,35,390,390),glass=(41,76,308,308),drum=(0,366,390,190),drumglass=(20,396,350,130),window=(0,664,390,136),windowlit=(20,692,350,80))
 from recolor import COLORS,recolor
 from deepen import deepen
@@ -51,6 +51,13 @@ with sync_playwright() as p:
                     if i%2: cur=q
                     else: L[(cur,lit)]=L.get((cur,lit),'')+q
             for n in('panel','compass','glass','drum','drumglass','window'): shot(recolor(d,col),recolor(L[(n,False)],col),BOX[n],f'{col.lower()}/{era}_{t[3]}_{n}')
+            if era=='retro': # the same parts with the lamps out, so the app can dim them
+                ns['LIT']=False; ns['OFF']=True; d0,o=ns['screen'](t[:-1]+(0,),**kw); ns['OFF']=False; D={}; cur='panel'
+                for i,q in enumerate(o.split('\x01')):
+                    if i%2: cur=q
+                    else: D[cur]=D.get(cur,'')+q
+                D['window']=re.sub(r'<(rect|ellipse)[^>]*filter="url\(#bl\)"/>','',D['window'])
+                for n in('compass','drum','window'): shot(recolor(d0,col),recolor(D[n],col),BOX[n],f'{col.lower()}/{era}_{t[3]}_{n}off')
             shot(recolor(d,col),recolor(L[('window',True)],col),BOX['windowlit'],f'{col.lower()}/{era}_{t[3]}_windowlit')
     cw=re.sub(r'^<svg[^>]*>|</svg>$','',ns['cardwear'](random.Random(7),1))
     for n,box in dict(title=(74,16,142,44),stat1=(20,542,169,73),stat2=(201,542,169,73),btn1=(20,627,111,48),btn2=(139,627,111,48),btn3=(259,627,111,48),foot=(20,785,350,39)).items(): shot(ns['WEARDEF'](False),cw,box,f'wear/{n}')

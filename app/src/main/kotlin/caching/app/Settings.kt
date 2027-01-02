@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
     Open("Privacy", "Your location and who sees what") { go("Privacy") }
     Open("About spotQuest", "How a quest works") { go("Welcome") }
     Card(gap = 4.dp) { Head("Same as Your Phone"); Soft("Text size and screen reader follow your phone’s own settings.") }
-    Soft("Version ${BuildConfig.VERSION_NAME}. Town names from GeoNames, CC BY 4.0.", size = 15)
+    Soft("Version ${BuildConfig.VERSION_NAME}. Town names from GeoNames, CC BY 4.0. Symbols from Google’s Material icons, Apache 2.0.", size = 15)
 }
 
 /** Storyboard 4.5. */

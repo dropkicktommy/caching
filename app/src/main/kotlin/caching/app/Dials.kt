@@ -49,7 +49,7 @@ private fun DrawScope.shape(u: Float, color: Color, vararg p: Float) = drawPath(
 /** The radio compass. [needle] points at the finish and [north] turns the card, both in degrees clockwise from the top of the phone. */
 @Composable fun RadioCompass(needle: () -> Float, north: () -> Float, label: String, size: Dp) { val m = rememberTextMeasurer(32); val d0 = LocalDial.current; val Tail = d0.line; val Ink = d0.ground; val Dial = d0.card; val skin = LocalSkin.current; val v = size / 302
     Box(Modifier.size(size).semantics { contentDescription = label }) {
-        if (skin != null) Layer(skin.art("compass"), v, -44f, -44f, 390f, 390f)
+        if (skin != null) Lit(skin, "compass", v, -44f, -44f, 390f, 390f)
         Canvas(Modifier.fillMaxSize()) { val u = this.size.width / 302; val o = 151 * u; val face = if (skin == null) 139.6f else 151 - skin.rim; val print = skin?.print ?: Lume
             if (skin == null) { drawCircle(Tail); drawCircle(Ink, 143.4f * u); drawCircle(Dial, face * u) }
             rotate(north()) {
@@ -70,7 +70,7 @@ private fun DrawScope.shape(u: Float, color: Color, vararg p: Float) = drawPath(
 /** A tape on a drum that slides behind a fixed line. [at] is a place on the tape from [along]. Nobody sees how far it runs. */
 @Composable fun DrumGauge(at: () -> Float, label: String, width: Dp) { val m = rememberTextMeasurer(64); val d0 = LocalDial.current; val Tail = d0.line; val Ink = d0.ground; val Dial = d0.card; val Mist = d0.soft; val skin = LocalSkin.current; val v = width / 350
     Box(Modifier.size(width, v * 130).semantics { contentDescription = label }) {
-        if (skin != null) Layer(skin.art("drum"), v, -20f, -30f, 390f, 190f)
+        if (skin != null) Lit(skin, "drum", v, -20f, -30f, 390f, 190f)
         Canvas(Modifier.fillMaxSize()) { val u = size.width / 350; val rim = (skin?.rim ?: 10.4f) * u; val w = size.width - 2 * rim; val h = size.height - 2 * rim; val print = skin?.print ?: Lume; val units = if (skin == null) Mist else print
             if (skin == null) { drawRoundRect(Tail, cornerRadius = CornerRadius(22 * u)); drawRoundRect(Ink, Offset(6.6f * u, 6.6f * u), Size(336.8f * u, 116.8f * u), CornerRadius(16 * u)); drawRoundRect(Dial, Offset(rim, rim), Size(w, h), CornerRadius(10 * u)) }
             clipRect(rim, rim, size.width - rim, size.height - rim) { val r = w * .56f; val here = at()

@@ -66,7 +66,8 @@ private fun side(f: File?) = f ?: File.createTempFile("spare", ".json").also { i
     LaunchedEffect(arriving) { if (arriving != null) { if (!my.welcomed) { me.update { it.copy(welcomed = true) }; screen = "Quests" }; take(arriving); taken() } }
     fun answer(id: String, e: Entry) = got.update(id) { it.copy(entry = e.copy(name = me.me.value.nickname.ifBlank { "Someone" }, at = maxOf(System.currentTimeMillis() / 1000, (it.entry?.at ?: 0) + 1)), delivered = false, foundAt = if (e.found) System.currentTimeMillis() else it.foundAt, reply = if (e.yes) Reply.ACCEPTED else Reply.REJECTED) }
     Replies(got, me)
-    AppTheme(my.theme, my.look, my.color) { CompositionLocalProvider(LocalMe provides my) {
+    remember { Lamp.level = my.lamp }
+    AppTheme(my.theme, my.look, my.color) { CompositionLocalProvider(LocalMe provides my, LocalKeepLamp provides { l -> me.update { it.copy(lamp = l) } }) {
         BackHandler(back != null) { go(back!!) }
         Box { key(screen) {
             when (screen) {
@@ -140,7 +141,8 @@ internal fun date(t: Long) = DateFormat.getDateInstance(DateFormat.MEDIUM).forma
         if (damaged) Line(Glyph.WARN, "Your saved spots couldn’t be read", "A copy was kept on this phone", c.alert)
         if (spots.isEmpty()) Body("A finish has to be a spot you’ve stood at, so racers are never sent somewhere a person can’t reach.")
         for (s in spots) Pick(s, open == s.id, now, {
-            Soft((listOf(s.place.text, if (s.wayIn.isEmpty()) "" else "Way in: ${s.wayIn.lowercase()}", s.details.copy(stretch = s.lastStretch).way.takeIf { !it.startsWith("Way in") }.orEmpty(), s.details.sums, s.details.wheels, s.details.hazard, s.safeHours).filter { it.isNotBlank() } + if (s.usableAt(now)) "Recorded ${date(s.visit.at)}" else "Go stand there again to use it").joinToString("\n"), size = 15)
+            SignGrid(facts(s.details.copy(stretch = s.lastStretch), s.safeHours), s.details.wheels); if (s.details.hazard.isNotBlank()) Small(Glyph.WARN, s.details.hazard, c.alert)
+            Soft(s.place.text + ". " + if (s.usableAt(now)) "Recorded ${date(s.visit.at)}." else "Go stand there again to use it.", size = 15)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Btn("Record Again", { record(s.id) }, Modifier.weight(1f), Kind.LINE, small = true); Btn(if (sure) "Confirm Delete" else "Delete", { if (sure) delete(s.id) else sure = true }, Modifier.weight(1f), Kind.LINE, small = true) } }) { open = s.id }
         Line(Glyph.LOCK, "Only you can see these", "Friends get direction and distance. They see a map only if they ask for one.")
     }
