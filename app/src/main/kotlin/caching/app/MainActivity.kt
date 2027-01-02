@@ -51,7 +51,7 @@ class MainActivity : ComponentActivity() {
 class Kept private constructor(dir: File) { val spots = SpotStore(File(dir, "spots.json")); val me = MeStore(File(dir, "me.json")); val outings = OutingStore(File(dir, "outings.json")); val got = GotStore(File(dir, "got.json")); val mine = MineStore(File(dir, "mine.json")); val now = NowStore(File(dir, "now.json"), me)
     companion object { @Volatile private var it: Kept? = null; fun of(ctx: android.content.Context) = it ?: synchronized(this) { it ?: Kept(ctx.applicationContext.filesDir).also { k -> it = k } } } }
 
-private fun side(f: File?) = f ?: File.createTempFile("t", ".json").also { it.delete() }
+private fun side(f: File?) = f ?: File.createTempFile("spare", ".json").also { it.delete() }
 
 /** [screen] is a name, plus the id of a spot or quest it's about. */
 @Composable fun App(store: SpotStore, me: MeStore, outings: OutingStore, got: GotStore = remember { GotStore(side(null)) }, mine: MineStore = remember { MineStore(side(null)) }, now: NowStore = remember { NowStore(side(null), me) }, arriving: String? = null, taken: () -> Unit = {}) {
