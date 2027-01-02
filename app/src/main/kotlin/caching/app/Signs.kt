@@ -29,7 +29,7 @@ import caching.race.*
 
 /** Standard map and road-sign symbols. Shapes are Google's Material icons, Apache 2.0. */
 enum class Sign(d: String) {
-    ROAD("M18 4h2v16h-2zM4 4h2v16H4zm7 0h2v4h-2zm0 6h2v4h-2zm0 6h2v4h-2z"),
+    ROAD("M18 4h2v16h-2zM4 4h2v16H4zM11 4h2v4h-2zM11 10h2v4h-2zM11 16h2v4h-2z"),
     WALK("M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"),
     GRASS("M12 20H2v-2h5.75A8.032 8.032 0 0 0 2 12.26c.64-.16 1.31-.26 2-.26 4.42 0 8 3.58 8 8zm10-7.74c-.64-.16-1.31-.26-2-.26-2.93 0-5.48 1.58-6.88 3.93a9.82 9.82 0 0 1 .87 4.07h8v-2h-5.75A8.061 8.061 0 0 1 22 12.26zm-6.36-1.24a10.03 10.03 0 0 1 4.09-5C15.44 6.16 12 9.67 12 14v.02c.95-1.27 2.2-2.3 3.64-3zm-4.22-2.17A8.527 8.527 0 0 0 6.7 4C8.14 5.86 9 8.18 9 10.71c0 .21-.03.41-.04.61.43.24.83.52 1.22.82a9.91 9.91 0 0 1 1.24-3.29z"),
     HILL("m14 6-3.75 5 2.85 3.8-1.6 1.2C9.81 13.75 7 10 7 10l-6 8h22L14 6z"),
@@ -78,13 +78,18 @@ fun facts(d: Details, hours: String): List<Fact> = buildList {
         else for (f in l) Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) { SignIcon(f.sign, if (f.state == Answer.YES) c.accent else c.soft, 24.dp, f.state == Answer.NO); Text(f.words, color = if (f.state == Answer.UNSURE) c.soft else c.text) }
         if (open && more.isNotBlank()) Soft(more, size = 15); Soft(if (open) "Tap for symbols" else "Tap for words", size = 15) } }
 
-/** How bright the dial lamps are, from 0 to 1. Dragging changes it at once and letting go saves it. */
+/** Dragging or tapping along [from] to [to], in parts of the width, sets the lamps. */
+@Composable fun Modifier.lampControl(from: Float = 0f, to: Float = 1f): Modifier { val keep = LocalKeepLamp.current; fun set(x: Float, w: Int) { Lamp.level = ((x / w - from) / (to - from)).coerceIn(0f, 1f) }
+    return pointerInput(Unit) { detectTapGestures { set(it.x, size.width); keep(Lamp.level) } }.pointerInput(Unit) { detectHorizontalDragGestures(onDragEnd = { keep(Lamp.level) }, onDragCancel = { keep(Lamp.level) }) { ch, _ -> ch.consume(); set(ch.position.x, size.width) } }
+        .semantics { contentDescription = "Dial light"; progressBarRangeInfo = ProgressBarRangeInfo(Lamp.level, 0f..1f); setProgress { Lamp.level = it.coerceIn(0f, 1f); keep(Lamp.level); true } } }
+
+/** How bright the dial lamps are, from 0 to 1. Moving the control changes it at once and letting go saves it. */
 object Lamp { var level by mutableFloatStateOf(.45f) }
 val LocalKeepLamp = staticCompositionLocalOf<(Float) -> Unit> { {} }
-@Composable fun Dimmer(skin: Skin, width: Dp) { val keep = LocalKeepLamp.current; val line = skin.edge; val gold = c.gold; val dark = skin.ground
+/** The same control on its own, for phones too short for the window. */
+@Composable fun Dimmer(skin: Skin, width: Dp) { val line = skin.edge; val gold = c.gold; val dark = skin.ground
     Plate(skin, Modifier.width(width), 24.dp, "foot", skin.ground) { Row(Modifier.padding(horizontal = 14.dp).height(44.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { SignIcon(Sign.DIM, c.soft, 20.dp)
-        Canvas(Modifier.weight(1f).fillMaxHeight().pointerInput(Unit) { detectTapGestures { Lamp.level = (it.x / size.width).coerceIn(0f, 1f); keep(Lamp.level) } }.pointerInput(Unit) { detectHorizontalDragGestures(onDragEnd = { keep(Lamp.level) }, onDragCancel = { keep(Lamp.level) }) { ch, _ -> ch.consume(); Lamp.level = (ch.position.x / size.width).coerceIn(0f, 1f) } }
-            .semantics { contentDescription = "Dial light"; progressBarRangeInfo = ProgressBarRangeInfo(Lamp.level, 0f..1f); setProgress { Lamp.level = it.coerceIn(0f, 1f); keep(Lamp.level); true } }) {
+        Canvas(Modifier.weight(1f).fillMaxHeight().lampControl()) {
             val y = size.height / 2; val h = 6.dp.toPx(); val r = 11.dp.toPx(); val x = r + (size.width - 2 * r) * Lamp.level
             drawRoundRect(line.copy(alpha = .45f), Offset(0f, y - h / 2), Size(size.width, h), CornerRadius(h)); drawRoundRect(gold, Offset(0f, y - h / 2), Size(x, h), CornerRadius(h)); drawCircle(dark, r + 2.dp.toPx(), Offset(x, y)); drawCircle(line, r, Offset(x, y)); drawCircle(dark, r * .35f, Offset(x, y)) }
         SignIcon(Sign.BRIGHT, c.soft, 22.dp) } } }

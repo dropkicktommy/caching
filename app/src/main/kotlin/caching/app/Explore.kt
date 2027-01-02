@@ -182,16 +182,16 @@ class Track(val stop: Stop, decoys: List<Decoy>, stage: Int, radius: Double, sta
 
     Box { Page(if (driver) "Driving Mode" else title, back, { if (driver) DialButton("I’m a Passenger", { t.role = "passenger" }, Modifier.fillMaxWidth()) else DialNote(say, Modifier.fillMaxWidth()) }, dials = true) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) { val w = maxWidth; val skin = LocalSkin.current; val scale = LocalDensity.current.fontScale
-            val fixed = w * 130 / 350 + (if (driver) 90.dp * scale else 48.dp) + 24.dp + (if (stats != null && !driver) 78.dp * scale + 12.dp else 0.dp) + (if (skin != null && !driver) 56.dp else 0.dp) + if (words) 76.dp * scale else 0.dp; val window = w * 80 / 350 + 12.dp; val full = w * 302 / 350
+            val fixed = w * 130 / 350 + (if (driver) 90.dp * scale else 48.dp) + 24.dp + (if (stats != null && !driver) 78.dp * scale + 12.dp else 0.dp) + if (words) 76.dp * scale else 0.dp; val window = w * 80 / 350 + 12.dp; val full = w * 302 / 350
             val lookHigh = 82.dp * scale + 12.dp; val looking = look.isNotBlank() && !driver && maxHeight - fixed - lookHigh >= full * .8f; val rest = maxHeight - fixed - if (looking) lookHigh else 0.dp
-            val roomy = skin != null && rest - window >= full * .76f; val dial = minOf(full, rest - if (roomy) window else 0.dp).coerceAtLeast(190.dp)
-            Column(if (fixed + dial > maxHeight) Modifier.fillMaxSize().verticalScroll(rememberScrollState()) else Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
+            val roomy = skin != null && rest - window >= full * .76f; val foot = if (roomy) window else if (skin != null && !driver) 56.dp else 0.dp; val dial = minOf(full, rest - foot).coerceAtLeast(190.dp)
+            Column(if (fixed + foot + dial > maxHeight) Modifier.fillMaxSize().verticalScroll(rememberScrollState()) else Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
                 RadioCompass({ needle.at }, { card.at }, "Radio compass. " + (aim?.let { "The Spot is roughly " + Spoken.compass(it.bearing) + ", at $clock from the way you’re facing." } ?: "Waiting for GPS."), dial); DrumGauge({ drum.at }, about, w)
                 if (driver) Plain(aim?.let { turn + ", " + Spoken.compass(it.bearing) } ?: "Waiting for GPS")
                 else { if (words) Plain(aim?.let { a -> Spoken.compass(a.bearing).replaceFirstChar(Char::uppercase) + ", " + if (near) "under a mile" else "about ${roughly(t.miles!!)} mi" } ?: "Waiting for GPS")
                     if (stats != null) stats(); if (looking) LookFor(look)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { buttons.forEachIndexed { i, (n, go) -> DialButton(n, go, Modifier.weight(if (n.length > 8) 1.35f else 1f), n == "Safety", "btn${i % 3 + 1}") } } }
-                if (skin != null && !driver) Dimmer(skin, w); if (roomy) Window(skin!!, w) } } }
+                if (roomy) Window(skin!!, w) else if (skin != null && !driver) Dimmer(skin, w) } } }
         if (t.moving && t.role.isEmpty()) Sheet("Driver Check", {}) { Body("You’re moving at ${(t.course.metersPerSecond * 2.23694).roundToInt()} mph. Drivers get spoken directions, so nobody has to look at the phone."); Btn("I’m Driving", { t.role = "driver" }); Btn("I’m a Passenger", { t.role = "passenger" }, kind = Kind.LINE) }
         else over()
     }

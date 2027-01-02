@@ -79,7 +79,7 @@ val LocalSkin = staticCompositionLocalOf<Skin?> { null }
 @Composable private fun calm(): Boolean { val ctx = LocalContext.current
     return remember { ctx.getSystemService(PowerManager::class.java).isPowerSaveMode || Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
 }
-/** Retro's tubes, with one that can't make up its mind, or Modern's light bar. It is only there for looks. */
+/** Retro's tubes, with one that can't make up its mind, or Modern's light bar. The knob on its middle bar dims the lamps. */
 // Its glow falls behind the buttons, hence the zIndex.
 @Composable fun Window(skin: Skin, width: Dp) { val u = width / 350; var lit by remember { mutableFloatStateOf(0f) }
     if (!calm()) LaunchedEffect(skin) {
@@ -87,5 +87,9 @@ val LocalSkin = staticCompositionLocalOf<Skin?> { null }
         else { var t = 0f; while (true) { lit = (.5f - .5f * sin(t * 2 * PI.toFloat() / 4.5f + PI.toFloat() / 2)); delay(50); t += .05f } }
     }
     Box(Modifier.zIndex(-1f).size(width, u * 80)) { Lit(skin, "window", u, -20f, -28f, 390f, 136f); Layer(skin.art("windowlit"), u, 0f, 0f, 350f, 80f) { if (skin.retro) lit * Lamp.level else lit }
-        if (!skin.retro) Canvas(Modifier.fillMaxSize()) { val k = size.width / 350; drawRoundRect(Color.Black.copy(alpha = .85f * (1 - Lamp.level)), Offset(10 * k, 10 * k), androidx.compose.ui.geometry.Size(330 * k, 60 * k), androidx.compose.ui.geometry.CornerRadius(12 * k)) } }
+        if (!skin.retro) Canvas(Modifier.fillMaxSize()) { val k = size.width / 350; drawRoundRect(Color.Black.copy(alpha = .85f * (1 - Lamp.level)), Offset(10 * k, 10 * k), androidx.compose.ui.geometry.Size(330 * k, 60 * k), androidx.compose.ui.geometry.CornerRadius(12 * k)) }
+        val gold = c.gold; val dark = Color(0xFF120D14); Canvas(Modifier.fillMaxSize().lampControl(.13f, .87f)) { val k = size.width / 350; val y = 40 * k; val x = (45.5f + 259 * Lamp.level) * k; val r = 13 * k
+            if (!skin.retro) drawLine(dark.copy(alpha = .7f), Offset(45.5f * k, y), Offset(304.5f * k, y), 5 * k, StrokeCap.Round); drawLine(gold, Offset(45.5f * k, y), Offset(x, y), 4 * k, StrokeCap.Round)
+            drawCircle(dark.copy(alpha = .45f), r + 3 * k, Offset(x + k, y + 2 * k)); drawCircle(skin.edge, r, Offset(x, y)); drawCircle(Color.White.copy(alpha = .25f), r - 1.5f * k, Offset(x, y), style = androidx.compose.ui.graphics.drawscope.Stroke(1.4f * k)); drawLine(dark, Offset(x, y - r * .6f), Offset(x, y + r * .6f), 3 * k, StrokeCap.Round) }
+        for ((s, x) in listOf(Sign.DIM to 14f, Sign.BRIGHT to 316f)) Box(Modifier.offset(u * x, u * 30).size(u * 20).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xB3120D14)), Alignment.Center) { SignIcon(s, Color(0xFFF3E9C8), u * 15) } }
 }

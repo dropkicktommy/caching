@@ -72,14 +72,14 @@ private val Legs = listOf(
         DialNote(if (moving) "Hours go by" else if (up) Legs[leg].aligned else Legs[leg].say, Modifier.weight(1f)); DialButton(if (last) "Finish" else "Fast Forward", { if (last) finish() else if (!moving) jump = 0f }, Modifier.width(if (skin == null) 148.dp else 122.dp)) } }, dials = true) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) { val w = maxWidth; val text = androidx.compose.ui.platform.LocalDensity.current.fontScale
             // The dials shrink to fit first, then the window goes, and only then does the page scroll.
-            val fixed = w * 130 / 350 + 78.dp * text + 48.dp + 36.dp + if (skin != null) 56.dp else 0.dp; val window = w * 80 / 350 + 12.dp; val full = w * 302 / 350
-            val roomy = skin != null && maxHeight - fixed - window >= full * .76f; val dial = minOf(full, maxHeight - fixed - if (roomy) window else 0.dp).coerceAtLeast(190.dp); val scroll = fixed + dial > maxHeight
+            val fixed = w * 130 / 350 + 78.dp * text + 48.dp + 36.dp; val window = w * 80 / 350 + 12.dp; val full = w * 302 / 350
+            val roomy = skin != null && maxHeight - fixed - window >= full * .76f; val foot = if (roomy) window else if (skin != null) 56.dp else 0.dp; val dial = minOf(full, maxHeight - fixed - foot).coerceAtLeast(190.dp); val scroll = fixed + foot + dial > maxHeight
             Column(if (scroll) Modifier.fillMaxSize().verticalScroll(rememberScrollState()) else Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
                 RadioCompass({ needle.at }, { card.at }, "Radio compass. The finish is roughly west.", dial)
                 DrumGauge({ drum.at }, if (near) "Under a mile to the finish" else "About ${roughly(miles)} miles to the finish", w)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { DialStat("Elapsed", clock(sec), Modifier.weight(1f)); DialStat("Time left of 48 h", clock(172_800 - sec), Modifier.weight(1f), true) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Clue" to "btn1", "Team" to "btn2", "Safety" to "btn3").forEach { (b, wear) -> DialButton(b, { show = b }, Modifier.weight(1f), b == "Safety", wear) } }
-                if (skin != null) Dimmer(skin, w); if (roomy) Window(skin!!, w)
+                if (roomy) Window(skin!!, w) else if (skin != null) Dimmer(skin, w)
             }
         }
     }

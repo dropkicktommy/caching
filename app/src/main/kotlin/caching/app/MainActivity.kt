@@ -66,7 +66,7 @@ private fun side(f: File?) = f ?: File.createTempFile("spare", ".json").also { i
     LaunchedEffect(arriving) { if (arriving != null) { if (!my.welcomed) { me.update { it.copy(welcomed = true) }; screen = "Quests" }; take(arriving); taken() } }
     fun answer(id: String, e: Entry) = got.update(id) { it.copy(entry = e.copy(name = me.me.value.nickname.ifBlank { "Someone" }, at = maxOf(System.currentTimeMillis() / 1000, (it.entry?.at ?: 0) + 1)), delivered = false, foundAt = if (e.found) System.currentTimeMillis() else it.foundAt, reply = if (e.yes) Reply.ACCEPTED else Reply.REJECTED) }
     Replies(got, me)
-    remember { Lamp.level = my.lamp }
+    remember { my.lamp.also { Lamp.level = it } }
     AppTheme(my.theme, my.look, my.color) { CompositionLocalProvider(LocalMe provides my, LocalKeepLamp provides { l -> me.update { it.copy(lamp = l) } }) {
         BackHandler(back != null) { go(back!!) }
         Box { key(screen) {
