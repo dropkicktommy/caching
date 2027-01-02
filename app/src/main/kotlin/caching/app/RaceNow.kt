@@ -66,7 +66,11 @@ class RaceService : Service() {
         if (lock == null) lock = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "spotquest:race").apply { acquire(48 * 3_600_000L) }; return START_NOT_STICKY }
     override fun onDestroy() { lock?.let { if (it.isHeld) it.release() }; lock = null; super.onDestroy() }
     override fun onTaskRemoved(rootIntent: Intent?) = stopSelf()
-    companion object { /** Android refuses only when the app isn't in front. */ fun start(ctx: Context, title: String) { if (Gps.override == null) try { ctx.startForegroundService(Intent(ctx, RaceService::class.java).putExtra("title", title)) } catch (e: Exception) { } } }
+    companion object { private val holders = mutableSetOf<String>()
+        /** Runs while anything still needs it, such as a race and its trip chart. */
+        fun hold(ctx: Context, who: String, title: String) { holders += who; start(ctx, title) }
+        fun release(ctx: Context, who: String) { holders -= who; if (holders.isEmpty()) ctx.stopService(Intent(ctx, RaceService::class.java)) }
+        /** Android refuses only when the app isn't in front. */ private fun start(ctx: Context, title: String) { if (Gps.override == null) try { ctx.startForegroundService(Intent(ctx, RaceService::class.java).putExtra("title", title)) } catch (e: Exception) { } } }
 }
 
 private fun clock(ms: Long): String { val s = maxOf(0, ms) / 1000; return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60) }
@@ -87,7 +91,7 @@ private val Ways = listOf("Walk or Roll", "Bus", "Bike", "Drive"); private val F
     val b = start?.let { s -> BuiltIns.all(ctx).firstOrNull { it.id == s.pick } }; val seated = start == null || mine in Now.racers(game.room, game.notes)
     when { start == null -> Lobby(me, store, now, game, found, back)
         b == null || !seated -> Page("Race Now", back, { Btn("Leave", { now.leave(); back() }) }) { Body(if (b == null) "The Spot isn’t in this version of spotQuest. Everyone needs the same version to race." else "This race started before you got in.") }
-        out || game.arrivedAt > 0 || t > start.at + Now.LIMIT_MS -> { val hikes = LocalHikes.current; DisposableEffect(Unit) { hikes?.stop(); ctx.stopService(Intent(ctx, RaceService::class.java)); onDispose {} }; Results(me, now, game, b, out, t > start.at + Now.LIMIT_MS, back, explore) }
+        out || game.arrivedAt > 0 || t > start.at + Now.LIMIT_MS -> { val hikes = LocalHikes.current; DisposableEffect(Unit) { hikes?.stop(); RaceService.release(ctx, "now"); onDispose {} }; Results(me, now, game, b, out, t > start.at + Now.LIMIT_MS, back, explore) }
         else -> NeedLocation("Race Now", store, back) { Racing(now, game, start, b, t, outings) } }
 }
 
@@ -115,7 +119,7 @@ private val Ways = listOf("Walk or Roll", "Bus", "Bike", "Drive"); private val F
 @Composable private fun Signal(now: NowStore) { var on by remember { mutableStateOf<Boolean?>(null) }; LaunchedEffect(Unit) { delay(6000); while (true) { on = now.signal(); delay(3000) } }; if (on == false) Line(Glyph.WARN, "No connection", "Phones can’t find each other until this one is online", c.alert) }
 
 @Composable private fun Racing(now: NowStore, g: Game, s: NowStart, b: BuiltIn, t: Long, outings: OutingStore) { val ctx = LocalContext.current; var show by rememberSaveable { mutableStateOf("") }; val close = { show = "" }; if (show.isNotEmpty()) BackHandler(onBack = close)
-    DisposableEffect(Unit) { RaceService.start(ctx, "Race Now is on"); onDispose {} }; if (t >= s.at) KeepHike("now-" + g.room.id, "Race Now is on")
+    DisposableEffect(Unit) { RaceService.hold(ctx, "now", "Race Now is on"); onDispose {} }; if (t >= s.at) KeepHike("now-" + g.room.id, "Race Now is on")
     val track = rememberTrack(b.id, b.stop, s.decoys, g.stage, b.radius, s.at, { k, f -> if (!f.mock && (g.from.isEmpty() || k.pointer.at != g.stage)) now.change { it.copy(stage = k.pointer.at, from = it.from.ifEmpty { listOf(f.lat, f.lon) }) } }) { at -> if (now.game.value?.arrivedAt == 0L) { now.change { it.copy(arrivedAt = at) }; now.post(NowNote(NowType.FINISH, at = at)); outings.found(b, System.currentTimeMillis()) } }
     val quit = { now.post(NowNote(NowType.OUT)) }; val rows = Now.standings(g.room, g.notes)
     if (show == "Trip") return TripPage(LocalHikes.current?.live?.collectAsState()?.value, close)

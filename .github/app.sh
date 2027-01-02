@@ -4,6 +4,7 @@ P=io.github.dropkicktommy.spotquest; API=$1; mkdir -p app-shots
 gradle :app:installDebug -q
 adb shell pm grant $P android.permission.ACCESS_COARSE_LOCATION; adb shell pm grant $P android.permission.ACCESS_FINE_LOCATION
 adb shell settings put secure location_mode 3
+for f in $(adb shell ls /data/local/tmp | tr -d "\r" | grep "^race-.*png$"); do adb pull /data/local/tmp/$f app-shots/$API-$f >/dev/null; done
 adb shell locksettings set-disabled true || true; adb shell input keyevent 82
 shot() { adb exec-out screencap -p > "app-shots/$API-$1.png"; }
 find() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml | python3 -c "

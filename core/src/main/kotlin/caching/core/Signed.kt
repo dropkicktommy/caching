@@ -27,6 +27,9 @@ class Identity(private val secret: ByteArray) {
         return SignedMessage(id.hex(), pubkey, createdAt, kind, tags, content, Secp256k1.signSchnorr(id, secret, aux).hex())
     }
 
+    /** A key only this person and [other] can work out, for messages nobody else in a race may read. */
+    fun shared(other: String): ByteArray = sha256("spotquest-direct".toByteArray() + Secp256k1.pubKeyTweakMul(byteArrayOf(2) + other.unhex(), secret).copyOfRange(1, 33)) // only the x half, which is the same whichever sign either key has
+
     companion object {
         private val random = SecureRandom()
         fun create(): Identity {

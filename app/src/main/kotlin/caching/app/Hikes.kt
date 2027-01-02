@@ -45,13 +45,13 @@ class HikeStore(private val dir: File) {
     fun start(ctx: Context, id: String, title: String) { if (state.value?.id == id && job?.isActive == true) return; stop(); val c = ctx.applicationContext; app = c; val h = Hiker(load(id) ?: Hike(id)); hiker = h; state.value = h.hike
         var baro: Float? = null; val sm = c.getSystemService(SensorManager::class.java); val s = sm?.getDefaultSensor(Sensor.TYPE_PRESSURE)
         if (s != null && Gps.override == null) { val l = object : SensorEventListener { override fun onSensorChanged(e: SensorEvent) { baro = SensorManager.getAltitude(SensorManager.PRESSURE_STANDARD_ATMOSPHERE, e.values[0]) }; override fun onAccuracyChanged(s: Sensor?, a: Int) {} }; sm.registerListener(l, s, 1_000_000); quiet = { sm.unregisterListener(l) } }
-        RaceService.start(c, title); var stillSince = 0L; var stillAt = -100
+        RaceService.hold(c, "chart", title); var stillSince = 0L; var stillAt = -100
         job = scope.launch { Gps.paced(c).collect { f -> val k = h.add(f, baro); state.value = k; if (System.currentTimeMillis() - saved > 30_000) save(k)
             if (k.meters - stillAt > 60 || stillSince == 0L || fresh) { stillAt = k.meters; stillSince = f.time; fresh = false; Gps.pace.value = 1000L } else if (f.time - stillSince > 86_400_000) stop() else if (f.time - stillSince > 1_200_000) Gps.pace.value = 60_000L } } } // still for 20 minutes: save the battery. Still for a day: done
     private var fresh = false
     /** Somebody is looking at the dials, so readings speed up again. */
     fun wake() { fresh = true; Gps.pace.value = 1000L }
-    fun stop() { Gps.pace.value = 1000L; job?.cancel(); job = null; quiet?.invoke(); quiet = null; state.value?.let { if (it.steps.isNotEmpty()) save(it) }; if (hiker != null) app?.let { it.stopService(Intent(it, RaceService::class.java)) }; hiker = null; state.value = null }
+    fun stop() { Gps.pace.value = 1000L; job?.cancel(); job = null; quiet?.invoke(); quiet = null; state.value?.let { if (it.steps.isNotEmpty()) save(it) }; if (hiker != null) app?.let { RaceService.release(it, "chart") }; hiker = null; state.value = null }
     fun drop(id: String) { if (state.value?.id == id) { state.value = null; stop() }; file(id).delete() }
 }
 val LocalHikes = staticCompositionLocalOf<HikeStore?> { null }

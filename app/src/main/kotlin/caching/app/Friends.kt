@@ -63,7 +63,7 @@ object Mail {
     @Composable fun Listen(topic: String, since: Long, heard: (SignedMessage) -> Unit) { val hear by rememberUpdatedState(heard); DisposableEffect(topic) { val p = RelayPool(urls, http, topic, since) { hear(it) }; p.start(); onDispose { p.stop() } } }
 }
 
-sealed interface Arrived { class Quest(val id: String) : Arrived; class Join(val room: Room) : Arrived; class Team(val link: CrewLink, val from: String) : Arrived; class Fetch(val code: LinkMessage) : Arrived; class No(val why: String) : Arrived }
+sealed interface Arrived { class Quest(val id: String) : Arrived; class Join(val room: Room) : Arrived; class Team(val link: CrewLink, val from: String) : Arrived; class Signal(val note: TimedNote) : Arrived; class Fetch(val code: LinkMessage) : Arrived; class No(val why: String) : Arrived }
 /** Takes any text with a spotQuest link in it: pasted, shared, scanned or tapped. Treated as hostile until checked. */
 fun receive(text: String, me: Me, got: GotStore, now: Long = System.currentTimeMillis()): Arrived { val link = Links.find(text) ?: return Arrived.No("There’s no spotQuest invite in that. Copy the whole message and try again.")
     val m = when (val r = Links.read(link)) { is LinkResult.Bad -> return Arrived.No(r.reason + ". Ask for it again."); is LinkResult.Ok -> r.message }; val from = m.signed.pubkey
@@ -72,8 +72,9 @@ fun receive(text: String, me: Me, got: GotStore, now: Long = System.currentTimeM
         MessageType.QUICK_RACE -> Now.room(m, now)?.let { if (from == me.pubkey) Arrived.No("That’s your own code. Friends scan it.") else Arrived.Join(it) } ?: Arrived.No("That race code is too old. Ask for a new one.")
         MessageType.INVITE_CODE -> if (from == me.pubkey) Arrived.No("That’s your own quest. It’s under Organized by You.") else Arrived.Fetch(m)
         MessageType.CREW -> Crews.open(m, now)?.let { Arrived.Team(it, from) } ?: Arrived.No("That team link is too old. Ask for a new one.")
+        MessageType.START_KEY -> if (m.signed.content.length == 64) Arrived.Signal(TimedNote(TimedType.KEY, m.signed.content, from = from, sentAt = m.signed.createdAt, why = m.raceId)) else Arrived.No("That start signal can’t be read.")
         MessageType.RACE_INVITE -> { val i = Quests.invite(m) ?: return Arrived.No("That invite can’t be read. It may need a newer version of spotQuest."); if (from == me.pubkey) return Arrived.No("That’s your own quest. It’s under Organized by You.")
-            val g = Got(m.raceId, from, i, now, link = link); if (i.type != QuestType.EXPLORE) return Arrived.No("Races with a start time aren’t in this version yet."); if (i.deadline <= now) return Arrived.No("That quest is over. Its Spot expired on ${date(i.deadline)}."); if (g.goal() == null) return Arrived.No("That invite didn’t pass its checks, so it wasn’t opened.")
+            val g = Got(m.raceId, from, i, now, link = link); if (i.deadline <= now) return Arrived.No(if (i.type == QuestType.RACE) "That race ended ${date(i.deadline)}." else "That quest is over. Its Spot expired on ${date(i.deadline)}."); if (i.type == QuestType.EXPLORE && g.goal() == null) return Arrived.No("That invite didn’t pass its checks, so it wasn’t opened.")
             val old = got.all.value.firstOrNull { it.id == g.id }; if (old == null || old.organizer == from && old.reply == Reply.REJECTED) got.put(g) else if (old.organizer == from && old.link.isEmpty()) got.update(g.id) { it.copy(link = link) } else if (old.organizer != from) return Arrived.No("That invite didn’t pass its checks, so it wasn’t opened."); Arrived.Quest(g.id) }
         else -> Arrived.No("This version of spotQuest can’t open that.") }
 }
@@ -114,9 +115,10 @@ object Scan { fun start(ctx: Context, no: (String) -> Unit, ok: (String) -> Unit
 @Composable fun QuestTypes(go: (String) -> Unit, back: () -> Unit) = Page("Create Quest", back, { Btn("Record a Spot", { go("Record a Spot") }, kind = Kind.LINE); Btn("Try the Sample Quest", { go("Sample Quest") }, kind = Kind.DARK) }) {
     Soft("Use a Spot you’ve recorded, or let the app pick.")
     Open("Race Now", "No setup. The app picks a secret Spot near you, and you’re off in minutes.", Glyph.CLOCK, true) { go("Race Now") }
+    Open("Race with a Start Time", "Your Spot, your start time, solo or teams, with prizes if you like.", Glyph.FLAG, true) { go("Create Race") }
     Open("Explore", "Your Spot, no clock and no winner. Share a place you love.", Glyph.AIM, true) { go("Create Explore") }
     Open("Saved Spots", "The places you’ve stood, and what you said about them.", Glyph.PIN, true) { go("Saved Spots") }
-    Card(gap = 4.dp) { Body("Races and Tours"); Soft("Coming in later builds: your Spot, your start time, standings and prizes.") }
+    Card(gap = 4.dp) { Body("Tours"); Soft("Coming in a later build: trips with several Spots.") }
 }
 
 /** Storyboard 8.1. */
@@ -161,4 +163,4 @@ fun message(q: MyQuest, link: String) = "New Spot just dropped. Ready for a Ques
 
 /** Sends anything still waiting, each time the app opens or something changes. */
 @Composable fun Replies(got: GotStore, me: MeStore) { val all by got.all.collectAsState()
-    for (g in all) if (g.entry != null && !g.delivered) key(g.id, g.entry) { LaunchedEffect(Unit) { while (true) { val e = g.entry!!; val ok = withContext(Dispatchers.IO) { try { val k = me.identity(); k != null && Mail.send(g.id, Quests.entry(k, g.id, g.invite.room, e, e.at)) } catch (x: Exception) { false } }; if (ok) { got.update(g.id) { if (it.entry == e) it.copy(delivered = true) else it }; break }; delay(60_000) } } } }
+    for (g in all) if (g.entry != null && !g.delivered && g.invite.type == QuestType.EXPLORE) key(g.id, g.entry) { LaunchedEffect(Unit) { while (true) { val e = g.entry!!; val ok = withContext(Dispatchers.IO) { try { val k = me.identity(); k != null && Mail.send(g.id, Quests.entry(k, g.id, g.invite.room, e, e.at)) } catch (x: Exception) { false } }; if (ok) { got.update(g.id) { if (it.entry == e) it.copy(delivered = true) else it }; break }; delay(60_000) } } } }
