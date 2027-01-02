@@ -75,7 +75,7 @@ private fun DrawScope.shape(u: Float, color: Color, vararg p: Float) = drawPath(
         Canvas(Modifier.fillMaxSize()) { val u = size.width / 350; val rim = (skin?.rim ?: 10.4f) * u; val w = size.width - 2 * rim; val h = size.height - 2 * rim; val print = skin?.print ?: Lume; val units = if (skin == null) Mist else print
             if (skin == null) { drawRoundRect(Tail, cornerRadius = CornerRadius(22 * u)); drawRoundRect(Ink, Offset(6.6f * u, 6.6f * u), Size(336.8f * u, 116.8f * u), CornerRadius(16 * u)); drawRoundRect(Dial, Offset(rim, rim), Size(w, h), CornerRadius(10 * u)) }
             clipRect(rim, rim, size.width - rim, size.height - rim) {
-                if (skin != null) { val k = Lamp.level * skin.glowStrength; fun lamp(a: Float) = skin.glow.copy(alpha = a * k); drawRect(Brush.verticalGradient(0f to lamp(.34f), .45f to lamp(.22f), 1f to lamp(.58f), startY = rim, endY = size.height - rim)) }
+                if (skin != null) { val k = Lamp.level * skin.glowStrength; val lamp = { a: Float -> skin.glow.copy(alpha = a * k) }; drawRect(Brush.verticalGradient(0f to lamp(.34f), .45f to lamp(.22f), 1f to lamp(.58f), startY = rim, endY = size.height - rim)) }
                 val r = w * .56f; val here = at()
                 fun turn(p: Float, draw: (Float, Float) -> Unit) { val a = (p - here) * 170 * u / r; if (abs(a) < 1.07f) draw(size.width / 2 + r * sin(a), cos(a)) }
                 fun squeezed(s: String, x: Float, y: Float, px: Float, color: Color, k: Float, space: Float = 0f) = scale(maxOf(k, .3f), 1f, Offset(x, y)) { word(m, s, x, y, px, color, 0f, space) }
