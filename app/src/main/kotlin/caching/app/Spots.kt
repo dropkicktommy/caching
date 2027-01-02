@@ -38,10 +38,14 @@ object Gps {
     var override: Flow<Fix>? = null
     fun on(ctx: Context) = ctx.getSystemService(LocationManager::class.java).isProviderEnabled(LocationManager.GPS_PROVIDER)
     @SuppressLint("MissingPermission") // the screen asks first
-    fun fixes(ctx: Context): Flow<Fix> = override ?: callbackFlow {
+    fun fixes(ctx: Context): Flow<Fix> = override ?: every(ctx, 1000L)
+    /** How often a quest needs a reading. It slows to once a minute while nobody is moving, such as overnight. */
+    val pace = kotlinx.coroutines.flow.MutableStateFlow(1000L)
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class) fun paced(ctx: Context): Flow<Fix> = override ?: pace.flatMapLatest { every(ctx, it) }
+    @SuppressLint("MissingPermission") private fun every(ctx: Context, ms: Long): Flow<Fix> = callbackFlow {
         val m = ctx.getSystemService(LocationManager::class.java)
         val l = LocationListener { trySend(Fix(it.time, it.latitude, it.longitude, it.accuracy, it.isMock, if (it.hasAltitude()) it.altitude.toFloat() else null, if (android.os.Build.VERSION.SDK_INT >= 34 && it.hasMslAltitude()) it.mslAltitudeMeters.toFloat() else null)) }
-        m.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, l, Looper.getMainLooper())
+        m.requestLocationUpdates(LocationManager.GPS_PROVIDER, ms, 0f, l, Looper.getMainLooper())
         awaitClose { m.removeUpdates(l) }
     }
 }

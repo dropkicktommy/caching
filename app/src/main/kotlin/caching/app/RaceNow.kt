@@ -63,7 +63,7 @@ class RaceService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int { val nm = getSystemService(NotificationManager::class.java); nm.createNotificationChannel(NotificationChannel("race", "Quest in progress", NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         try { startForeground(1, Notification.Builder(this, "race").setSmallIcon(R.drawable.ic_launcher_monochrome).setContentTitle(intent?.getStringExtra("title") ?: "Your quest is on").setContentText("Tap for your dials").setContentIntent(open).setOngoing(true).build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION) } catch (e: Exception) { stopSelf(); return START_NOT_STICKY }
-        if (lock == null) lock = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "spotquest:race").apply { acquire(12 * 3_600_000L) }; return START_NOT_STICKY }
+        if (lock == null) lock = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "spotquest:race").apply { acquire(48 * 3_600_000L) }; return START_NOT_STICKY }
     override fun onDestroy() { lock?.let { if (it.isHeld) it.release() }; lock = null; super.onDestroy() }
     override fun onTaskRemoved(rootIntent: Intent?) = stopSelf()
     companion object { /** Android refuses only when the app isn't in front. */ fun start(ctx: Context, title: String) { if (Gps.override == null) try { ctx.startForegroundService(Intent(ctx, RaceService::class.java).putExtra("title", title)) } catch (e: Exception) { } } }

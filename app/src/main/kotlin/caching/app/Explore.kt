@@ -135,7 +135,7 @@ class Track(val stop: Stop, decoys: List<Decoy>, stage: Int, radius: Double, sta
 @Composable fun rememberTrack(key: Any, stop: Stop, decoys: List<Decoy>, stage: Int, radius: Double, startAt: Long = 0, seen: (Track, Fix) -> Unit = { _, _ -> }, arrived: (Long) -> Unit): Track { val ctx = LocalContext.current; val t = remember(key) { Track(stop, decoys, stage, radius, startAt) }
     val view = LocalView.current; DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }; val see by rememberUpdatedState(seen); val done by rememberUpdatedState(arrived)
     // Indoors a first reading can take minutes, so the dials start from where the phone last was, if that was recent.
-    LaunchedEffect(t) { if (Gps.override == null) lastPlace(ctx)?.let { if (!it.mock && System.currentTimeMillis() - it.time in 0..1_800_000 && t.aim == null) t.aim = t.pointer.aim(it) }; Gps.fixes(ctx).collect { f -> val at = t.add(f); see(t, f); if (at != null) done(at) } }
+    LaunchedEffect(t) { if (Gps.override == null) lastPlace(ctx)?.let { if (!it.mock && System.currentTimeMillis() - it.time in 0..1_800_000 && t.aim == null) t.aim = t.pointer.aim(it) }; Gps.paced(ctx).collect { f -> val at = t.add(f); see(t, f); if (at != null) done(at) } }
     LaunchedEffect(t, t.moving) { if (!t.moving) { delay(45_000); t.role = "" } } // stopped for a while, so ask again next trip
     return t
 }

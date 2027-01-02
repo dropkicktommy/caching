@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
         if (me.access) { Switch("Words Under the Dials", "“Northeast, about 15 mi”", me.words) { on -> store.update { it.copy(words = on) } }
             Switch("Speak and Vibrate", "Which way, as you turn and move", me.speak) { on -> store.update { it.copy(speak = on) } }
             Switch("Plain Words", "Simple labels and no jokes", me.plain) { on -> store.update { it.copy(plain = on) } } } }
-    Card { Switch("Climb and Distance Chart", "Recorded during a quest, and kept on this phone", me.trail) { on -> store.update { it.copy(trail = on) } } }
+    Card { Switch("Trip Chart", "Height and distance for the whole quest, kept on this phone", me.trail) { on -> store.update { it.copy(trail = on) } } }
     Open("Privacy", "Your location and who sees what") { go("Privacy") }
     Open("About spotQuest", "How a quest works") { go("Welcome") }
     Card(gap = 4.dp) { Head("Same as Your Phone"); Soft("Text size and screen reader follow your phone’s own settings.") }

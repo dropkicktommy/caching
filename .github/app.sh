@@ -45,7 +45,7 @@ if find "Show the climb chart" >/dev/null; then tap "Show the climb chart"; slee
 for i in $(seq 1 8); do adb emu geo fix -84.2000 $(python3 -c "print(39.02+$i*0.0004)") >/dev/null; sleep 1; done
 if find "I’m Driving" >/dev/null; then shot explore-check; tap "I’m Driving"; fi
 for i in $(seq 9 16); do adb emu geo fix -84.2000 $(python3 -c "print(39.02+$i*0.0004)") >/dev/null; sleep 1; done; shot explore-driving
-go -84.18722 39.13111 12; shot explore-found; adb shell input swipe 500 1700 500 700; sleep 1; shot explore-trip; adb shell input swipe 500 1700 500 700; sleep 1; shot explore-trip2; find "Spot Found" >/dev/null && echo "EXPLORE FOUND" || echo "EXPLORE NOT FOUND"
+go -84.18722 39.13111 12; shot explore-found; adb shell input swipe 500 1700 500 700; sleep 1; shot explore-trip; adb shell input swipe 500 1700 500 700; sleep 1; shot explore-trip2; adb shell input swipe 500 700 500 1700; sleep 1; adb shell input swipe 500 700 500 1700; sleep 1; adb shell input swipe 900 $(find "Whole Trip" | cut -d' ' -f2) 100 $(find "Whole Trip" | cut -d' ' -f2); adb shell input swipe 900 $(find "On foot, 3 h" | cut -d' ' -f2) 100 $(find "On foot, 3 h" | cut -d' ' -f2); sleep 1; tap "On foot, 3 h"; shot explore-leg; find "Spot Found" >/dev/null && echo "EXPLORE FOUND" || echo "EXPLORE NOT FOUND"
 tap "Find Another"; shot explore-after; tap "Profile"; shot explore-profile
 for x in "Navy Retro" "Forest Modern" "Oxblood Standard" "Graphite Retro"; do set -- $x; tap "Profile"; tap "$2"; tap "$1"; shot color-$1-profile; tap "Quests"; shot color-$1-home; tap "View"; tap "Humbly Accept"; sleep 2; shot color-$1-dials; tap "Back"; tap "Back"; done
 adb logcat -d -s AndroidRuntime:E | tail -20

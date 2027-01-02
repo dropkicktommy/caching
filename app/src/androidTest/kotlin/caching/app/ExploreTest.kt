@@ -1,5 +1,9 @@
 package caching.app
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
@@ -47,6 +51,10 @@ class ExploreTest {
         tab("Discover"); ui.onNodeWithContentDescription("View ${b.name}").performScrollTo().performClick(); ui.onNodeWithText("Humbly Accept").performClick(); ui.onNodeWithContentDescription("Show the climb chart").performClick(); ui.onNodeWithContentDescription("Dial light").assertDoesNotExist(); ui.onNodeWithText("Up ", substring = true).assertExists(); ui.onNodeWithContentDescription("Show the dial light").performClick(); ui.onNodeWithContentDescription("Dial light").assertExists()
         ui.waitUntil(60_000) { ui.onAllNodesWithText("Your Trip").fetchSemanticsNodes().isNotEmpty() }; for (t in listOf("Climbed", "Descended", "Height", "Miles Each Hour", "Delete This Chart")) ui.onNodeWithText(t).performScrollTo().assertExists(); val k = HikeStore(File(dir, "hikes")).load(b.id)!!; assertTrue("${k.miles}", k.miles in .75..1.1); assertTrue("${k.climb}", k.climb.first in 50f..100f); assertNull(h.live.value)
         ui.onNodeWithText("Delete This Chart").performScrollTo().performClick(); ui.onNodeWithText("Confirm Delete").performClick(); ui.onNodeWithText("Your Trip").assertDoesNotExist(); assertNull(HikeStore(File(dir, "hikes")).load(b.id)) }
+    /** Pinching spreads the chart, and a part of the trip shows at its own scale. */
+    @Test fun oneTripManyWays() { val steps = ArrayList<Step>(); var m = 0.0; fun go(n: Int, w: Way, v: Double, e: (Int) -> Float) { repeat(n) { steps += Step(steps.size * 30, m.toInt(), e(it), false, w); m += v * 30 } }; go(60, Way.WHEELS, 20.0) { 0f }; go(120, Way.FOOT, .2) { 0f }; go(240, Way.AIR, 230.0) { 10_000f * minOf(1f, it / 40f, (240 - it) / 40f) }; go(240, Way.FOOT, 1.3) { 90 * kotlin.math.sin(it * Math.PI / 240).toFloat() }
+        ui.setContent { AppTheme("Dark") { Column(Modifier.verticalScroll(rememberScrollState())) { HikeSummary(Hike("a", steps, true, 200f), "Your Trip") } } }; ui.onNodeWithText("Climbed and descended leave out flights.").assertExists(); ui.onNodeWithText("Zoom Out").assertDoesNotExist(); ui.onNodeWithContentDescription("Chart of height", substring = true).performScrollTo().performTouchInput { pinch(center - androidx.compose.ui.geometry.Offset(40f, 0f), center - androidx.compose.ui.geometry.Offset(200f, 0f), center + androidx.compose.ui.geometry.Offset(40f, 0f), center + androidx.compose.ui.geometry.Offset(200f, 0f)) }
+        ui.onNodeWithText("Zoom Out").performScrollTo().performClick(); ui.onNodeWithText("Zoom Out").assertDoesNotExist(); ui.onNodeWithText("In the air, 2 h 0 min").performScrollTo().performClick(); ui.onNodeWithText("Highest").assertExists(); ui.onNodeWithText("33,465 ft").assertExists(); ui.onAllNodesWithText("On foot", substring = true).assertCountEquals(2); ui.onAllNodesWithText("On foot", substring = true)[1].performScrollTo().performClick(); ui.onNodeWithText("Climbed").assertExists(); ui.onNodeWithText("Climbed and descended leave out flights.").assertDoesNotExist(); ui.onNodeWithText("Whole Trip").performScrollTo().performClick(); ui.onNodeWithText("Climbed and descended leave out flights.").assertExists() }
     @Test fun noChartWhenItsTurnedOff() { Gps.override = hill(); val m = MeStore(File(dir, "m.json")); m.update { it.copy(welcomed = true, look = "Retro", trail = false) }; val h = HikeStore(File(dir, "hikes")); ui.setContent { App(SpotStore(File(dir, "s.json")), m, OutingStore(File(dir, "o.json")), hikes = h) }
         tab("Discover"); ui.onNodeWithContentDescription("View ${BuiltIns.all(ctx).first().name}").performScrollTo().performClick(); ui.onNodeWithText("Humbly Accept").performClick(); Thread.sleep(1500); ui.onNodeWithContentDescription("Show the climb chart").assertDoesNotExist(); assertNull(h.live.value) }
 
